@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8340] on 23 November 2026 at 6:41:56 pm'!
-'Description Install on Cuis 8395 after the CodeHistory changes'!
-!provides: 'LiveTyping' '1.168.3'!
+'From Cuis7.9 [latest update: #8395] on 16 December 2026 at 6:56:35 am'!
+'Description Expect the UTC time stamps of the Cuis 7.10 sources'!
+!provides: 'LiveTyping' '1.168.4'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
 !requires: 'StreamExtensionsTests' '1.0.0' '1.*.*'!
@@ -2483,13 +2483,13 @@ noReturnTypesDescriptionOf: aMethodReference
 
 	^'There is no return type info for ', aMethodReference classAndSelector! !
 
-!LiveTyping class methodsFor: 'initialization-methods' stamp: 'HAW 8/Jan/2026, 10:21:07 pm (UTC)'!
+!LiveTyping class methodsFor: 'initialization-methods' stamp: 'HAW 16/Dec/2026, 12:17:05 am (UTC)'!
 checkRedefinedMethodsDidNotChange
 
 	self
-		checkTimeStampOf: ContextPart>>#popIntoTemporaryVariable: is: 'eem 29/Mar/2017 12:48:00';
-		checkTimeStampOf: ContextPart>>#return:from: is: 'jar 4/Nov/2025 23:06:39';
-		checkTimeStampOf: ContextPart>>#storeIntoRemoteTemp:inVectorAt: is:  'eem 12/May/2009 13:05:00'! !
+		checkTimeStampOf: ContextPart>>#popIntoTemporaryVariable: is: 'eem 29/Mar/2017, 3:48:00 pm (UTC)';
+		checkTimeStampOf: ContextPart>>#return:from: is: 'jar 5/Nov/2025, 2:06:39 am (UTC)';
+		checkTimeStampOf: ContextPart>>#storeIntoRemoteTemp:inVectorAt: is: 'eem 12/May/2009, 4:05:00 pm (UTC)'! !
 
 !LiveTyping class methodsFor: 'initialization-methods' stamp: 'HAW 18/Dec/2025, 7:33:05 pm (UTC)'!
 checkTimeStampOf: aMethod is: expectedTimeStamp
