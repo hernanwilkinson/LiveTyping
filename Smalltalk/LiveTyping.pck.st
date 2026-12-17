@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:08 pm'!
-'Description Add failing test for the live type of a literal node being the one of its class'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:16 pm'!
+'Description Make a node answer the live type of the types it has'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14263,6 +14263,11 @@ isSameAs: aParseNode
 	to use the originalReceiver to get the receiver of the message. So this message has to be reimplemented
 	in those nodes that are the same no matter if they are a copy. See LeafNode for example - Hernan"
 	^self = aParseNode ! !
+
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 9:09:16 pm (UTC)'!
+liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
+
+	^LiveType for: (self typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons)! !
 
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:35:25 am (UTC)'!
 nodeTypeAndIdentifierPrintString
