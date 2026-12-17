@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:44 pm'!
-'Description Make live types that depend on the receiver equal only when they depend on it in the same way'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:56 pm'!
+'Description Add failing test for live types that depend on the receiver in the same way being equal'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12056,6 +12056,11 @@ test28UnionOfAUnionWithALiveTypeItAlreadyUnitesIsTheSameUnion
 test29LiveTypesThatDependOnTheReceiverInDifferentWaysAreNotEqual
 
 	self deny: (LiveType for: {ClassType new}) = (LiveType for: {InstanceType new})! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:22:55 pm (UTC)'!
+test30LiveTypesThatDependOnTheReceiverInTheSameWayAreEqual
+
+	self assert: (LiveType for: {ClassType new}) equals: (LiveType for: {ClassType new})! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
