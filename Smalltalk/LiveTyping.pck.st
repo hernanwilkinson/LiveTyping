@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:20 pm'!
-'Description Add test for the live type of a message send to many classes being a single one for all they returned'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:37 pm'!
+'Description Add test for the live type of a message send nobody implements being the empty one and adding the reason'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12402,6 +12402,11 @@ returnMessageSend
 
 	^self returnOne! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:10:37 pm (UTC)'!
+returnMessageSendNobodyImplements
+
+	^3 messageNobodyImplements! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:10:20 pm (UTC)'!
 returnMessageSendTo: anObject
 
@@ -12431,14 +12436,19 @@ returnTemporaryHolding: anObject
 
 	^temporary! !
 
-!ParseNodeLiveTypeTest methodsFor: 'live types' stamp: 'HAW 17/Dec/2026, 9:09:08 pm (UTC)'!
+!ParseNodeLiveTypeTest methodsFor: 'live types' stamp: 'HAW 17/Dec/2026, 9:10:37 pm (UTC)'!
 liveTypeOfTheExpressionReturnedBy: aSelector
+
+	^self liveTypeOfTheExpressionReturnedBy: aSelector addingIncompleteTypeInfoTo: Set new! !
+
+!ParseNodeLiveTypeTest methodsFor: 'live types' stamp: 'HAW 17/Dec/2026, 9:10:37 pm (UTC)'!
+liveTypeOfTheExpressionReturnedBy: aSelector addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 
 	| method |
 
 	method := self class >> aSelector.
 
-	^method methodNode block statements last expr liveTypeIn: method addingIncompleteTypeInfoTo: Set new! !
+	^method methodNode block statements last expr liveTypeIn: method addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
 
 !ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:09:08 pm (UTC)'!
 test01LiveTypeOfALiteralNodeIsTheOneOfItsClass
@@ -12499,6 +12509,23 @@ test07LiveTypeOfAMessageSendToManyClassesIsASingleOneForAllTheyReturned
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnMessageSendTo:)
 		equals: (LiveType for: {SmallInteger. Fraction})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:10:37 pm (UTC)'!
+test08LiveTypeOfAMessageSendNobodyImplementsIsTheEmptyOneAndAddsTheReason
+
+	| incompleteTypeInfoReasons liveType missingMethod |
+
+	incompleteTypeInfoReasons := Set new.
+	missingMethod := MethodReference class: SmallInteger selector: #messageNobodyImplements.
+
+	liveType := self
+		liveTypeOfTheExpressionReturnedBy: #returnMessageSendNobodyImplements
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
+
+	self assert: liveType equals: (LiveType for: #()).
+	self
+		assert: incompleteTypeInfoReasons
+		equals: (Set with: (IncompleteTypeInfoError dueToMissingImplementationOf: missingMethod))! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
