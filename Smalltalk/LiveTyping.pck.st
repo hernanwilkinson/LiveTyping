@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:11:03 pm'!
-'Description Add failing test for the live type of a return node being the return one of the method'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:11:10 pm'!
+'Description Make a return node answer the return live type of its method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15008,6 +15008,11 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons c
 identifierPrintString
 
 	^'^'! !
+
+!ReturnNode methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 9:11:10 pm (UTC)'!
+liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
+
+	^aCompiledMethod returnLiveType! !
 
 !ReturnNode methodsFor: '*LiveTyping' stamp: 'HAW 19/Dec/2018, 7:33:50 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
