@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:37 pm'!
-'Description Add test for the live type of a message send nobody implements being the empty one and adding the reason'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:46 pm'!
+'Description Add failing test for the live type of a method node being the return one of the method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12526,6 +12526,17 @@ test08LiveTypeOfAMessageSendNobodyImplementsIsTheEmptyOneAndAddsTheReason
 	self
 		assert: incompleteTypeInfoReasons
 		equals: (Set with: (IncompleteTypeInfoError dueToMissingImplementationOf: missingMethod))! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:10:46 pm (UTC)'!
+test09LiveTypeOfAMethodNodeIsTheReturnLiveTypeOfTheMethod
+
+	| method |
+
+	method := self class >> #returnSelf.
+
+	self
+		assert: (method methodNode liveTypeIn: method addingIncompleteTypeInfoTo: Set new)
+		equals: (LiveType for: {self class})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
