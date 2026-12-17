@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:41 pm'!
-'Description Add test for the live type of an instance variable node being the one of the variable in the class'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:49 pm'!
+'Description Add test for the live type of self being the one of the class of the method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12397,6 +12397,11 @@ returnLiteral
 
 	^3! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:49 pm (UTC)'!
+returnSelf
+
+	^self! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:30 pm (UTC)'!
 returnTemporaryHolding: anObject
 
@@ -12442,6 +12447,13 @@ test03LiveTypeOfAnInstanceVariableNodeIsTheOneOfTheVariableInTheClass
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnInstanceVariable)
 		equals: (LiveType for: {SmallInteger})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:09:49 pm (UTC)'!
+test04LiveTypeOfSelfIsTheOneOfTheClassOfTheMethod
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnSelf)
+		equals: (LiveType for: {self class})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
