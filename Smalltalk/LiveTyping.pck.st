@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:07 pm'!
-'Description Add test for the live type of a message send being the one of what its method returned'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:20 pm'!
+'Description Add test for the live type of a message send to many classes being a single one for all they returned'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12402,6 +12402,11 @@ returnMessageSend
 
 	^self returnOne! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:10:20 pm (UTC)'!
+returnMessageSendTo: anObject
+
+	^anObject implementedOnAll: 1! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:58 pm (UTC)'!
 returnNil
 
@@ -12483,6 +12488,17 @@ test06LiveTypeOfAMessageSendIsTheOneOfWhatItsMethodReturned
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnMessageSend)
 		equals: (LiveType for: {SmallInteger})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:10:20 pm (UTC)'!
+test07LiveTypeOfAMessageSendToManyClassesIsASingleOneForAllTheyReturned
+
+	(self class >> #returnMessageSendTo:) initializeTypeInformation.
+	self returnMessageSendTo: TypeInfoSibling1TestClass new.
+	self returnMessageSendTo: TypeInfoSibling2TestClass new.
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnMessageSendTo:)
+		equals: (LiveType for: {SmallInteger. Fraction})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
