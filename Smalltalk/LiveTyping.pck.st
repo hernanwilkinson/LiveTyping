@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:23:38 pm'!
-'Description Make the types that depend on the receiver equal when they are of the same class'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:23:51 pm'!
+'Description Add test for the live type of the class message send being the one of the class of the receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12472,6 +12472,11 @@ test12ReturnLiveTypeIsTheLiveTypeOfNoClasses
 
 	self assert: (NotImplementedMethod class: self class selector: #none) returnLiveType printString equals: '<?>'! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:23:51 pm (UTC)'!
+returnClassOfSelf
+
+	^self class! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:41 pm (UTC)'!
 returnInstanceVariable
 
@@ -12634,6 +12639,13 @@ test10LiveTypeOfAReturnNodeIsTheReturnLiveTypeOfTheMethod
 	self
 		assert: (returnNode liveTypeIn: method addingIncompleteTypeInfoTo: Set new)
 		equals: (LiveType for: {self class})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:23:51 pm (UTC)'!
+test11LiveTypeOfTheClassMessageSendIsTheOneOfTheClassOfTheReceiver
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnClassOfSelf)
+		equals: (LiveType for: {self class class})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
