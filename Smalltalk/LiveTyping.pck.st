@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:16 pm'!
-'Description Make a node answer the live type of the types it has'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:31 pm'!
+'Description Add test for the live type of a temporary node being the one of all the classes it held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12392,6 +12392,15 @@ returnLiteral
 
 	^3! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:30 pm (UTC)'!
+returnTemporaryHolding: anObject
+
+	| temporary |
+
+	temporary := anObject.
+
+	^temporary! !
+
 !ParseNodeLiveTypeTest methodsFor: 'live types' stamp: 'HAW 17/Dec/2026, 9:09:08 pm (UTC)'!
 liveTypeOfTheExpressionReturnedBy: aSelector
 
@@ -12407,6 +12416,17 @@ test01LiveTypeOfALiteralNodeIsTheOneOfItsClass
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnLiteral)
 		equals: (LiveType for: {SmallInteger})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:09:30 pm (UTC)'!
+test02LiveTypeOfATemporaryNodeIsTheOneOfAllTheClassesItHeld
+
+	(self class >> #returnTemporaryHolding:) initializeTypeInformation.
+	self returnTemporaryHolding: 1.
+	self returnTemporaryHolding: 'hello'.
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnTemporaryHolding:)
+		equals: (LiveType for: {SmallInteger. String})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
