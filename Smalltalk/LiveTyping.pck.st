@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:24:02 pm'!
-'Description Add test for the live type of the new message send being the one of the class that receives it'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:24:44 pm'!
+'Description Add test for the balloon of a method not annotating types telling why it has no type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1100,6 +1100,16 @@ TestCase subclass: #AdditionalMethodStateTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'AdditionalMethodStateTest class' category: #'LiveTyping-Tests'!
 AdditionalMethodStateTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #BalloonTypeInfoTest category: #'LiveTyping-Tests'!
+TestCase subclass: #BalloonTypeInfoTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-Tests'!
+!classDefinition: 'BalloonTypeInfoTest class' category: #'LiveTyping-Tests'!
+BalloonTypeInfoTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #ClosureVariablesTest category: #'LiveTyping-Tests'!
@@ -11596,6 +11606,26 @@ acreateMethodVariableRawTypesFor: variableName in: method
 	(variableName = 't1' and: [ method selector = #m03_one_temp_two_arguments:arg2: ]) ifTrue: [ ^{ LargePositiveInteger } ].
 
 	! !
+
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:24:44 pm (UTC)'!
+balloonTypeInfoOfTheMethod: aMethod
+
+	| methodNode |
+
+	methodNode := aMethod methodNode.
+
+	^SmalltalkEditor new balloonTypeInfoOf: methodNode in: methodNode definedAt: aMethod methodClass! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:24:44 pm (UTC)'!
+test01BalloonOfAMethodNotAnnotatingTypesTellsWhyItHasNoType
+
+	| method |
+
+	method := TypeCheckerTestMethods >> #methodNotAnnotatingTypes.
+
+	self
+		assert: (self balloonTypeInfoOfTheMethod: method)
+		equals: 'Could not get type because: ', (MethodNotAnnotatingTypes for: method) messageText! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
