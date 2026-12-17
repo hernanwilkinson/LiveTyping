@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:24:44 pm'!
-'Description Add test for the balloon of a method not annotating types telling why it has no type'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:24:54 pm'!
+'Description Add test for the balloon of a method whose return depends on the receiver showing how it depends'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11626,6 +11626,11 @@ test01BalloonOfAMethodNotAnnotatingTypesTellsWhyItHasNoType
 	self
 		assert: (self balloonTypeInfoOfTheMethod: method)
 		equals: 'Could not get type because: ', (MethodNotAnnotatingTypes for: method) messageText! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:24:54 pm (UTC)'!
+test02BalloonOfAMethodWhoseReturnDependsOnTheReceiverShowsHowItDepends
+
+	self assert: (self balloonTypeInfoOfTheMethod: Behavior >> #new) equals: '<instance>', String newLineString! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
