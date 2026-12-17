@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:25:10 pm'!
-'Description Add test for the balloon of a node that held more than five classes listing five and an ellipsis'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:25:23 pm'!
+'Description Add failing test for the balloon of an instance variable the class does not define telling it was not found'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11653,6 +11653,13 @@ test03BalloonOfANodeThatHeldMoreThanFiveClassesListsFiveAndAnEllipsis
 	self
 		assert: (self balloonTypeInfoOfTheExpressionReturnedBy: #returnTemporaryHolding:)
 		equals: '<any # SmallInteger | String | Symbol | SmallFloat64 | Fraction | ...>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:25:23 pm (UTC)'!
+test04BalloonOfAnInstanceVariableTheClassDoesNotDefineTellsItWasNotFound
+
+	self
+		assert: (SmalltalkEditor new balloonTypeInfoOfInstanceVariableNamed: 'notDefined' in: self class)
+		equals: 'notDefined not found in ', self class name! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
