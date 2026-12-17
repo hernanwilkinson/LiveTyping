@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:23:51 pm'!
-'Description Add test for the live type of the class message send being the one of the class of the receiver'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:24:02 pm'!
+'Description Add test for the live type of the new message send being the one of the class that receives it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12502,6 +12502,11 @@ returnMessageSendTo: anObject
 
 	^anObject implementedOnAll: 1! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:24:02 pm (UTC)'!
+returnNewInstanceOfClassOfSelf
+
+	^self class new! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:58 pm (UTC)'!
 returnNil
 
@@ -12646,6 +12651,13 @@ test11LiveTypeOfTheClassMessageSendIsTheOneOfTheClassOfTheReceiver
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnClassOfSelf)
 		equals: (LiveType for: {self class class})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:24:02 pm (UTC)'!
+test12LiveTypeOfTheNewMessageSendIsTheOneOfTheClassThatReceivesIt
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnNewInstanceOfClassOfSelf)
+		equals: (LiveType for: {self class})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
