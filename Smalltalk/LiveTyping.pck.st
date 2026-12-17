@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 5:40:52 pm'!
-'Description Merge master into LiveTyping-2.0'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:08 pm'!
+'Description Add failing test for the live type of a literal node being the one of its class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1160,6 +1160,16 @@ TestCase subclass: #NotImplementedMethodTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'NotImplementedMethodTest class' category: #'LiveTyping-Tests'!
 NotImplementedMethodTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #ParseNodeLiveTypeTest category: #'LiveTyping-Tests'!
+TestCase subclass: #ParseNodeLiveTypeTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-Tests'!
+!classDefinition: 'ParseNodeLiveTypeTest class' category: #'LiveTyping-Tests'!
+ParseNodeLiveTypeTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #PossibleSenderTest category: #'LiveTyping-Tests'!
@@ -12376,6 +12386,27 @@ test11StringVersionStartsWithNotImplemented
 test12ReturnLiveTypeIsTheLiveTypeOfNoClasses
 
 	self assert: (NotImplementedMethod class: self class selector: #none) returnLiveType printString equals: '<?>'! !
+
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:07 pm (UTC)'!
+returnLiteral
+
+	^3! !
+
+!ParseNodeLiveTypeTest methodsFor: 'live types' stamp: 'HAW 17/Dec/2026, 9:09:08 pm (UTC)'!
+liveTypeOfTheExpressionReturnedBy: aSelector
+
+	| method |
+
+	method := self class >> aSelector.
+
+	^method methodNode block statements last expr liveTypeIn: method addingIncompleteTypeInfoTo: Set new! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:09:08 pm (UTC)'!
+test01LiveTypeOfALiteralNodeIsTheOneOfItsClass
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnLiteral)
+		equals: (LiveType for: {SmallInteger})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
