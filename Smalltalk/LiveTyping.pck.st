@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:21:49 pm'!
-'Description Add failing test for the return live type of a method returning the class of its receiver printing as class'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:10 pm'!
+'Description Keep the types that depend on the receiver in the return live type of a method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -250,6 +250,16 @@ LiveType subclass: #ClassLiveType
 	category: 'LiveTyping'!
 !classDefinition: 'ClassLiveType class' category: #LiveTyping!
 ClassLiveType class
+	instanceVariableNames: ''!
+
+!classDefinition: #DynamicLiveType category: #LiveTyping!
+LiveType subclass: #DynamicLiveType
+	instanceVariableNames: 'dynamicType'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping'!
+!classDefinition: 'DynamicLiveType class' category: #LiveTyping!
+DynamicLiveType class
 	instanceVariableNames: ''!
 
 !classDefinition: #EmptyLiveType category: #LiveTyping!
@@ -2453,10 +2463,20 @@ typeName
 
 	self subclassResponsibility ! !
 
+!DynamicType methodsFor: 'type convertion' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+asLiveType
+
+	^DynamicLiveType of: self! !
+
 !DynamicType methodsFor: 'type convertion' stamp: 'HAW 16/Jan/2019, 3:26:07 am (UTC)'!
 asTypeFor: aReceiverType
 
 	self subclassResponsibility ! !
+
+!DynamicType methodsFor: 'type convertion' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+asTypeOfMethodIn: aMethodClass
+
+	^self! !
 
 !DynamicType methodsFor: 'printing' stamp: 'HAW 19/Feb/2019, 9:03:09 pm (UTC)'!
 printOn: aStream
@@ -2511,6 +2531,11 @@ onlyBehaviorsCanBeConvertedToInstanceTypeErrorDescription
 asTypeFor: aReceiverType
 
 	^aReceiverType ! !
+
+!SelfType methodsFor: 'type convertion' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+asTypeOfMethodIn: aMethodClass
+
+	^aMethodClass! !
 
 !SelfType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:02:15 pm (UTC)'!
 typeName
@@ -2700,11 +2725,11 @@ forManyClasses: aCollectionOfClasses
 		ifTrue: [ CommonSuperclassLiveType of: aCollectionOfClasses inheritingFrom: commonSuperclass ]
 		ifFalse: [ StructuralLiveType of: aCollectionOfClasses ]! !
 
-!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
+!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
 forNonNilClasses: aCollectionOfClasses
 
 	aCollectionOfClasses ifEmpty: [ ^EmptyLiveType new ].
-	aCollectionOfClasses size = 1 ifTrue: [ ^ClassLiveType of: aCollectionOfClasses anyOne ].
+	aCollectionOfClasses size = 1 ifTrue: [ ^aCollectionOfClasses anyOne asLiveType ].
 
 	^self forManyClasses: aCollectionOfClasses! !
 
@@ -2732,6 +2757,26 @@ selectors
 of: aClass
 
 	^self new initializeOf: aClass! !
+
+!DynamicLiveType methodsFor: 'initialization' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+initializeOf: aDynamicType
+
+	dynamicType := aDynamicType! !
+
+!DynamicLiveType methodsFor: 'printing' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+printNameOn: aStream
+
+	aStream nextPutAll: dynamicType typeName! !
+
+!DynamicLiveType methodsFor: 'accessing' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+classes
+
+	^#()! !
+
+!DynamicLiveType class methodsFor: 'instance creation' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+of: aDynamicType
+
+	^self new initializeOf: aDynamicType! !
 
 !EmptyLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 10:55:06 pm (UTC)'!
 printNameOn: aStream
@@ -15151,8 +15196,18 @@ allSubclassesImplementationsReturnTypesOf: aCompiledMethod
 			types addAll: (subclass returnTypesAt: aCompiledMethod selector ifAbsent: [ #() ]).
 			types ]) asArray! !
 
+!ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+asLiveType
+
+	^ClassLiveType of: self! !
+
 !ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 16/Jan/2019, 1:58:40 am (UTC)'!
 asTypeFor: aReceiverType
+
+	^self! !
+
+!ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+asTypeOfMethodIn: aMethodClass
 
 	^self! !
 
@@ -15881,10 +15936,10 @@ printTypeInfoOn: aStream
 	aStream newLine.
 	variablesTypes printTypesInfoFooterOn: aStream! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 13/Sep/2026, 11:49:17 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
 returnLiveType
 
-	^LiveType for: (self returnTypes collect: [ :aType | aType asTypeFor: self methodClass ])! !
+	^LiveType for: (self returnTypes collect: [ :aType | aType asTypeOfMethodIn: self methodClass ])! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 6/Mar/2019, 9:57:21 pm (UTC)'!
 returnRawTypes
