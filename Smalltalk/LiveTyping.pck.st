@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:11:10 pm'!
-'Description Make a return node answer the return live type of its method'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:21:36 pm'!
+'Description Rename printListingUpTo: to printStringListingUpTo: because it answers a string'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2589,11 +2589,6 @@ printClassesOn: aStream! !
 !LiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
 printClassesOn: aStream upTo: aNumberOfClasses! !
 
-!LiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
-printListingUpTo: aNumberOfClasses
-
-	^String streamContents: [ :aStream | self printOn: aStream listingUpTo: aNumberOfClasses ]! !
-
 !LiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 10:55:01 pm (UTC)'!
 printNameOn: aStream
 
@@ -2620,6 +2615,11 @@ printOn: aStream listingUpTo: aNumberOfClasses
 	self printNameOn: aStream.
 	self printClassesOn: aStream upTo: aNumberOfClasses.
 	aStream nextPut: $>! !
+
+!LiveType methodsFor: 'printing' stamp: 'HAW 17/Dec/2026, 10:21:36 pm (UTC)'!
+printStringListingUpTo: aNumberOfClasses
+
+	^String streamContents: [ :aStream | self printOn: aStream listingUpTo: aNumberOfClasses ]! !
 
 !LiveType methodsFor: 'union' stamp: 'HAW 30/Sep/2026, 4:39:53 pm (UTC)'!
 union: aLiveType
@@ -11826,11 +11826,11 @@ test09LiveTypeOfOnlyNilPrintsNil
 
 	self assert: (LiveType for: {UndefinedObject}) printString equals: '<nil>'! !
 
-!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 12/Sep/2026, 11:09:32 pm (UTC)'!
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:21:36 pm (UTC)'!
 test10PrintingAListingOfLessClassesThanTheTypeHasEndsWithAnEllipsis
 
 	self
-		assert: ((LiveType for: {SmallInteger. Float. Fraction}) printListingUpTo: 2)
+		assert: ((LiveType for: {SmallInteger. Float. Fraction}) printStringListingUpTo: 2)
 		equals: '<Number # SmallInteger | Float | ...>'! !
 
 !LiveTypeTest methodsFor: 'tests' stamp: 'HAW 13/Sep/2026, 11:50:22 pm (UTC)'!
