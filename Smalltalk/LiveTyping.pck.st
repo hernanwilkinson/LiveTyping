@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:25:23 pm'!
-'Description Add failing test for the balloon of an instance variable the class does not define telling it was not found'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:26:09 pm'!
+'Description Let the balloon of an instance variable be asked by the name of the variable and its class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17105,16 +17105,21 @@ balloonTypeInfoOf: aNodeUnderCursor in: methodNode definedAt: class
 		do: [ :anError | 'Could not get type because: ', anError messageText ]
 ! !
 
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 9/Jan/2026, 6:54:51 pm (UTC)'!
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:25:41 pm (UTC)'!
 balloonTypeInfoOfInstanceVariableAt: mousePositionInText
 
-	| instVarName typeInfo selectedClass |
+	^self
+		balloonTypeInfoOfInstanceVariableNamed: (self wordAt: mousePositionInText) asString
+		in: self codeProvider selectedClass! !
 
-	instVarName := (self wordAt: mousePositionInText) asString.
-	selectedClass := self codeProvider selectedClass.
-	typeInfo := selectedClass 
-		typeInfoOfInstanceVariableNamed: instVarName 
-		ifAbsent: [^instVarName, ' not found in ', selectedClass name ].
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:25:41 pm (UTC)'!
+balloonTypeInfoOfInstanceVariableNamed: anInstanceVariableName in: aClass
+
+	| typeInfo |
+
+	typeInfo := aClass
+		typeInfoOfInstanceVariableNamed: anInstanceVariableName
+		ifAbsent: [ ^anInstanceVariableName, ' not found in ', aClass name ].
 
 	^typeInfo printTypesUpTo: 5! !
 
