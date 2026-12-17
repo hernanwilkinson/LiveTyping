@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:21:36 pm'!
-'Description Rename printListingUpTo: to printStringListingUpTo: because it answers a string'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:21:49 pm'!
+'Description Add failing test for the return live type of a method returning the class of its receiver printing as class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9349,6 +9349,11 @@ test19ReturnLiveTypeOfAMethodReturningSelfIsTheLiveTypeOfItsClass
 test20ReturnLiveTypeAtASelectorOfAMethodReturningSelfIsTheLiveTypeOfTheClass
 
 	self assert: (self class returnLiveTypeAt: #quickReturnSelf) printString equals: '<ReturnTypeInfoTest>'! !
+
+!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:21:49 pm (UTC)'!
+test21ReturnLiveTypeOfAMethodReturningTheClassOfItsReceiverPrintsAsClass
+
+	self assert: (Object >> #class) returnLiveType printString equals: '<class>'! !
 
 !ReturnTypeInfoTest methodsFor: 'assertions' stamp: 'HAW 17/Jan/2019, 2:46:48 pm (UTC)'!
 assertReturnTypeOf: aSelector are: types
