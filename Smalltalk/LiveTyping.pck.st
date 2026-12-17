@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:10 pm'!
-'Description Keep the types that depend on the receiver in the return live type of a method'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:21 pm'!
+'Description Add test for the return live type of a method returning an instance of its receiver printing as instance'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9399,6 +9399,11 @@ test20ReturnLiveTypeAtASelectorOfAMethodReturningSelfIsTheLiveTypeOfTheClass
 test21ReturnLiveTypeOfAMethodReturningTheClassOfItsReceiverPrintsAsClass
 
 	self assert: (Object >> #class) returnLiveType printString equals: '<class>'! !
+
+!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:22:21 pm (UTC)'!
+test22ReturnLiveTypeOfAMethodReturningAnInstanceOfItsReceiverPrintsAsInstance
+
+	self assert: (Behavior >> #new) returnLiveType printString equals: '<instance>'! !
 
 !ReturnTypeInfoTest methodsFor: 'assertions' stamp: 'HAW 17/Jan/2019, 2:46:48 pm (UTC)'!
 assertReturnTypeOf: aSelector are: types
