@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:49 pm'!
-'Description Add test for the live type of self being the one of the class of the method'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:58 pm'!
+'Description Add test for the live type of nil being the nil one'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12397,6 +12397,11 @@ returnLiteral
 
 	^3! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:58 pm (UTC)'!
+returnNil
+
+	^nil! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:49 pm (UTC)'!
 returnSelf
 
@@ -12454,6 +12459,13 @@ test04LiveTypeOfSelfIsTheOneOfTheClassOfTheMethod
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnSelf)
 		equals: (LiveType for: {self class})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:09:58 pm (UTC)'!
+test05LiveTypeOfNilIsTheNilOne
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnNil)
+		equals: (LiveType for: {UndefinedObject})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
