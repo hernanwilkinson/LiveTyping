@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:32 pm'!
-'Description Add failing test for live types that depend on the receiver in different ways not being equal'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:44 pm'!
+'Description Make live types that depend on the receiver equal only when they depend on it in the same way'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2772,6 +2772,16 @@ printNameOn: aStream
 classes
 
 	^#()! !
+
+!DynamicLiveType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:22:44 pm (UTC)'!
+= anObject
+
+	^self class = anObject class and: [ anObject isOfDynamicType: dynamicType ]! !
+
+!DynamicLiveType methodsFor: 'comparing - private' stamp: 'HAW 17/Dec/2026, 10:22:44 pm (UTC)'!
+isOfDynamicType: aDynamicType
+
+	^dynamicType = aDynamicType! !
 
 !DynamicLiveType class methodsFor: 'instance creation' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
 of: aDynamicType
