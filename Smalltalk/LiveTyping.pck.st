@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:31 pm'!
-'Description Add test for the live type of a temporary node being the one of all the classes it held'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:41 pm'!
+'Description Add test for the live type of an instance variable node being the one of the variable in the class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1164,7 +1164,7 @@ NotImplementedMethodTest class
 
 !classDefinition: #ParseNodeLiveTypeTest category: #'LiveTyping-Tests'!
 TestCase subclass: #ParseNodeLiveTypeTest
-	instanceVariableNames: ''
+	instanceVariableNames: 'storedObject'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-Tests'!
@@ -12387,6 +12387,11 @@ test12ReturnLiveTypeIsTheLiveTypeOfNoClasses
 
 	self assert: (NotImplementedMethod class: self class selector: #none) returnLiveType printString equals: '<?>'! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:41 pm (UTC)'!
+returnInstanceVariable
+
+	^storedObject! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:07 pm (UTC)'!
 returnLiteral
 
@@ -12427,6 +12432,16 @@ test02LiveTypeOfATemporaryNodeIsTheOneOfAllTheClassesItHeld
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnTemporaryHolding:)
 		equals: (LiveType for: {SmallInteger. String})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:09:41 pm (UTC)'!
+test03LiveTypeOfAnInstanceVariableNodeIsTheOneOfTheVariableInTheClass
+
+	self class initializeInstanceVariablesRawTypes.
+	storedObject := 1.
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnInstanceVariable)
+		equals: (LiveType for: {SmallInteger})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
