@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:09:58 pm'!
-'Description Add test for the live type of nil being the nil one'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:07 pm'!
+'Description Add test for the live type of a message send being the one of what its method returned'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12397,10 +12397,20 @@ returnLiteral
 
 	^3! !
 
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:10:07 pm (UTC)'!
+returnMessageSend
+
+	^self returnOne! !
+
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:58 pm (UTC)'!
 returnNil
 
 	^nil! !
+
+!ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:10:07 pm (UTC)'!
+returnOne
+
+	^1! !
 
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 9:09:49 pm (UTC)'!
 returnSelf
@@ -12466,6 +12476,13 @@ test05LiveTypeOfNilIsTheNilOne
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnNil)
 		equals: (LiveType for: {UndefinedObject})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:10:07 pm (UTC)'!
+test06LiveTypeOfAMessageSendIsTheOneOfWhatItsMethodReturned
+
+	self
+		assert: (self liveTypeOfTheExpressionReturnedBy: #returnMessageSend)
+		equals: (LiveType for: {SmallInteger})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
