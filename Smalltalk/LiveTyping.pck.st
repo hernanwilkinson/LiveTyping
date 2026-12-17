@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:56 pm'!
-'Description Add failing test for live types that depend on the receiver in the same way being equal'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:23:38 pm'!
+'Description Make the types that depend on the receiver equal when they are of the same class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2491,6 +2491,16 @@ should it be used only as message return type? it looks like...
 Should I call it MetaReturnType?
 
 "! !
+
+!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
+= anObject
+
+	^self class = anObject class! !
+
+!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
+hash
+
+	^self class hash! !
 
 !ClassType methodsFor: 'type convertion' stamp: 'HAW 28/Jun/2020, 8:27:55 pm (UTC)'!
 asTypeFor: aReceiverType
