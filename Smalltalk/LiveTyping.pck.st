@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:10:54 pm'!
-'Description Make a method node answer the return live type of its method'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 6:11:03 pm'!
+'Description Add failing test for the live type of a return node being the return one of the method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12536,6 +12536,18 @@ test09LiveTypeOfAMethodNodeIsTheReturnLiveTypeOfTheMethod
 
 	self
 		assert: (method methodNode liveTypeIn: method addingIncompleteTypeInfoTo: Set new)
+		equals: (LiveType for: {self class})! !
+
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:11:03 pm (UTC)'!
+test10LiveTypeOfAReturnNodeIsTheReturnLiveTypeOfTheMethod
+
+	| method returnNode |
+
+	method := self class >> #returnSelf.
+	returnNode := method methodNode block statements last.
+
+	self
+		assert: (returnNode liveTypeIn: method addingIncompleteTypeInfoTo: Set new)
 		equals: (LiveType for: {self class})! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
