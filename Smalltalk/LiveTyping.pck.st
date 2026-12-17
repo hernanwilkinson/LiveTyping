@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:21 pm'!
-'Description Add test for the return live type of a method returning an instance of its receiver printing as instance'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:22:32 pm'!
+'Description Add failing test for live types that depend on the receiver in different ways not being equal'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12041,6 +12041,11 @@ test28UnionOfAUnionWithALiveTypeItAlreadyUnitesIsTheSameUnion
 	union := (LiveType for: {SmallInteger}) union: (LiveType for: {String}).
 
 	self assert: (union union: (LiveType for: {String})) equals: union! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:22:32 pm (UTC)'!
+test29LiveTypesThatDependOnTheReceiverInDifferentWaysAreNotEqual
+
+	self deny: (LiveType for: {ClassType new}) = (LiveType for: {InstanceType new})! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
