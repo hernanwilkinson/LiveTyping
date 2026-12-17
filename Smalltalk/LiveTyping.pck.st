@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:24:54 pm'!
-'Description Add test for the balloon of a method whose return depends on the receiver showing how it depends'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:25:10 pm'!
+'Description Add test for the balloon of a node that held more than five classes listing five and an ellipsis'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11607,6 +11607,18 @@ acreateMethodVariableRawTypesFor: variableName in: method
 
 	! !
 
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
+balloonTypeInfoOfTheExpressionReturnedBy: aSelector
+
+	| methodNode |
+
+	methodNode := (self class >> aSelector) methodNode.
+
+	^SmalltalkEditor new
+		balloonTypeInfoOf: methodNode block statements last expr
+		in: methodNode
+		definedAt: self class! !
+
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:24:44 pm (UTC)'!
 balloonTypeInfoOfTheMethod: aMethod
 
@@ -11631,6 +11643,25 @@ test01BalloonOfAMethodNotAnnotatingTypesTellsWhyItHasNoType
 test02BalloonOfAMethodWhoseReturnDependsOnTheReceiverShowsHowItDepends
 
 	self assert: (self balloonTypeInfoOfTheMethod: Behavior >> #new) equals: '<instance>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
+test03BalloonOfANodeThatHeldMoreThanFiveClassesListsFiveAndAnEllipsis
+
+	(self class >> #returnTemporaryHolding:) initializeTypeInformation.
+	{1. 'hello'. #symbol. 3.5. 1/2. $a} do: [ :anObject | self returnTemporaryHolding: anObject ].
+
+	self
+		assert: (self balloonTypeInfoOfTheExpressionReturnedBy: #returnTemporaryHolding:)
+		equals: '<any # SmallInteger | String | Symbol | SmallFloat64 | Fraction | ...>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
+returnTemporaryHolding: anObject
+
+	| temporary |
+
+	temporary := anObject.
+
+	^temporary! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
