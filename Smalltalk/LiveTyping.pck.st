@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:25:50 pm'!
-'Description Remove the printing of types that only the balloons used'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:15:22 pm'!
+'Description Add failing test for the return types of an abstract method having the subclass that returns self instead of self'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5404,6 +5404,11 @@ implementedOnSibling1Only
 
 	self subclassResponsibility ! !
 
+!TypeInfoRootTestClass methodsFor: 'test data' stamp: 'HAW 18/Dec/2026, 8:15:22 pm (UTC)'!
+implementedOnSibling1ReturningSelf
+
+	self subclassResponsibility! !
+
 !TypeInfoRootTestClass methodsFor: 'test data' stamp: 'HAW 16/Oct/2018, 2:17:17 am (UTC)'!
 ivroot: anObject
 
@@ -5429,6 +5434,11 @@ implementedOnSibling1AndSibling2: p1! !
 implementedOnSibling1Only
 
 	^1! !
+
+!TypeInfoSibling1TestClass methodsFor: 'test data' stamp: 'HAW 18/Dec/2026, 8:15:22 pm (UTC)'!
+implementedOnSibling1ReturningSelf
+
+	^self! !
 
 !TypeInfoSibling1TestClass methodsFor: 'test data' stamp: 'HAW 2/Nov/2018, 11:31:27 am (UTC)'!
 ivsibling1: anObject
@@ -9425,6 +9435,13 @@ test21ReturnLiveTypeOfAMethodReturningTheClassOfItsReceiverPrintsAsClass
 test22ReturnLiveTypeOfAMethodReturningAnInstanceOfItsReceiverPrintsAsInstance
 
 	self assert: (Behavior >> #new) returnLiveType printString equals: '<instance>'! !
+
+!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 8:15:22 pm (UTC)'!
+test23ReturnTypesOfAbstractMethodHaveTheSubclassThatReturnsSelfInsteadOfSelf
+
+	self
+		assert: (TypeInfoRootTestClass returnTypesAt: #implementedOnSibling1ReturningSelf)
+		equals: {TypeInfoSibling1TestClass}! !
 
 !ReturnTypeInfoTest methodsFor: 'assertions' stamp: 'HAW 17/Jan/2019, 2:46:48 pm (UTC)'!
 assertReturnTypeOf: aSelector are: types
