@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:16:40 pm'!
-'Description Remove the union of a type that depends on the receiver with classes, which no method has any more'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:43:09 pm'!
+'Description Add failing test for the return types of an abstract method having the subclasses that inherit an implementation returning self'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9430,6 +9430,19 @@ test23ReturnTypesOfAbstractMethodHaveTheSubclassThatReturnsSelfInsteadOfSelf
 	self
 		assert: (TypeInfoRootTestClass returnTypesAt: #implementedOnSibling1ReturningSelf)
 		equals: {TypeInfoSibling1TestClass}! !
+
+!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 8:43:09 pm (UTC)'!
+test24ReturnTypesOfAbstractMethodHaveTheSubclassesThatInheritAnImplementationReturningSelf
+
+	| subclassInheritingTheImplementation |
+
+	subclassInheritingTheImplementation := self
+		createClassNamed: #LiveTypingClassInheritingAnImplementation
+		subclassOf: TypeInfoSibling1TestClass.
+
+	self
+		assert: (TypeInfoRootTestClass returnTypesAt: #implementedOnSibling1ReturningSelf) asSet
+		equals: (Set with: TypeInfoSibling1TestClass with: subclassInheritingTheImplementation)! !
 
 !ReturnTypeInfoTest methodsFor: 'assertions' stamp: 'HAW 17/Jan/2019, 2:46:48 pm (UTC)'!
 assertReturnTypeOf: aSelector are: types
