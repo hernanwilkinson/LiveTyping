@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:09 pm'!
-'Description Add failing test for the balloon of a node that held classes and nil showing nil next to their common superclass'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:33 pm'!
+'Description Show the live type of the node in its balloon'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3982,6 +3982,11 @@ typeIcon
 definingClass
 
 	^definingClass! !
+
+!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 18/Dec/2026, 7:24:33 pm (UTC)'!
+liveType
+
+	^parseNodeToAnalize liveTypeIn: methodToAnalyze addingIncompleteTypeInfoTo: Set new! !
 
 !ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 6/Dec/2018, 6:21:56 pm (UTC)'!
 parseNodeToAnalize
@@ -17096,6 +17101,13 @@ balloonTypeInfoAt: mousePositionInText
 		ifTrue: [ self balloonTypeInfoOfInstanceVariableAt: mousePositionInText ]
 		ifFalse: [ self balloonTypeInfoInMethodAt: mousePositionInText ]! !
 
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 7:24:33 pm (UTC)'!
+balloonTypeInfoFor: aLiveType
+
+	"The new line avoids the word wrapping of the balloon"
+
+	^(aLiveType printStringListingUpTo: 5), String newLineString! !
+
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 8/Nov/2026, 11:18:53 pm (UTC)'!
 balloonTypeInfoInMethodAt: mousePositionInText
 
@@ -17113,16 +17125,12 @@ balloonTypeInfoInMethodAt: mousePositionInText
 
 ! !
 
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 11/Jul/2019, 8:04:01 pm (UTC)'!
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 7:24:33 pm (UTC)'!
 balloonTypeInfoOf: aNodeUnderCursor in: methodNode definedAt: class
 
-	^[ ((ParseNodeTypesDisplay of: aNodeUnderCursor in: methodNode definedAt: class)
-		calculateTypes;
-		initializeTypeInfo;
-		typeInfo) printTypesUpTo: 5 ]
+	^[ self balloonTypeInfoFor: (ParseNodeTypesDisplay of: aNodeUnderCursor in: methodNode definedAt: class) liveType ]
 		on: MethodNotAnnotatingTypes
-		do: [ :anError | 'Could not get type because: ', anError messageText ]
-! !
+		do: [ :anError | 'Could not get type because: ', anError messageText ]! !
 
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:25:41 pm (UTC)'!
 balloonTypeInfoOfInstanceVariableAt: mousePositionInText
