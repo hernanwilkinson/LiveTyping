@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:47 pm'!
-'Description Add failing test for the balloon of an instance variable that held a class and nil showing nil next to the class'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:59 pm'!
+'Description Show the live type of the instance variable in its balloon'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17150,16 +17150,16 @@ balloonTypeInfoOfInstanceVariableAt: mousePositionInText
 		balloonTypeInfoOfInstanceVariableNamed: (self wordAt: mousePositionInText) asString
 		in: self codeProvider selectedClass! !
 
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:25:41 pm (UTC)'!
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 7:24:58 pm (UTC)'!
 balloonTypeInfoOfInstanceVariableNamed: anInstanceVariableName in: aClass
 
-	| typeInfo |
+	| liveType |
 
-	typeInfo := aClass
-		typeInfoOfInstanceVariableNamed: anInstanceVariableName
+	liveType := aClass
+		liveTypeOfInstanceVariableNamed: anInstanceVariableName
 		ifAbsent: [ ^anInstanceVariableName, ' not found in ', aClass name ].
 
-	^typeInfo printTypesUpTo: 5! !
+	^self balloonTypeInfoFor: liveType! !
 
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 15/Apr/2019, 5:45:54 pm (UTC)'!
 showSelectionTypeInfo
