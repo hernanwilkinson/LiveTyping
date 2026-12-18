@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:10 pm'!
-'Description Expect self as the return live type of a method returning self'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:20 pm'!
+'Description Keep self in the return live type of a method returning self'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2551,11 +2551,6 @@ onlyBehaviorsCanBeConvertedToInstanceTypeErrorDescription
 asTypeFor: aReceiverType
 
 	^aReceiverType ! !
-
-!SelfType methodsFor: 'type convertion' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-asTypeOfMethodIn: aMethodClass
-
-	^aMethodClass! !
 
 !SelfType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:02:15 pm (UTC)'!
 typeName
