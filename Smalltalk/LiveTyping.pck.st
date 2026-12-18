@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:15:22 pm'!
-'Description Add failing test for the return types of an abstract method having the subclass that returns self instead of self'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:15:34 pm'!
+'Description Resolve the return types of the implementations of an abstract method with the subclass they come from'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15365,13 +15365,13 @@ allRawTypesUnload: aClassToUnload
 		methodsAllRawTypesUnload: aClassToUnload
 ! !
 
-!ClassDescription methodsFor: '*LiveTyping-private' stamp: 'HAW 21/Aug/2019, 12:17:00 pm (UTC)'!
+!ClassDescription methodsFor: '*LiveTyping-private' stamp: 'HAW 18/Dec/2026, 8:15:33 pm (UTC)'!
 allSubclassesImplementationsReturnTypesOf: aCompiledMethod
 
 	^(self allSubclasses
 		inject: Set new
 		into: [ :types :subclass |
-			types addAll: (subclass returnTypesAt: aCompiledMethod selector ifAbsent: [ #() ]).
+			types addAll: ((subclass returnTypesAt: aCompiledMethod selector ifAbsent: [ #() ]) collect: [ :aType | aType asTypeFor: subclass ]).
 			types ]) asArray! !
 
 !ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 16/Jan/2019, 1:58:40 am (UTC)'!
