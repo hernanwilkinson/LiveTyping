@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:33 pm'!
-'Description Show the live type of the node in its balloon'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:47 pm'!
+'Description Add failing test for the balloon of an instance variable that held a class and nil showing nil next to the class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1104,7 +1104,7 @@ AdditionalMethodStateTest class
 
 !classDefinition: #BalloonTypeInfoTest category: #'LiveTyping-Tests'!
 TestCase subclass: #BalloonTypeInfoTest
-	instanceVariableNames: ''
+	instanceVariableNames: 'storedObject'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-Tests'!
@@ -11687,6 +11687,17 @@ test07BalloonOfANodeThatHeldClassesAndNilShowsNilNextToTheirCommonSuperclass
 	self
 		assert: (self balloonTypeInfoOfTheExpressionReturnedBy: #returnTemporaryHolding:)
 		equals: '<Number|nil # SmallInteger | SmallFloat64>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:24:47 pm (UTC)'!
+test08BalloonOfAnInstanceVariableThatHeldAClassAndNilShowsNilNextToTheClass
+
+	self class initializeInstanceVariablesRawTypes.
+	storedObject := 1.
+	storedObject := nil.
+
+	self
+		assert: (SmalltalkEditor new balloonTypeInfoOfInstanceVariableNamed: 'storedObject' in: self class)
+		equals: '<SmallInteger|nil>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
