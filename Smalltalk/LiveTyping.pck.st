@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:59 pm'!
-'Description Show the live type of the instance variable in its balloon'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:25:50 pm'!
+'Description Remove the printing of types that only the balloons used'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3993,11 +3993,6 @@ parseNodeToAnalize
 
 	^parseNodeToAnalize! !
 
-!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 11/Jul/2019, 7:11:25 pm (UTC)'!
-typeInfo
-
-	^typeInfo! !
-
 !ParseNodeTypesDisplay methodsFor: 'crud' stamp: 'HAW 23/Sep/2020, 9:54:37 pm (UTC)'!
 addTypeTo: aVariableTypeInfo
 
@@ -4221,17 +4216,6 @@ printTypesOn: aStream
 
 	self print: types on: aStream upTo: types size.
 	! !
-
-!VariableTypeInfo methodsFor: 'printing' stamp: 'HAW 20/Aug/2019, 7:33:25 pm (UTC)'!
-printTypesOn: aStream upTo: aNumberOfTypes
-
-	self print: self types on: aStream upTo: aNumberOfTypes.
-	! !
-
-!VariableTypeInfo methodsFor: 'printing' stamp: 'HAW 11/Jul/2019, 7:42:32 pm (UTC)'!
-printTypesUpTo: aNumberOfTypes
-
-	^String streamContents: [ :stream | self printTypesOn: stream upTo: aNumberOfTypes]! !
 
 !VariableTypeInfo methodsFor: 'types' stamp: 'HAW 6/Dec/2018, 8:55:32 pm (UTC)'!
 addType: aType
