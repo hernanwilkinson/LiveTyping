@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:43:09 pm'!
-'Description Add failing test for the return types of an abstract method having the subclasses that inherit an implementation returning self'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:43:56 pm'!
+'Description Resolve the return types of an abstract method with every subclass and the implementation it inherits'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15351,6 +15351,18 @@ superclassInstVarName
 
 	^ 'superclass'! !
 
+!ClassDescription methodsFor: '*LiveTyping-private' stamp: 'HAW 18/Dec/2026, 8:43:29 pm (UTC)'!
+addReturnTypesAt: aSelector inheriting: anInheritedImplementation to: aCollectionOfTypes
+
+	| implementation |
+
+	implementation := self compiledMethodAt: aSelector ifAbsent: [ anInheritedImplementation ].
+	implementation isAbstract ifFalse: [
+		aCollectionOfTypes addAll: (implementation returnTypes collect: [ :aType | aType asTypeFor: self ]) ].
+
+	self subclassesDo: [ :aSubclass |
+		aSubclass addReturnTypesAt: aSelector inheriting: implementation to: aCollectionOfTypes ]! !
+
 !ClassDescription methodsFor: '*LiveTyping-unload-private' stamp: 'HAW 23/Feb/2019, 2:09:13 am (UTC)'!
 allRawTypesUnload: aClassToUnload
 
@@ -15359,14 +15371,16 @@ allRawTypesUnload: aClassToUnload
 		methodsAllRawTypesUnload: aClassToUnload
 ! !
 
-!ClassDescription methodsFor: '*LiveTyping-private' stamp: 'HAW 18/Dec/2026, 8:15:51 pm (UTC)'!
+!ClassDescription methodsFor: '*LiveTyping-private' stamp: 'HAW 18/Dec/2026, 8:43:29 pm (UTC)'!
 allSubclassesImplementationsReturnTypesOf: aCompiledMethod
 
-	^(self allSubclasses
-		inject: Set new
-		into: [ :types :subclass |
-			types addAll: (subclass implementationReturnTypesAt: aCompiledMethod selector).
-			types ]) asArray! !
+	| types |
+
+	types := Set new.
+	self subclassesDo: [ :aSubclass |
+		aSubclass addReturnTypesAt: aCompiledMethod selector inheriting: aCompiledMethod to: types ].
+
+	^types asArray! !
 
 !ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 8:16:13 pm (UTC)'!
 asLiveType
@@ -15524,11 +15538,6 @@ doNotCheckForUnload
 	self class
 		compileSilently: #unloadFromAllRawTypes
 		classified: ClassOrganizer defaultMethodCategory ! !
-
-!ClassDescription methodsFor: '*LiveTyping-private' stamp: 'HAW 18/Dec/2026, 8:15:51 pm (UTC)'!
-implementationReturnTypesAt: aSelector
-
-	^(self returnTypesAt: aSelector ifAbsent: [ #() ]) collect: [ :aType | aType asTypeFor: self ]! !
 
 !ClassDescription methodsFor: '*LiveTyping-private' stamp: 'HAW 16/Oct/2018, 11:43:30 am (UTC)'!
 initializeEachInstanceVariableRawTypes
