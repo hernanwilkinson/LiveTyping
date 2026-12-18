@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:35 pm'!
-'Description Ask the return type info for the return live type now that no type is resolved'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:47 pm'!
+'Description Add test for the balloon of a method returning self showing self'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11662,6 +11662,11 @@ test04BalloonOfAnInstanceVariableTheClassDoesNotDefineTellsItWasNotFound
 	self
 		assert: (SmalltalkEditor new balloonTypeInfoOfInstanceVariableNamed: 'notDefined' in: self class)
 		equals: 'notDefined not found in ', self class name! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:23:46 pm (UTC)'!
+test05BalloonOfAMethodReturningSelfShowsSelf
+
+	self assert: (self balloonTypeInfoOfTheMethod: Object >> #yourself) equals: '<self>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
