@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:47 pm'!
-'Description Add test for the balloon of a method returning self showing self'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:55 pm'!
+'Description Add test for the balloon of a method returning the class of its receiver showing class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11667,6 +11667,11 @@ test04BalloonOfAnInstanceVariableTheClassDoesNotDefineTellsItWasNotFound
 test05BalloonOfAMethodReturningSelfShowsSelf
 
 	self assert: (self balloonTypeInfoOfTheMethod: Object >> #yourself) equals: '<self>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:23:55 pm (UTC)'!
+test06BalloonOfAMethodReturningTheClassOfItsReceiverShowsClass
+
+	self assert: (self balloonTypeInfoOfTheMethod: Object >> #class) equals: '<class>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
