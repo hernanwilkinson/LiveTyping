@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:55 pm'!
-'Description Add test for the balloon of a method returning the class of its receiver showing class'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:24:09 pm'!
+'Description Add failing test for the balloon of a node that held classes and nil showing nil next to their common superclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11672,6 +11672,16 @@ test05BalloonOfAMethodReturningSelfShowsSelf
 test06BalloonOfAMethodReturningTheClassOfItsReceiverShowsClass
 
 	self assert: (self balloonTypeInfoOfTheMethod: Object >> #class) equals: '<class>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:24:09 pm (UTC)'!
+test07BalloonOfANodeThatHeldClassesAndNilShowsNilNextToTheirCommonSuperclass
+
+	(self class >> #returnTemporaryHolding:) initializeTypeInformation.
+	{1. 3.5. nil} do: [ :anObject | self returnTemporaryHolding: anObject ].
+
+	self
+		assert: (self balloonTypeInfoOfTheExpressionReturnedBy: #returnTemporaryHolding:)
+		equals: '<Number|nil # SmallInteger | SmallFloat64>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
