@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:22:52 pm'!
-'Description Name the live type factory after the types it takes, which are not only classes'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:10 pm'!
+'Description Expect self as the return live type of a method returning self'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9427,15 +9427,15 @@ test18ReturnLiveTypeAtASelectorIsTheReturnLiveTypeOfTheMethodOfTheClass
 
 	self assert: (self class returnLiveTypeAt: #quickReturnTrue) printString equals: '<True>'! !
 
-!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 13/Sep/2026, 11:48:45 pm (UTC)'!
-test19ReturnLiveTypeOfAMethodReturningSelfIsTheLiveTypeOfItsClass
+!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:23:09 pm (UTC)'!
+test19ReturnLiveTypeOfAMethodReturningSelfPrintsAsSelf
 
-	self assert: (self class >> #quickReturnSelf) returnLiveType printString equals: '<ReturnTypeInfoTest>'! !
+	self assert: (self class >> #quickReturnSelf) returnLiveType printString equals: '<self>'! !
 
-!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 13/Sep/2026, 11:49:38 pm (UTC)'!
-test20ReturnLiveTypeAtASelectorOfAMethodReturningSelfIsTheLiveTypeOfTheClass
+!ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:23:09 pm (UTC)'!
+test20ReturnLiveTypeAtASelectorOfAMethodReturningSelfPrintsAsSelf
 
-	self assert: (self class returnLiveTypeAt: #quickReturnSelf) printString equals: '<ReturnTypeInfoTest>'! !
+	self assert: (self class returnLiveTypeAt: #quickReturnSelf) printString equals: '<self>'! !
 
 !ReturnTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:21:49 pm (UTC)'!
 test21ReturnLiveTypeOfAMethodReturningTheClassOfItsReceiverPrintsAsClass
@@ -12714,7 +12714,7 @@ test08LiveTypeOfAMessageSendNobodyImplementsIsTheEmptyOneAndAddsTheReason
 		assert: incompleteTypeInfoReasons
 		equals: (Set with: (IncompleteTypeInfoError dueToMissingImplementationOf: missingMethod))! !
 
-!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:10:46 pm (UTC)'!
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:23:09 pm (UTC)'!
 test09LiveTypeOfAMethodNodeIsTheReturnLiveTypeOfTheMethod
 
 	| method |
@@ -12723,9 +12723,9 @@ test09LiveTypeOfAMethodNodeIsTheReturnLiveTypeOfTheMethod
 
 	self
 		assert: (method methodNode liveTypeIn: method addingIncompleteTypeInfoTo: Set new)
-		equals: (LiveType for: {self class})! !
+		equals: (LiveType for: {SelfType new})! !
 
-!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 9:11:03 pm (UTC)'!
+!ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:23:09 pm (UTC)'!
 test10LiveTypeOfAReturnNodeIsTheReturnLiveTypeOfTheMethod
 
 	| method returnNode |
@@ -12735,7 +12735,7 @@ test10LiveTypeOfAReturnNodeIsTheReturnLiveTypeOfTheMethod
 
 	self
 		assert: (returnNode liveTypeIn: method addingIncompleteTypeInfoTo: Set new)
-		equals: (LiveType for: {self class})! !
+		equals: (LiveType for: {SelfType new})! !
 
 !ParseNodeLiveTypeTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:23:51 pm (UTC)'!
 test11LiveTypeOfTheClassMessageSendIsTheOneOfTheClassOfTheReceiver
