@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:20 pm'!
-'Description Keep self in the return live type of a method returning self'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:23:35 pm'!
+'Description Ask the return type info for the return live type now that no type is resolved'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2482,11 +2482,6 @@ asLiveType
 asTypeFor: aReceiverType
 
 	self subclassResponsibility ! !
-
-!DynamicType methodsFor: 'type convertion' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-asTypeOfMethodIn: aMethodClass
-
-	^self! !
 
 !DynamicType methodsFor: 'printing' stamp: 'HAW 19/Feb/2019, 9:03:09 pm (UTC)'!
 printOn: aStream
@@ -15347,11 +15342,6 @@ asTypeFor: aReceiverType
 
 	^self! !
 
-!ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-asTypeOfMethodIn: aMethodClass
-
-	^self! !
-
 !ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 21/Oct/2018, 1:34:28 am (UTC)'!
 commonSelectorsOfInstanceVariableNamed: anInstVarName
 
@@ -16077,10 +16067,10 @@ printTypeInfoOn: aStream
 	aStream newLine.
 	variablesTypes printTypesInfoFooterOn: aStream! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 7:23:33 pm (UTC)'!
 returnLiveType
 
-	^LiveType for: (self returnTypes collect: [ :aType | aType asTypeOfMethodIn: self methodClass ])! !
+	^self returnTypeInfo liveType! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 6/Mar/2019, 9:57:21 pm (UTC)'!
 returnRawTypes
