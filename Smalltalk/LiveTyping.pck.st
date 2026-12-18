@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:22:07 pm'!
-'Description Add failing test for the live type of a type that depends on the receiver and classes being the union of both'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:22:31 pm'!
+'Description Make the live type of a type that depends on the receiver and classes the union of both'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2734,6 +2734,14 @@ unionOf: aCollectionOfLiveTypes
 		ifTrue: [ distinctTypes anyOne ]
 		ifFalse: [ UnionLiveType of: distinctTypes ]! !
 
+!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 18/Dec/2026, 7:22:28 pm (UTC)'!
+forClasses: aCollectionOfClasses
+
+	aCollectionOfClasses ifEmpty: [ ^EmptyLiveType new ].
+	aCollectionOfClasses size = 1 ifTrue: [ ^ClassLiveType of: aCollectionOfClasses anyOne ].
+
+	^self forManyClasses: aCollectionOfClasses! !
+
 !LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 12/Sep/2026, 11:03:17 pm (UTC)'!
 forManyClasses: aCollectionOfClasses
 
@@ -2745,13 +2753,17 @@ forManyClasses: aCollectionOfClasses
 		ifTrue: [ CommonSuperclassLiveType of: aCollectionOfClasses inheritingFrom: commonSuperclass ]
 		ifFalse: [ StructuralLiveType of: aCollectionOfClasses ]! !
 
-!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
+!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 18/Dec/2026, 7:22:28 pm (UTC)'!
 forNonNilClasses: aCollectionOfClasses
 
-	aCollectionOfClasses ifEmpty: [ ^EmptyLiveType new ].
-	aCollectionOfClasses size = 1 ifTrue: [ ^aCollectionOfClasses anyOne asLiveType ].
+	| classes typesDependingOnTheReceiver |
 
-	^self forManyClasses: aCollectionOfClasses! !
+	classes := aCollectionOfClasses select: [ :aType | aType isBehavior ].
+	typesDependingOnTheReceiver := aCollectionOfClasses reject: [ :aType | aType isBehavior ].
+
+	^typesDependingOnTheReceiver
+		inject: (self forClasses: classes)
+		into: [ :liveType :aDynamicType | aDynamicType asLiveType union: liveType ]! !
 
 !ClassLiveType methodsFor: 'initialization' stamp: 'HAW 12/Sep/2026, 10:56:01 pm (UTC)'!
 initializeOf: aClass
