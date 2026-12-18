@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:15:52 pm'!
-'Description Ask each subclass for the return types of its implementation'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:16:40 pm'!
+'Description Remove the union of a type that depends on the receiver with classes, which no method has any more'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2724,14 +2724,6 @@ unionOf: aCollectionOfLiveTypes
 		ifTrue: [ distinctTypes anyOne ]
 		ifFalse: [ UnionLiveType of: distinctTypes ]! !
 
-!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 18/Dec/2026, 7:22:28 pm (UTC)'!
-forClasses: aCollectionOfClasses
-
-	aCollectionOfClasses ifEmpty: [ ^EmptyLiveType new ].
-	aCollectionOfClasses size = 1 ifTrue: [ ^ClassLiveType of: aCollectionOfClasses anyOne ].
-
-	^self forManyClasses: aCollectionOfClasses! !
-
 !LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 12/Sep/2026, 11:03:17 pm (UTC)'!
 forManyClasses: aCollectionOfClasses
 
@@ -2743,17 +2735,13 @@ forManyClasses: aCollectionOfClasses
 		ifTrue: [ CommonSuperclassLiveType of: aCollectionOfClasses inheritingFrom: commonSuperclass ]
 		ifFalse: [ StructuralLiveType of: aCollectionOfClasses ]! !
 
-!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
+!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 18/Dec/2026, 8:16:13 pm (UTC)'!
 forNonNilTypes: aCollectionOfTypes
 
-	| classes typesDependingOnTheReceiver |
+	aCollectionOfTypes ifEmpty: [ ^EmptyLiveType new ].
+	aCollectionOfTypes size = 1 ifTrue: [ ^aCollectionOfTypes anyOne asLiveType ].
 
-	classes := aCollectionOfTypes select: [ :aType | aType isBehavior ].
-	typesDependingOnTheReceiver := aCollectionOfTypes reject: [ :aType | aType isBehavior ].
-
-	^typesDependingOnTheReceiver
-		inject: (self forClasses: classes)
-		into: [ :liveType :aDynamicType | aDynamicType asLiveType union: liveType ]! !
+	^self forManyClasses: aCollectionOfTypes! !
 
 !ClassLiveType methodsFor: 'initialization' stamp: 'HAW 12/Sep/2026, 10:56:01 pm (UTC)'!
 initializeOf: aClass
@@ -12184,13 +12172,6 @@ test30LiveTypesThatDependOnTheReceiverInTheSameWayAreEqual
 
 	self assert: (LiveType for: {ClassType new}) equals: (LiveType for: {ClassType new})! !
 
-!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:22:07 pm (UTC)'!
-test31LiveTypeOfATypeThatDependsOnTheReceiverAndClassesIsTheUnionOfBoth
-
-	self
-		assert: (LiveType for: {SelfType new. SmallInteger. Float}) printString
-		equals: '<self | Number # SmallInteger | Float>'! !
-
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
 
@@ -15373,6 +15354,11 @@ allSubclassesImplementationsReturnTypesOf: aCompiledMethod
 		into: [ :types :subclass |
 			types addAll: (subclass implementationReturnTypesAt: aCompiledMethod selector).
 			types ]) asArray! !
+
+!ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 8:16:13 pm (UTC)'!
+asLiveType
+
+	^ClassLiveType of: self! !
 
 !ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 16/Jan/2019, 1:58:40 am (UTC)'!
 asTypeFor: aReceiverType
