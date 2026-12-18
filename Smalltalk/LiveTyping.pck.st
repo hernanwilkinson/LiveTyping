@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:22:31 pm'!
-'Description Make the live type of a type that depends on the receiver and classes the union of both'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:22:52 pm'!
+'Description Name the live type factory after the types it takes, which are not only classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2711,14 +2711,14 @@ hash
 
 	^self classes inject: self class hash into: [ :combinedHash :aClass | combinedHash bitXor: aClass hash ]! !
 
-!LiveType class methodsFor: 'instance creation' stamp: 'HAW 30/Sep/2026, 4:33:48 pm (UTC)'!
-for: aCollectionOfClasses
+!LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
+for: aCollectionOfTypes
 
 	| nonNilType |
 
-	nonNilType := self forNonNilClasses: (aCollectionOfClasses copyWithout: UndefinedObject).
+	nonNilType := self forNonNilTypes: (aCollectionOfTypes copyWithout: UndefinedObject).
 
-	^aCollectionOfClasses includesNil
+	^aCollectionOfTypes includesNil
 		ifTrue: [ nonNilType orNil ]
 		ifFalse: [ nonNilType ]! !
 
@@ -2753,13 +2753,13 @@ forManyClasses: aCollectionOfClasses
 		ifTrue: [ CommonSuperclassLiveType of: aCollectionOfClasses inheritingFrom: commonSuperclass ]
 		ifFalse: [ StructuralLiveType of: aCollectionOfClasses ]! !
 
-!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 18/Dec/2026, 7:22:28 pm (UTC)'!
-forNonNilClasses: aCollectionOfClasses
+!LiveType class methodsFor: 'instance creation - private' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
+forNonNilTypes: aCollectionOfTypes
 
 	| classes typesDependingOnTheReceiver |
 
-	classes := aCollectionOfClasses select: [ :aType | aType isBehavior ].
-	typesDependingOnTheReceiver := aCollectionOfClasses reject: [ :aType | aType isBehavior ].
+	classes := aCollectionOfTypes select: [ :aType | aType isBehavior ].
+	typesDependingOnTheReceiver := aCollectionOfTypes reject: [ :aType | aType isBehavior ].
 
 	^typesDependingOnTheReceiver
 		inject: (self forClasses: classes)
@@ -15346,11 +15346,6 @@ allSubclassesImplementationsReturnTypesOf: aCompiledMethod
 		into: [ :types :subclass |
 			types addAll: (subclass returnTypesAt: aCompiledMethod selector ifAbsent: [ #() ]).
 			types ]) asArray! !
-
-!ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-asLiveType
-
-	^ClassLiveType of: self! !
 
 !ClassDescription methodsFor: '*LiveTyping' stamp: 'HAW 16/Jan/2019, 1:58:40 am (UTC)'!
 asTypeFor: aReceiverType
