@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 7:26:09 pm'!
-'Description Let the balloon of an instance variable be asked by the name of the variable and its class'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 4:22:07 pm'!
+'Description Add failing test for the live type of a type that depends on the receiver and classes being the union of both'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12144,6 +12144,13 @@ test29LiveTypesThatDependOnTheReceiverInDifferentWaysAreNotEqual
 test30LiveTypesThatDependOnTheReceiverInTheSameWayAreEqual
 
 	self assert: (LiveType for: {ClassType new}) equals: (LiveType for: {ClassType new})! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 18/Dec/2026, 7:22:07 pm (UTC)'!
+test31LiveTypeOfATypeThatDependsOnTheReceiverAndClassesIsTheUnionOfBoth
+
+	self
+		assert: (LiveType for: {SelfType new. SmallInteger. Float}) printString
+		equals: '<self | Number # SmallInteger | Float>'! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
