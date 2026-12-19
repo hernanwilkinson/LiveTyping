@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:51:22 pm'!
-'Description Open the types menu when there is no type info too'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:03:45 pm'!
+'Description Remove ifEmpty:ifNotEmpty: of the live types, which the types menu no longer uses'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2711,11 +2711,6 @@ hash
 
 	^self classes inject: self class hash into: [ :combinedHash :aClass | combinedHash bitXor: aClass hash ]! !
 
-!LiveType methodsFor: 'testing' stamp: 'HAW 19/Dec/2026, 4:22:54 pm (UTC)'!
-ifEmpty: anEmptyBlock ifNotEmpty: aNotEmptyBlock
-
-	^aNotEmptyBlock value! !
-
 !LiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 addNilableTo: aTypesDisplay
 
@@ -2858,11 +2853,6 @@ classes
 unitedTypes
 
 	^#()! !
-
-!EmptyLiveType methodsFor: 'testing' stamp: 'HAW 19/Dec/2026, 4:21:48 pm (UTC)'!
-ifEmpty: anEmptyBlock ifNotEmpty: aNotEmptyBlock
-
-	^anEmptyBlock value! !
 
 !EmptyLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 addNilableTo: aTypesDisplay
@@ -12301,27 +12291,6 @@ test32EqualNilableLiveTypesHaveTheSameHash
 test33LiveTypesThatDependOnTheReceiverInTheSameWayHaveTheSameHash
 
 	self assert: (LiveType for: {ClassType new}) hash equals: (LiveType for: {ClassType new}) hash! !
-
-!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:21:22 pm (UTC)'!
-test34LiveTypeOfNoClassesEvaluatesTheBlockForEmpty
-
-	self
-		assert: ((LiveType for: #()) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
-		equals: #empty! !
-
-!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:22:24 pm (UTC)'!
-test35LiveTypeOfOneClassEvaluatesTheBlockForNotEmpty
-
-	self
-		assert: ((LiveType for: {SmallInteger}) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
-		equals: #notEmpty! !
-
-!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:23:24 pm (UTC)'!
-test36LiveTypeOfOnlyNilEvaluatesTheBlockForNotEmpty
-
-	self
-		assert: ((LiveType for: {UndefinedObject}) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
-		equals: #notEmpty! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
