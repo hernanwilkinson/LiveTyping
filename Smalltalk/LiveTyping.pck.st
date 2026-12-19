@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:48:42 pm'!
-'Description Extract the use of the return type info that method and return nodes share'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:49:55 pm'!
+'Description Add failing test for the menu of a value known when compiling having its class only'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12961,6 +12961,11 @@ returnTemporaryHolding: anObject
 
 	^temporary! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 6:49:55 pm (UTC)'!
+returnValueKnownWhenCompiling
+
+	^`3`! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 displayOf: aParseNode in: aMethodNode
 
@@ -13198,6 +13203,13 @@ test20MenuOfAReturnOfAMethodThatIsNotImplementedSaysThereIsNoTypeInfo
 	self
 		assert: (self labelsOfTheMenuFor: methodNode block statements last in: methodNode)
 		equals: #('There is no type info')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:49:55 pm (UTC)'!
+test21MenuOfAValueKnownWhenCompilingHasItsClassOnly
+
+	self
+		assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnValueKnownWhenCompiling)
+		equals: #('SmallInteger')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
