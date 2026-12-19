@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:47:02 pm'!
-'Description Leave a method that is not implemented without return type info to change'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:47:36 pm'!
+'Description Add failing test for the menu of a return of a method that is not implemented saying there is no type info'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13182,6 +13182,17 @@ test19MenuOfAMethodThatIsNotImplementedSaysThereIsNoTypeInfo
 	methodNode := self methodNodeOfAMethodThatIsNotImplemented.
 
 	self assert: (self labelsOfTheMenuFor: methodNode in: methodNode) equals: #('There is no type info')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:47:36 pm (UTC)'!
+test20MenuOfAReturnOfAMethodThatIsNotImplementedSaysThereIsNoTypeInfo
+
+	| methodNode |
+
+	methodNode := self methodNodeOfAMethodThatIsNotImplemented.
+
+	self
+		assert: (self labelsOfTheMenuFor: methodNode block statements last in: methodNode)
+		equals: #('There is no type info')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
