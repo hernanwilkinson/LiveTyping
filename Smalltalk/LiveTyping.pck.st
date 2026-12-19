@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:50:25 pm'!
-'Description Make a value known when compiling have no type info to change'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:51:22 pm'!
+'Description Open the types menu when there is no type info too'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3985,12 +3985,13 @@ showCommonSelectors
 	selectedSelectorIndex := menu startUpWithCaption: 'Common selectors'.
 	selectedSelectorIndex = 0 ifFalse: [ Smalltalk browseAllActualImplementorsOf: (commonSelectors at: selectedSelectorIndex) forAll: liveType classes ]! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 6:51:21 pm (UTC)'!
 showTypes
 
-	liveType
-		ifEmpty: [ self inform: 'There is no type info for ', parseNodeToAnalize nodeTypeAndIdentifierPrintString ]
-		ifNotEmpty: [ self showTypesWhenNotEmpty ]! !
+	self
+		calculateLabelsAndLines;
+		showTypesPopUp;
+		browseSelected! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2018, 9:30:25 pm (UTC)'!
 showTypesPopUp
@@ -4000,14 +4001,6 @@ showTypesPopUp
 	menu := PopUpMenu labelArray: labels lines: lines icons: icons.
 	selectedIndex := menu startUpWithCaption: 'Type info of ', parseNodeToAnalize nodeTypeAndIdentifierPrintString .
 ! !
-
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
-showTypesWhenNotEmpty
-
-	self
-		calculateLabelsAndLines;
-		showTypesPopUp;
-		browseSelected! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 6/Dec/2018, 6:38:34 pm (UTC)'!
 typeIcon
@@ -4133,13 +4126,6 @@ initializeTypeInfo: anInstanceVariableTypeInfo
 addCrudOptions
 
 	self addCrudOptionsFor: instVarTypeInfo ! !
-
-!InstanceVariableTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
-showTypes
-
-	liveType
-		ifEmpty: [ self inform: 'There is no type info for ', instVarTypeInfo variableName ]
-		ifNotEmpty: [ self showTypesWhenNotEmpty ]! !
 
 !InstanceVariableTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Apr/2019, 12:23:21 am (UTC)'!
 showTypesPopUp
