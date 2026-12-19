@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:39:47 pm'!
-'Description Add test for the menu of an instance variable that held nothing offering to add a type but not to remove types'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:40:24 pm'!
+'Description Add failing test for the menu of the declaration of the temporaries saying there is no type info'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13109,6 +13109,17 @@ test15MenuOfAnInstanceVariableThatHeldNothingOffersToAddATypeButNotToRemoveTypes
 	display := InstanceVariableTypesDisplay typeInfo: (self class typeInfoOfInstanceVariableNamed: 'storedObject').
 
 	self assert: display labels equals: #('There is no type info' 'Add type ...')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:40:22 pm (UTC)'!
+test16MenuOfTheDeclarationOfTheTemporariesSaysThereIsNoTypeInfo
+
+	| methodNode |
+
+	methodNode := (self class >> #returnTemporaryHolding:) methodNode.
+
+	self
+		assert: (self labelsOfTheMenuFor: methodNode temporariesDeclaration in: methodNode)
+		equals: #('There is no type info')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
