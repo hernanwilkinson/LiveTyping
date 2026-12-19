@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:25:58 pm'!
-'Description Add every entry of the types menu through one message'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:27:16 pm'!
+'Description Add failing test for the menu of a type with more than twenty classes having twenty of them and how many more there are'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13072,6 +13072,19 @@ test11CommonSelectorsOfANodeThatHeldUnrelatedClassesAndNilIgnoreNil
 	self
 		assert: (self displayOfATemporaryThatHeld: {1. 'hello'. nil}) commonSelectors
 		equals: self selectorsSmallIntegerAndStringUnderstandBelowObject! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:27:16 pm (UTC)'!
+test12MenuOfATypeWithMoreThanTwentyClassesHasTwentyOfThemAndHowManyMoreThereAre
+
+	| classes namesOfClasses display |
+
+	classes := {Collection}, (Collection allSubclasses asArray first: 22).
+	namesOfClasses := (classes collect: [ :aClass | aClass name asString ]) sorted.
+	display := InstanceVariableTypesDisplay typeInfo: (InstanceVariableTypeInfo of: 'storedObject' in: self class are: classes).
+
+	self
+		assert: display labels
+		equals: #('Collection'), (namesOfClasses first: 20), #('... 3 more'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
