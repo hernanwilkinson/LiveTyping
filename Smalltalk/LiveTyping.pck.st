@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:36:45 pm'!
-'Description Make the empty live type say in the types menu that there is no type info'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:37:18 pm'!
+'Description Add failing test for the menu of a temporary that held nothing offering to add a type but not to remove types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13087,6 +13087,13 @@ test13MenuOfANodeWithoutTypesSaysThereIsNoTypeInfo
 	self
 		assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnMessageSendTo:)
 		equals: #('There is no type info')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:37:18 pm (UTC)'!
+test14MenuOfATemporaryThatHeldNothingOffersToAddATypeButNotToRemoveTypes
+
+	self
+		assert: (self labelsOfTheMenuForATemporaryThatHeld: #())
+		equals: #('There is no type info' 'Add type ...')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
