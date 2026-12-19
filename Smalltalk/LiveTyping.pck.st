@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:21:48 pm'!
-'Description Make the empty live type evaluate the block for empty'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:22:24 pm'!
+'Description Add failing test for the live type of one class evaluating the block for not empty'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12254,6 +12254,13 @@ test34LiveTypeOfNoClassesEvaluatesTheBlockForEmpty
 	self
 		assert: ((LiveType for: #()) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
 		equals: #empty! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:22:24 pm (UTC)'!
+test35LiveTypeOfOneClassEvaluatesTheBlockForNotEmpty
+
+	self
+		assert: ((LiveType for: {SmallInteger}) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
+		equals: #notEmpty! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
