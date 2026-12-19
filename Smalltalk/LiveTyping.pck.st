@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:41:45 pm'!
-'Description Add failing test for the menu of the declaration of a temporary being the one of the temporary'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:42:15 pm'!
+'Description Make the type info to change of the declaration of a temporary the one of the temporary'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3798,6 +3798,11 @@ visitTempVariableNode: aTempVariableNode
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:40:54 pm (UTC)'!
 visitTemporariesDeclarationNode: aTemporariesDeclarationNode! !
+
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:42:15 pm (UTC)'!
+visitTemporaryDeclarationNode: aTemporaryDeclarationNode
+
+	aTemporaryDeclarationNode variableNode accept: self! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitUndeclaredVariableNode: aVariableNode! !
