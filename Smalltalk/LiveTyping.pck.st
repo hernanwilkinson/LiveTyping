@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:29:59 pm'!
-'Description Remove the live type of method and return nodes, which is now the one every node answers'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:36:12 pm'!
+'Description Add failing test for the menu of a node without types saying there is no type info'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13065,6 +13065,15 @@ test12MenuOfATypeWithMoreThanTwentyClassesHasTwentyOfThemAndHowManyMoreThereAre
 	self
 		assert: display labels
 		equals: #('Collection'), (namesOfClasses first: 20), #('... 3 more'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:36:12 pm (UTC)'!
+test13MenuOfANodeWithoutTypesSaysThereIsNoTypeInfo
+
+	(self class >> #returnMessageSendTo:) initializeTypeInformation.
+
+	self
+		assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnMessageSendTo:)
+		equals: #('There is no type info')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
