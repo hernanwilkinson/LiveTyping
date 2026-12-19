@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:42:55 pm'!
-'Description Add failing test for the type info of a variable of a not implemented method evaluating the block for absent'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:43:25 pm'!
+'Description Make a not implemented method have no type info of its variables'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7817,6 +7817,11 @@ returnLiveType
 returnTypes
 
 	^#()! !
+
+!NotImplementedMethod methodsFor: 'compiled method protocol' stamp: 'HAW 19/Dec/2026, 6:43:25 pm (UTC)'!
+typeInfoOfVariableNamed: aVariableName ifAbsent: anAbsentBlock
+
+	^anAbsentBlock value! !
 
 !NotImplementedMethod methodsFor: 'compiled method protocol' stamp: 'HAW 16/Jul/2019, 7:48:57 pm (UTC)'!
 typesOfInstanceVariableNamed: anInstVarName ifAbsent: aBlock
