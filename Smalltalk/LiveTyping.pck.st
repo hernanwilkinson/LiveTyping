@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:23:24 pm'!
-'Description Add test for the live type of only nil evaluating the block for not empty'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:25:14 pm'!
+'Description Build the types menu from the live type of the node or the instance variable'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -344,7 +344,7 @@ ParseNodeTypeInfo class
 
 !classDefinition: #ParseNodeTypesDisplay category: #LiveTyping!
 Object subclass: #ParseNodeTypesDisplay
-	instanceVariableNames: 'parseNodeToAnalize methodNodeOwner definingClass methodToAnalyze types incompleteTypeInfoReasons typeInfo labels lines selectedIndex icons typesIndexLimit actions'
+	instanceVariableNames: 'parseNodeToAnalize methodNodeOwner definingClass methodToAnalyze liveType incompleteTypeInfoReasons labels lines selectedIndex icons typesIndexLimit actions'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping'!
@@ -2716,6 +2716,17 @@ ifEmpty: anEmptyBlock ifNotEmpty: aNotEmptyBlock
 
 	^aNotEmptyBlock value! !
 
+!LiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addNilableTo: aTypesDisplay
+
+	self addTo: aTypesDisplay.
+	aTypesDisplay addCanBeNil! !
+
+!LiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addTo: aTypesDisplay
+
+	self subclassResponsibility! !
+
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
 
@@ -2778,6 +2789,11 @@ selectors
 
 	^class allSelectorsBelowObject! !
 
+!ClassLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addTo: aTypesDisplay
+
+	aTypesDisplay addType: class! !
+
 !ClassLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 10:56:01 pm (UTC)'!
 of: aClass
 
@@ -2813,6 +2829,11 @@ isOfDynamicType: aDynamicType
 
 	^dynamicType = aDynamicType! !
 
+!DynamicLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addTo: aTypesDisplay
+
+	aTypesDisplay addType: dynamicType! !
+
 !DynamicLiveType class methodsFor: 'instance creation' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
 of: aDynamicType
 
@@ -2843,6 +2864,11 @@ ifEmpty: anEmptyBlock ifNotEmpty: aNotEmptyBlock
 
 	^anEmptyBlock value! !
 
+!EmptyLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addNilableTo: aTypesDisplay
+
+	aTypesDisplay addType: UndefinedObject! !
+
 !ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
 printClassesOn: aStream
 
@@ -2872,6 +2898,13 @@ selectors
 		inject: classes anyOne allSelectorsBelowObject
 		into: [ :commonSelectors :aClass | commonSelectors intersection: aClass allSelectorsBelowObject ]! !
 
+!ManyClassesLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addTo: aTypesDisplay
+
+	aTypesDisplay
+		addCommonSelectors;
+		addTypes: classes! !
+
 !CommonSuperclassLiveType methodsFor: 'initialization' stamp: 'HAW 12/Sep/2026, 10:57:17 pm (UTC)'!
 initializeOf: aCollectionOfClasses inheritingFrom: aCommonSuperclass
 
@@ -2882,6 +2915,13 @@ initializeOf: aCollectionOfClasses inheritingFrom: aCommonSuperclass
 printNameOn: aStream
 
 	aStream nextPutAll: commonSuperclass typeName! !
+
+!CommonSuperclassLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addTo: aTypesDisplay
+
+	aTypesDisplay
+		addCommonSuperclass: commonSuperclass;
+		addTypes: classes! !
 
 !CommonSuperclassLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 10:57:17 pm (UTC)'!
 of: aCollectionOfClasses inheritingFrom: aCommonSuperclass
@@ -3000,6 +3040,11 @@ withoutNil
 hash
 
 	^self class hash bitXor: type hash! !
+
+!NilableLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addTo: aTypesDisplay
+
+	type addNilableTo: aTypesDisplay! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
@@ -3793,36 +3838,12 @@ initliazeOf: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
 
 ! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing' stamp: 'HAW 6/Dec/2018, 4:01:32 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 show
 
 	self
-		calculateTypes;
-		showTypes
-		! !
-
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 1/Apr/2019, 6:24:32 pm (UTC)'!
-addCommonSupertypeLabel
-
-	typeInfo typesSize = 1
-		ifTrue: [ | typeName |
-			typeName := typeInfo types anyOne typeName.
-			labels add: typeName.
-			actions add: [ self browseClassNamed: typeName ].
-			icons add: Theme current editFindReplaceIcon]
-		ifFalse: [
-			(typeInfo typesSize = 2 and: [ typeInfo includesNil ]) ifFalse: [
-				typeInfo
-					withCommonSupertypeDo: [ :commonSupertype |
-						labels add: commonSupertype typeName.
-						actions add: [ self browseClassNamed: commonSupertype typeName ].
-						icons add: Theme current goTopIcon ]
-					ifGeneric: [ :genericType |
-						labels add: self commonSelectorsOption.
-						actions add: [ self showCommonSelectors ].
-						icons add: Theme current spreadsheetIcon ].
-				lines add: 1 ]]
-		! !
+		calculateLiveType;
+		showTypes! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 14/Dec/2018, 9:45:12 am (UTC)'!
 addCrudOptions
@@ -3861,27 +3882,12 @@ addIncompleteTypesReasons
 
 	! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 24/Dec/2019, 6:58:24 pm (UTC)'!
-addTypesLabels
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addLabel: aLabel icon: anIcon action: anAction
 
- 	| typeIcon canBeNil |
-
-	typeInfo typesSize > 1 ifTrue: [
-		typeIcon := self typeIcon.
-		canBeNil := false.
-		typeInfo typesNames do: [ :aTypeName |
-			aTypeName = UndefinedObject name
-				ifTrue: [ canBeNil := true ]
-				ifFalse: [
-					labels add: aTypeName.
-					actions add: [ self browseClassNamed: aTypeName ].
-					icons add: typeIcon ]].
-
-		canBeNil ifTrue: [
-			labels add: 'Can be nil'.
-			icons add: Theme current warningIcon.
-			actions add: [ self browseClassNamed: UndefinedObject name ]]].
-! !
+	labels add: aLabel.
+	icons add: anIcon.
+	actions add: anAction! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 16/Jan/2019, 11:01:02 pm (UTC)'!
 browseClassNamed: aName
@@ -3913,7 +3919,7 @@ browseSelectedTypeOrCommonSelectors
 		ifTrue: [ self showCommonSelectors ]
 		ifFalse: [ self browseClassNamed: selected ]! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 1/Apr/2019, 6:06:12 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 calculateLabelsAndLines
 
 	labels := OrderedCollection new.
@@ -3921,31 +3927,24 @@ calculateLabelsAndLines
 	icons := OrderedCollection new.
 	actions := OrderedCollection new.
 
+	liveType addTo: self.
 	self
-		addCommonSupertypeLabel;
-		addTypesLabels;
 		addCrudOptions;
-		addIncompleteTypesReasons
-! !
+		addIncompleteTypesReasons! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 1/Dec/2018, 11:11:44 pm (UTC)'!
-calculateTypes
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+calculateLiveType
 
-	incompleteTypeInfoReasons := Set new.
-	types := parseNodeToAnalize typesIn: methodToAnalyze addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
-	incompleteTypeInfoReasons := incompleteTypeInfoReasons asArray
-	! !
+	| reasons |
+
+	reasons := Set new.
+	liveType := parseNodeToAnalize liveTypeIn: methodToAnalyze addingIncompleteTypeInfoTo: reasons.
+	incompleteTypeInfoReasons := reasons asArray! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 30/Nov/2018, 3:11:12 pm (UTC)'!
 commonSelectorsOption
 
 	^'Common selectors previous to Object'! !
-
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 11/Jul/2019, 7:09:50 pm (UTC)'!
-initializeTypeInfo
-
-	typeInfo := VariableTypeInfo new initializeRawTypes: types asArray.
-! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Dec/2018, 3:12:17 pm (UTC)'!
 isIncompleteTypeInfoSelection
@@ -3957,7 +3956,7 @@ isTypeSelection
 
 	^selectedIndex between: 1 and: typesIndexLimit! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:16:17 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 showCommonSelectors
 
 	| commonSelectors menu selectedSelectorIndex |
@@ -3967,15 +3966,14 @@ showCommonSelectors
 
 	menu := PopUpMenu labelArray: commonSelectors.
 	selectedSelectorIndex := menu startUpWithCaption: 'Common selectors'.
-	selectedSelectorIndex = 0 ifFalse: [ Smalltalk browseAllActualImplementorsOf: (commonSelectors at: selectedSelectorIndex) forAll: typeInfo types ]! !
+	selectedSelectorIndex = 0 ifFalse: [ Smalltalk browseAllActualImplementorsOf: (commonSelectors at: selectedSelectorIndex) forAll: liveType classes ]! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 14/Dec/2018, 9:36:08 am (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 showTypes
 
-	types isEmpty
-		ifTrue: [ self inform: 'There is no type info for ', parseNodeToAnalize nodeTypeAndIdentifierPrintString ]
-		ifFalse: [ self showTypesWhenNotEmpty ].
-	! !
+	liveType
+		ifEmpty: [ self inform: 'There is no type info for ', parseNodeToAnalize nodeTypeAndIdentifierPrintString ]
+		ifNotEmpty: [ self showTypesWhenNotEmpty ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2018, 9:30:25 pm (UTC)'!
 showTypesPopUp
@@ -3986,41 +3984,42 @@ showTypesPopUp
 	selectedIndex := menu startUpWithCaption: 'Type info of ', parseNodeToAnalize nodeTypeAndIdentifierPrintString .
 ! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 11/Jul/2019, 7:09:50 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 showTypesWhenNotEmpty
 
 	self
-		initializeTypeInfo;
 		calculateLabelsAndLines;
 		showTypesPopUp;
-		browseSelected	! !
+		browseSelected! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 6/Dec/2018, 6:38:34 pm (UTC)'!
 typeIcon
 
 	^Theme current editFindReplaceIcon! !
 
-!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:17:31 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 commonSelectors
 
-	^(LiveType for: types) selectors sorted! !
+	^liveType selectors sorted! !
 
 !ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 6/Dec/2018, 6:23:24 pm (UTC)'!
 definingClass
 
 	^definingClass! !
 
-!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 12:44:53 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 labels
 
-	self initializeTypeInfo; calculateLabelsAndLines.
+	self calculateLabelsAndLines.
 
 	^(labels collect: [ :aLabel | aLabel asString ]) asArray! !
 
-!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 18/Dec/2026, 7:24:33 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 liveType
 
-	^parseNodeToAnalize liveTypeIn: methodToAnalyze addingIncompleteTypeInfoTo: Set new! !
+	self calculateLiveType.
+
+	^liveType! !
 
 !ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 6/Dec/2018, 6:21:56 pm (UTC)'!
 parseNodeToAnalize
@@ -4057,17 +4056,60 @@ removeTypeFrom: aVariableTypeInfo
 	typeNameToRemove := typeNamesToRemove at: selectedTypeToRemoveIndex ifAbsent: [ ^self ].
 	aVariableTypeInfo removeType: (Smalltalk classNamed: typeNameToRemove)! !
 
+!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addCanBeNil
+
+	self
+		addLabel: 'Can be nil'
+		icon: Theme current warningIcon
+		action: [ self browseClassNamed: UndefinedObject name ]! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addCommonSelectors
+
+	self
+		addLabel: self commonSelectorsOption
+		icon: Theme current spreadsheetIcon
+		action: [ self showCommonSelectors ].
+	lines add: labels size! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addCommonSuperclass: aClass
+
+	self
+		addLabel: aClass typeName
+		icon: Theme current goTopIcon
+		action: [ self browseClassNamed: aClass typeName ].
+	lines add: labels size! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addType: aType
+
+	self
+		addLabel: aType typeName
+		icon: self typeIcon
+		action: [ self browseClassNamed: aType typeName ]! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+addTypes: aCollectionOfTypes
+
+	| typesByName |
+
+	typesByName := aCollectionOfTypes sorted: [ :aType :anotherType | aType typeName <= anotherType typeName ].
+
+	typesByName do: [ :aType | self addType: aType ]! !
+
 !ParseNodeTypesDisplay class methodsFor: 'instance creation' stamp: 'HAW 30/Nov/2018, 2:19:56 pm (UTC)'!
 of: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
 
 	^self new initliazeOf: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
 ! !
 
-!InstanceVariableTypesDisplay methodsFor: 'initialization' stamp: 'HAW 3/Apr/2019, 12:20:56 am (UTC)'!
+!InstanceVariableTypesDisplay methodsFor: 'initialization' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 initializeTypeInfo: anInstanceVariableTypeInfo
 
 	instVarTypeInfo := anInstanceVariableTypeInfo.
-	types := instVarTypeInfo types.
+	liveType := instVarTypeInfo liveType.
 	incompleteTypeInfoReasons := #()! !
 
 !InstanceVariableTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Apr/2019, 12:28:58 am (UTC)'!
@@ -4075,13 +4117,12 @@ addCrudOptions
 
 	self addCrudOptionsFor: instVarTypeInfo ! !
 
-!InstanceVariableTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Jul/2019, 10:34:54 pm (UTC)'!
+!InstanceVariableTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 showTypes
 
-	types isEmpty
-		ifTrue: [ self inform: 'There is no type info for ', instVarTypeInfo variableName ]
-		ifFalse: [ self showTypesWhenNotEmpty ].
-! !
+	liveType
+		ifEmpty: [ self inform: 'There is no type info for ', instVarTypeInfo variableName ]
+		ifNotEmpty: [ self showTypesWhenNotEmpty ]! !
 
 !InstanceVariableTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Apr/2019, 12:23:21 am (UTC)'!
 showTypesPopUp
@@ -12885,10 +12926,10 @@ returnTemporaryHolding: anObject
 
 	^temporary! !
 
-!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:15:41 pm (UTC)'!
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 displayOf: aParseNode in: aMethodNode
 
-	^(ParseNodeTypesDisplay of: aParseNode in: aMethodNode definedAt: self class) calculateTypes; yourself! !
+	^(ParseNodeTypesDisplay of: aParseNode in: aMethodNode definedAt: self class) calculateLiveType; yourself! !
 
 !ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:15:41 pm (UTC)'!
 displayOfATemporaryThatHeld: aCollectionOfObjects
