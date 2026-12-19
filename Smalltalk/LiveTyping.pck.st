@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:35:45 pm'!
-'Description Add test for the live type of the class type being the class type'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:36:14 pm'!
+'Description Add test for the live type of the instance type being the instance type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12311,6 +12311,11 @@ test34LiveTypeOfTheSelfTypeIsTheSelfType
 test35LiveTypeOfTheClassTypeIsTheClassType
 
 	self assert: (LiveType for: {ClassType new}) equals: ClassType new! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 7:36:14 pm (UTC)'!
+test36LiveTypeOfTheInstanceTypeIsTheInstanceType
+
+	self assert: (LiveType for: {InstanceType new}) equals: InstanceType new! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
