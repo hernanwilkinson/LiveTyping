@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:49:55 pm'!
-'Description Add failing test for the menu of a value known when compiling having its class only'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:50:25 pm'!
+'Description Make a value known when compiling have no type info to change'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3728,6 +3728,9 @@ initializeBrowserAnnotations
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:52:52 pm (UTC)'!
 visitAssignmentNode: anAssignmentNode
 	! !
+
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:50:25 pm (UTC)'!
+visitBacktickNode: aBacktickNode! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:53:02 pm (UTC)'!
 visitBlockNode: aBlockNode
