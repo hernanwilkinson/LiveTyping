@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:42:15 pm'!
-'Description Make the type info to change of the declaration of a temporary the one of the temporary'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:42:55 pm'!
+'Description Add failing test for the type info of a variable of a not implemented method evaluating the block for absent'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12723,6 +12723,15 @@ test11StringVersionStartsWithNotImplemented
 test12ReturnLiveTypeIsTheLiveTypeOfNoClasses
 
 	self assert: (NotImplementedMethod class: self class selector: #none) returnLiveType printString equals: '<?>'! !
+
+!NotImplementedMethodTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:42:55 pm (UTC)'!
+test13TypeInfoOfVariableNamedIfAbsentEvaluatesIfAbsentBlock
+
+	| notImplementedMethod |
+
+	notImplementedMethod := NotImplementedMethod class: self class selector: #none.
+
+	self assert: (notImplementedMethod typeInfoOfVariableNamed: 'aVariable' ifAbsent: [ true ])! !
 
 !ParseNodeLiveTypeTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:23:51 pm (UTC)'!
 returnClassOfSelf
