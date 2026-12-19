@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:03:45 pm'!
-'Description Remove ifEmpty:ifNotEmpty: of the live types, which the types menu no longer uses'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:34:12 pm'!
+'Description Add failing test for the live type of the self type being the self type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12291,6 +12291,11 @@ test32EqualNilableLiveTypesHaveTheSameHash
 test33LiveTypesThatDependOnTheReceiverInTheSameWayHaveTheSameHash
 
 	self assert: (LiveType for: {ClassType new}) hash equals: (LiveType for: {ClassType new}) hash! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 7:34:11 pm (UTC)'!
+test34LiveTypeOfTheSelfTypeIsTheSelfType
+
+	self assert: (LiveType for: {SelfType new}) equals: SelfType new! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
