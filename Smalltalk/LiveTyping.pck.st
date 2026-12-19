@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:27:53 pm'!
-'Description List twenty types at most in the types menu and say how many more there are'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:28:37 pm'!
+'Description Take the classes to print of a live type with firstAvailable:'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2874,12 +2874,12 @@ printClassesOn: aStream
 
 	self printClassesOn: aStream upTo: classes size! !
 
-!ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
+!ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 19/Dec/2026, 4:28:36 pm (UTC)'!
 printClassesOn: aStream upTo: aNumberOfClasses
 
 	| classesToList |
 
-	classesToList := classes first: (aNumberOfClasses min: classes size).
+	classesToList := classes firstAvailable: aNumberOfClasses.
 	aStream nextPutAll: ' # '.
 	classesToList
 		do: [ :aClass | aStream nextPutAll: aClass typeName ]
