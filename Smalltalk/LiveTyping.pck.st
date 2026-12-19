@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:45:04 pm'!
-'Description Add failing test for the menu of a parameter of a method that is not implemented saying there is no type info'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:45:56 pm'!
+'Description Leave a temporary the method does not know without type info to change'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3791,10 +3791,10 @@ visitReturnNode: aReturnNode
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitSelectorNode: aSelectorNode! !
 
-!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 9:08:31 pm (UTC)'!
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:45:55 pm (UTC)'!
 visitTempVariableNode: aTempVariableNode
 
-	typeInfo := method typeInfoOfVariableNamed: aTempVariableNode name ifAbsent: [ self resetTypeInfo ]! !
+	typeInfo := method typeInfoOfVariableNamed: aTempVariableNode name ifAbsent: [ ^self ]! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:40:54 pm (UTC)'!
 visitTemporariesDeclarationNode: aTemporariesDeclarationNode! !
