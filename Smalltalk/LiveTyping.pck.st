@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:46:41 am'!
-'Description Add test for the menu of a node that held one class and nil having the class and that it can be nil'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:47:07 am'!
+'Description Add test for the menu of a node that held only nil having the class of nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12891,6 +12891,13 @@ test04MenuOfANodeThatHeldOneClassAndNilHasTheClassAndThatItCanBeNil
 	self
 		assert: (self labelsOfTheMenuForATemporaryThatHeld: {1. nil})
 		equals: #('SmallInteger' 'Can be nil'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:47:07 pm (UTC)'!
+test05MenuOfANodeThatHeldOnlyNilHasTheClassOfNil
+
+	self
+		assert: (self labelsOfTheMenuForATemporaryThatHeld: {nil})
+		equals: #('UndefinedObject'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
