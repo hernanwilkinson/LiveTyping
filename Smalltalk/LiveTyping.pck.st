@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:40:55 pm'!
-'Description Make the declaration of the temporaries have no type info to change'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:41:45 pm'!
+'Description Add failing test for the menu of the declaration of a temporary being the one of the temporary'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13123,6 +13123,19 @@ test16MenuOfTheDeclarationOfTheTemporariesSaysThereIsNoTypeInfo
 	self
 		assert: (self labelsOfTheMenuFor: methodNode temporariesDeclaration in: methodNode)
 		equals: #('There is no type info')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:41:45 pm (UTC)'!
+test17MenuOfTheDeclarationOfATemporaryIsTheOneOfTheTemporary
+
+	| methodNode |
+
+	(self class >> #returnTemporaryHolding:) initializeTypeInformation.
+	self returnTemporaryHolding: 1.
+	methodNode := (self class >> #returnTemporaryHolding:) methodNode.
+
+	self
+		assert: (self labelsOfTheMenuFor: methodNode temporariesDeclaration temporaryDeclarationNodes first in: methodNode)
+		equals: #('SmallInteger'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
