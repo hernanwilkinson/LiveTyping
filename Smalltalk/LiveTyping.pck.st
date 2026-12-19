@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:44:14 am'!
-'Description Redefine hash in the live types that redefine equality'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:44:35 am'!
+'Description Add failing test for the menu of a node that held one class having that class only'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1190,6 +1190,16 @@ TestCase subclass: #ParseNodeLiveTypeTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'ParseNodeLiveTypeTest class' category: #'LiveTyping-Tests'!
 ParseNodeLiveTypeTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #ParseNodeTypesDisplayTest category: #'LiveTyping-Tests'!
+TestCase subclass: #ParseNodeTypesDisplayTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-Tests'!
+!classDefinition: 'ParseNodeTypesDisplayTest class' category: #'LiveTyping-Tests'!
+ParseNodeTypesDisplayTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #PossibleSenderTest category: #'LiveTyping-Tests'!
@@ -12808,6 +12818,29 @@ test12LiveTypeOfTheNewMessageSendIsTheOneOfTheClassThatReceivesIt
 	self
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnNewInstanceOfClassOfSelf)
 		equals: (LiveType for: {self class})! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
+returnLiteral
+
+	^3! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
+labelsOfTheMenuForTheExpressionReturnedBy: aSelector
+
+	| methodNode display |
+
+	methodNode := (self class >> aSelector) methodNode.
+	display := ParseNodeTypesDisplay
+		of: methodNode block statements last expr
+		in: methodNode
+		definedAt: self class.
+
+	^display calculateTypes; labels! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
+test01MenuOfANodeThatHeldOneClassHasThatClassOnly
+
+	self assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnLiteral) equals: #('SmallInteger')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
