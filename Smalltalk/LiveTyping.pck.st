@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:36:14 pm'!
-'Description Add test for the live type of the instance type being the instance type'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:37:02 pm'!
+'Description Remove the live type that wrapped a type that depends on the receiver, which is now a live type itself'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -210,16 +210,6 @@ LiveType subclass: #ClassLiveType
 	category: 'LiveTyping'!
 !classDefinition: 'ClassLiveType class' category: #LiveTyping!
 ClassLiveType class
-	instanceVariableNames: ''!
-
-!classDefinition: #DynamicLiveType category: #LiveTyping!
-LiveType subclass: #DynamicLiveType
-	instanceVariableNames: 'dynamicType'
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping'!
-!classDefinition: 'DynamicLiveType class' category: #LiveTyping!
-DynamicLiveType class
 	instanceVariableNames: ''!
 
 !classDefinition: #DynamicType category: #LiveTyping!
@@ -2709,46 +2699,6 @@ addTo: aTypesDisplay
 of: aClass
 
 	^self new initializeOf: aClass! !
-
-!DynamicLiveType methodsFor: 'initialization' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-initializeOf: aDynamicType
-
-	dynamicType := aDynamicType! !
-
-!DynamicLiveType methodsFor: 'printing' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-printNameOn: aStream
-
-	aStream nextPutAll: dynamicType typeName! !
-
-!DynamicLiveType methodsFor: 'accessing' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-classes
-
-	^#()! !
-
-!DynamicLiveType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:22:44 pm (UTC)'!
-= anObject
-
-	^self class = anObject class and: [ anObject isOfDynamicType: dynamicType ]! !
-
-!DynamicLiveType methodsFor: 'comparing' stamp: 'HAW 19/Dec/2026, 12:44:12 pm (UTC)'!
-hash
-
-	^self class hash bitXor: dynamicType hash! !
-
-!DynamicLiveType methodsFor: 'comparing - private' stamp: 'HAW 17/Dec/2026, 10:22:44 pm (UTC)'!
-isOfDynamicType: aDynamicType
-
-	^dynamicType = aDynamicType! !
-
-!DynamicLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
-addTo: aTypesDisplay
-
-	aTypesDisplay addType: dynamicType! !
-
-!DynamicLiveType class methodsFor: 'instance creation' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-of: aDynamicType
-
-	^self new initializeOf: aDynamicType! !
 
 !DynamicType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:01:03 pm (UTC)'!
 typeName
