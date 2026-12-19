@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 5:43:56 pm'!
-'Description Resolve the return types of an abstract method with every subclass and the implementation it inherits'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:43:42 am'!
+'Description Add test for equal unions having the same hash'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12184,6 +12184,16 @@ test29LiveTypesThatDependOnTheReceiverInDifferentWaysAreNotEqual
 test30LiveTypesThatDependOnTheReceiverInTheSameWayAreEqual
 
 	self assert: (LiveType for: {ClassType new}) equals: (LiveType for: {ClassType new})! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:43:42 pm (UTC)'!
+test31EqualUnionsHaveTheSameHash
+
+	| union equalUnion |
+
+	union := (LiveType for: {SmallInteger}) union: (LiveType for: {String}).
+	equalUnion := (LiveType for: {String}) union: (LiveType for: {SmallInteger}).
+
+	self assert: union hash equals: equalUnion hash! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
