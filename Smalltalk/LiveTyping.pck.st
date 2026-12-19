@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:16:57 pm'!
-'Description Add failing test for the common selectors of a node that held unrelated classes and nil ignoring nil'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:17:31 pm'!
+'Description Take the common selectors of the types display from its live type, which ignores nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3990,12 +3990,10 @@ typeIcon
 
 	^Theme current editFindReplaceIcon! !
 
-!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:16:17 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:17:31 pm (UTC)'!
 commonSelectors
 
-	self initializeTypeInfo.
-
-	^typeInfo commonSelectorsPreviousToObject sorted! !
+	^(LiveType for: types) selectors sorted! !
 
 !ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 6/Dec/2018, 6:23:24 pm (UTC)'!
 definingClass
