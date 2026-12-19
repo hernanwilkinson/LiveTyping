@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:43:42 am'!
-'Description Add test for equal unions having the same hash'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:43:50 am'!
+'Description Add test for equal nilable live types having the same hash'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12194,6 +12194,13 @@ test31EqualUnionsHaveTheSameHash
 	equalUnion := (LiveType for: {String}) union: (LiveType for: {SmallInteger}).
 
 	self assert: union hash equals: equalUnion hash! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:43:50 pm (UTC)'!
+test32EqualNilableLiveTypesHaveTheSameHash
+
+	self
+		assert: (LiveType for: {SmallInteger. UndefinedObject}) hash
+		equals: (LiveType for: {UndefinedObject. SmallInteger}) hash! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
