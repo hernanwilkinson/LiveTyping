@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:17:31 pm'!
-'Description Take the common selectors of the types display from its live type, which ignores nil'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:20:41 pm'!
+'Description Extract the selectors SmallInteger and String understand below Object in the tests of the types display'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12905,6 +12905,11 @@ labelsToChangeTheTypes
 
 	^#('Add type ...' 'Remove type ...' 'Remove all types')! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:20:41 pm (UTC)'!
+selectorsSmallIntegerAndStringUnderstandBelowObject
+
+	^(SmallInteger allSelectorsBelowObject intersection: String allSelectorsBelowObject) sorted! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
 test01MenuOfANodeThatHeldOneClassHasThatClassOnly
 
@@ -12979,19 +12984,19 @@ test09MenuOfANodeThatHeldRelatedClassesAndNilHasTheirCommonSuperclassAndThatItCa
 		assert: (self labelsOfTheMenuForATemporaryThatHeld: {1. 1/2. nil})
 		equals: #('Number' 'Fraction' 'SmallInteger' 'Can be nil'), self labelsToChangeTheTypes! !
 
-!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:15:41 pm (UTC)'!
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:20:41 pm (UTC)'!
 test10CommonSelectorsOfANodeThatHeldUnrelatedClassesAreTheOnesTheyAllUnderstandBelowObject
 
 	self
 		assert: (self displayOfATemporaryThatHeld: {1. 'hello'}) commonSelectors
-		equals: (SmallInteger allSelectorsBelowObject intersection: String allSelectorsBelowObject) sorted! !
+		equals: self selectorsSmallIntegerAndStringUnderstandBelowObject! !
 
-!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:16:57 pm (UTC)'!
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:20:41 pm (UTC)'!
 test11CommonSelectorsOfANodeThatHeldUnrelatedClassesAndNilIgnoreNil
 
 	self
 		assert: (self displayOfATemporaryThatHeld: {1. 'hello'. nil}) commonSelectors
-		equals: (SmallInteger allSelectorsBelowObject intersection: String allSelectorsBelowObject) sorted! !
+		equals: self selectorsSmallIntegerAndStringUnderstandBelowObject! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
