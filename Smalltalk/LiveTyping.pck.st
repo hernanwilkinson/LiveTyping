@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:45:38 am'!
-'Description Add test for the menu of a node that held related classes having their common superclass before them'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:46:12 am'!
+'Description Add test for the menu of a node that held unrelated classes having the common selectors option before them'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12877,6 +12877,13 @@ test02MenuOfANodeThatHeldRelatedClassesHasTheirCommonSuperclassBeforeThem
 	self
 		assert: (self labelsOfTheMenuForATemporaryThatHeld: {1. 1/2})
 		equals: #('Number' 'Fraction' 'SmallInteger'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:46:12 pm (UTC)'!
+test03MenuOfANodeThatHeldUnrelatedClassesHasTheCommonSelectorsOptionBeforeThem
+
+	self
+		assert: (self labelsOfTheMenuForATemporaryThatHeld: {1. 'hello'})
+		equals: #('Common selectors previous to Object' 'SmallInteger' 'String'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
