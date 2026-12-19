@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:34:12 pm'!
-'Description Add failing test for the live type of the self type being the self type'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:35:11 pm'!
+'Description Make the types that depend on the receiver live types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -162,46 +162,6 @@ BrowseActualSelectors subclass: #BrowseActualSenders
 BrowseActualSenders class
 	instanceVariableNames: ''!
 
-!classDefinition: #DynamicType category: #LiveTyping!
-Object subclass: #DynamicType
-	instanceVariableNames: ''
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping'!
-!classDefinition: 'DynamicType class' category: #LiveTyping!
-DynamicType class
-	instanceVariableNames: ''!
-
-!classDefinition: #ClassType category: #LiveTyping!
-DynamicType subclass: #ClassType
-	instanceVariableNames: ''
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping'!
-!classDefinition: 'ClassType class' category: #LiveTyping!
-ClassType class
-	instanceVariableNames: ''!
-
-!classDefinition: #InstanceType category: #LiveTyping!
-DynamicType subclass: #InstanceType
-	instanceVariableNames: ''
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping'!
-!classDefinition: 'InstanceType class' category: #LiveTyping!
-InstanceType class
-	instanceVariableNames: ''!
-
-!classDefinition: #SelfType category: #LiveTyping!
-DynamicType subclass: #SelfType
-	instanceVariableNames: ''
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping'!
-!classDefinition: 'SelfType class' category: #LiveTyping!
-SelfType class
-	instanceVariableNames: ''!
-
 !classDefinition: #IncompleteTypeInfo category: #LiveTyping!
 Object subclass: #IncompleteTypeInfo
 	instanceVariableNames: 'methodReference reasonDescription'
@@ -260,6 +220,46 @@ LiveType subclass: #DynamicLiveType
 	category: 'LiveTyping'!
 !classDefinition: 'DynamicLiveType class' category: #LiveTyping!
 DynamicLiveType class
+	instanceVariableNames: ''!
+
+!classDefinition: #DynamicType category: #LiveTyping!
+LiveType subclass: #DynamicType
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping'!
+!classDefinition: 'DynamicType class' category: #LiveTyping!
+DynamicType class
+	instanceVariableNames: ''!
+
+!classDefinition: #ClassType category: #LiveTyping!
+DynamicType subclass: #ClassType
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping'!
+!classDefinition: 'ClassType class' category: #LiveTyping!
+ClassType class
+	instanceVariableNames: ''!
+
+!classDefinition: #InstanceType category: #LiveTyping!
+DynamicType subclass: #InstanceType
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping'!
+!classDefinition: 'InstanceType class' category: #LiveTyping!
+InstanceType class
+	instanceVariableNames: ''!
+
+!classDefinition: #SelfType category: #LiveTyping!
+DynamicType subclass: #SelfType
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping'!
+!classDefinition: 'SelfType class' category: #LiveTyping!
+SelfType class
 	instanceVariableNames: ''!
 
 !classDefinition: #EmptyLiveType category: #LiveTyping!
@@ -2478,90 +2478,6 @@ showBrowseActualAnywayLabel
 
 	^'Show actual senders anyway' ! !
 
-!DynamicType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:01:03 pm (UTC)'!
-typeName
-
-	self subclassResponsibility ! !
-
-!DynamicType methodsFor: 'type convertion' stamp: 'HAW 17/Dec/2026, 10:22:09 pm (UTC)'!
-asLiveType
-
-	^DynamicLiveType of: self! !
-
-!DynamicType methodsFor: 'type convertion' stamp: 'HAW 16/Jan/2019, 3:26:07 am (UTC)'!
-asTypeFor: aReceiverType
-
-	self subclassResponsibility ! !
-
-!DynamicType methodsFor: 'printing' stamp: 'HAW 19/Feb/2019, 9:03:09 pm (UTC)'!
-printOn: aStream
-
-	aStream nextPutAll: self typeName ! !
-
-!DynamicType methodsFor: 'to do' stamp: 'HAW 16/Jan/2019, 3:38:10 am (UTC)'!
-TO_DO
-
-"
-should it be used only as message return type? it looks like...
-Should I call it MetaReturnType?
-
-"! !
-
-!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
-= anObject
-
-	^self class = anObject class! !
-
-!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
-hash
-
-	^self class hash! !
-
-!ClassType methodsFor: 'type convertion' stamp: 'HAW 28/Jun/2020, 8:27:55 pm (UTC)'!
-asTypeFor: aReceiverType
-
-	^((`Set with: Behavior with: ClassDescription with: Class with: Metaclass`) includes: aReceiverType)
-		ifTrue: [ Metaclass ]
-		ifFalse: [ aReceiverType class ]
-	! !
-
-!ClassType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:01:23 pm (UTC)'!
-typeName
-
-	^'class'! !
-
-!InstanceType methodsFor: 'type convertion' stamp: 'HAW 12/Aug/2019, 6:13:17 pm (UTC)'!
-asTypeFor: aReceiverType
-
-	^aReceiverType isMeta
-		ifTrue: [ aReceiverType soleInstance ]
-		ifFalse: [
-			(aReceiverType = Behavior or: [ aReceiverType = ClassDescription or: [ aReceiverType = Class or: [ aReceiverType = Metaclass ]]])
-				ifTrue: [ aReceiverType ]
-				ifFalse: [ self error: self class onlyBehaviorsCanBeConvertedToInstanceTypeErrorDescription ]]
-
-			! !
-
-!InstanceType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:01:48 pm (UTC)'!
-typeName
-
-	^'instance'! !
-
-!InstanceType class methodsFor: 'error description' stamp: 'HAW 12/Aug/2019, 6:03:16 pm (UTC)'!
-onlyBehaviorsCanBeConvertedToInstanceTypeErrorDescription
-
-	^'Only behaviors can be converted by instance type'! !
-
-!SelfType methodsFor: 'type convertion' stamp: 'HAW 16/Jan/2019, 1:56:59 am (UTC)'!
-asTypeFor: aReceiverType
-
-	^aReceiverType ! !
-
-!SelfType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:02:15 pm (UTC)'!
-typeName
-
-	^'self'! !
-
 !IncompleteTypeInfo methodsFor: 'initialization' stamp: 'HAW 3/Dec/2018, 2:53:42 pm (UTC)'!
 initializeOf: aMethodReference describedAs: aReasonDescription
 
@@ -2833,6 +2749,100 @@ addTo: aTypesDisplay
 of: aDynamicType
 
 	^self new initializeOf: aDynamicType! !
+
+!DynamicType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:01:03 pm (UTC)'!
+typeName
+
+	self subclassResponsibility ! !
+
+!DynamicType methodsFor: 'type convertion' stamp: 'HAW 19/Dec/2026, 7:34:55 pm (UTC)'!
+asLiveType
+
+	^self! !
+
+!DynamicType methodsFor: 'type convertion' stamp: 'HAW 16/Jan/2019, 3:26:07 am (UTC)'!
+asTypeFor: aReceiverType
+
+	self subclassResponsibility ! !
+
+!DynamicType methodsFor: 'printing' stamp: 'HAW 19/Dec/2026, 7:34:55 pm (UTC)'!
+printNameOn: aStream
+
+	aStream nextPutAll: self typeName! !
+
+!DynamicType methodsFor: 'to do' stamp: 'HAW 16/Jan/2019, 3:38:10 am (UTC)'!
+TO_DO
+
+"
+should it be used only as message return type? it looks like...
+Should I call it MetaReturnType?
+
+"! !
+
+!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
+= anObject
+
+	^self class = anObject class! !
+
+!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
+hash
+
+	^self class hash! !
+
+!DynamicType methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 7:34:55 pm (UTC)'!
+classes
+
+	^#()! !
+
+!DynamicType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 7:34:55 pm (UTC)'!
+addTo: aTypesDisplay
+
+	aTypesDisplay addType: self! !
+
+!ClassType methodsFor: 'type convertion' stamp: 'HAW 28/Jun/2020, 8:27:55 pm (UTC)'!
+asTypeFor: aReceiverType
+
+	^((`Set with: Behavior with: ClassDescription with: Class with: Metaclass`) includes: aReceiverType)
+		ifTrue: [ Metaclass ]
+		ifFalse: [ aReceiverType class ]
+	! !
+
+!ClassType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:01:23 pm (UTC)'!
+typeName
+
+	^'class'! !
+
+!InstanceType methodsFor: 'type convertion' stamp: 'HAW 12/Aug/2019, 6:13:17 pm (UTC)'!
+asTypeFor: aReceiverType
+
+	^aReceiverType isMeta
+		ifTrue: [ aReceiverType soleInstance ]
+		ifFalse: [
+			(aReceiverType = Behavior or: [ aReceiverType = ClassDescription or: [ aReceiverType = Class or: [ aReceiverType = Metaclass ]]])
+				ifTrue: [ aReceiverType ]
+				ifFalse: [ self error: self class onlyBehaviorsCanBeConvertedToInstanceTypeErrorDescription ]]
+
+			! !
+
+!InstanceType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:01:48 pm (UTC)'!
+typeName
+
+	^'instance'! !
+
+!InstanceType class methodsFor: 'error description' stamp: 'HAW 12/Aug/2019, 6:03:16 pm (UTC)'!
+onlyBehaviorsCanBeConvertedToInstanceTypeErrorDescription
+
+	^'Only behaviors can be converted by instance type'! !
+
+!SelfType methodsFor: 'type convertion' stamp: 'HAW 16/Jan/2019, 1:56:59 am (UTC)'!
+asTypeFor: aReceiverType
+
+	^aReceiverType ! !
+
+!SelfType methodsFor: 'name' stamp: 'HAW 19/Feb/2019, 9:02:15 pm (UTC)'!
+typeName
+
+	^'self'! !
 
 !EmptyLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 10:55:06 pm (UTC)'!
 printNameOn: aStream
