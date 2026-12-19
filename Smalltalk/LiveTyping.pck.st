@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:40:24 pm'!
-'Description Add failing test for the menu of the declaration of the temporaries saying there is no type info'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:40:55 pm'!
+'Description Make the declaration of the temporaries have no type info to change'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3795,6 +3795,9 @@ visitSelectorNode: aSelectorNode! !
 visitTempVariableNode: aTempVariableNode
 
 	typeInfo := method typeInfoOfVariableNamed: aTempVariableNode name ifAbsent: [ self resetTypeInfo ]! !
+
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:40:54 pm (UTC)'!
+visitTemporariesDeclarationNode: aTemporariesDeclarationNode! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitUndeclaredVariableNode: aVariableNode! !
