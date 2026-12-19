@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:44:35 am'!
-'Description Add failing test for the menu of a node that held one class having that class only'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:44:53 am'!
+'Description Let the types display answer the labels of its menu without showing it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3995,6 +3995,13 @@ typeIcon
 definingClass
 
 	^definingClass! !
+
+!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 12:44:53 pm (UTC)'!
+labels
+
+	self initializeTypeInfo; calculateLabelsAndLines.
+
+	^(labels collect: [ :aLabel | aLabel asString ]) asArray! !
 
 !ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 18/Dec/2026, 7:24:33 pm (UTC)'!
 liveType
