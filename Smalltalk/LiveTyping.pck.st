@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:45:56 pm'!
-'Description Leave a temporary the method does not know without type info to change'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:46:30 pm'!
+'Description Add failing test for the menu of a method that is not implemented saying there is no type info'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13173,6 +13173,15 @@ test18MenuOfAParameterOfAMethodThatIsNotImplementedSaysThereIsNoTypeInfo
 	self
 		assert: (self labelsOfTheMenuFor: methodNode block statements last expr in: methodNode)
 		equals: #('There is no type info')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:46:30 pm (UTC)'!
+test19MenuOfAMethodThatIsNotImplementedSaysThereIsNoTypeInfo
+
+	| methodNode |
+
+	methodNode := self methodNodeOfAMethodThatIsNotImplemented.
+
+	self assert: (self labelsOfTheMenuFor: methodNode in: methodNode) equals: #('There is no type info')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
