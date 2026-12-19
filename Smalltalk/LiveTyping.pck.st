@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:46:30 pm'!
-'Description Add failing test for the menu of a method that is not implemented saying there is no type info'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:47:02 pm'!
+'Description Leave a method that is not implemented without return type info to change'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3770,12 +3770,12 @@ visitMessageNodeInCascade: aMessageNode
 
 	"does it with visitMessageNode - Hernan"! !
 
-!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 8:49:57 pm (UTC)'!
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:47:01 pm (UTC)'!
 visitMethodNode: aMethodNode
 
 	"Used when cursor is in method selector - Hernan"
 
-	typeInfo := method returnTypeInfo ! !
+	typeInfo := method methodClass returnTypeInfoAt: method selector ifAbsent: [ ^self ]! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitNewArrayNode: aNewArrayNode! !
