@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:25:14 pm'!
-'Description Build the types menu from the live type of the node or the instance variable'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:25:58 pm'!
+'Description Add every entry of the types menu through one message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3852,35 +3852,30 @@ addCrudOptions
 		withTypeInfoDo: [ :parseNoteTypeInfo | self addCrudOptionsFor: parseNoteTypeInfo ]
 		ifNone: []! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 6/Dec/2018, 6:23:42 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:58 pm (UTC)'!
 addCrudOptionsFor: aTypeInfo
 
 	lines add: labels size.
 
-	labels add: 'Add type ...'.
-	icons add: Theme current listAddIcon.
-	actions add: [ self addTypeTo: aTypeInfo ].
+	self
+		addLabel: 'Add type ...'
+		icon: Theme current listAddIcon
+		action: [ self addTypeTo: aTypeInfo ].
+	self
+		addLabel: 'Remove type ...'
+		icon: Theme current listRemoveIcon
+		action: [ self removeTypeFrom: aTypeInfo ].
+	self
+		addLabel: 'Remove all types'
+		icon: Theme current deleteIcon
+		action: [ self removeAllTypesFrom: aTypeInfo ]! !
 
-	labels add: 'Remove type ...'.
-	icons add: Theme current listRemoveIcon.
-	actions add: [ self removeTypeFrom: aTypeInfo ].
-
-	labels add: 'Remove all types'.
-	icons add: Theme current deleteIcon.
-	actions add: [ self removeAllTypesFrom: aTypeInfo ].! !
-
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 6/Dec/2018, 6:20:02 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:58 pm (UTC)'!
 addIncompleteTypesReasons
 
-	incompleteTypeInfoReasons notEmpty ifTrue: [
+	incompleteTypeInfoReasons ifNotEmpty: [
 		lines add: labels size.
-		incompleteTypeInfoReasons do: [ :aTypeInfoError |
-			labels add: aTypeInfoError reasonDescription.
-			actions add: [ aTypeInfoError browse ].
-			icons add: Theme current closeIcon ]]
-
-
-	! !
+		incompleteTypeInfoReasons do: [ :anIncompleteTypeInfo | self addReason: anIncompleteTypeInfo ] ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 addLabel: aLabel icon: anIcon action: anAction
@@ -3888,6 +3883,14 @@ addLabel: aLabel icon: anIcon action: anAction
 	labels add: aLabel.
 	icons add: anIcon.
 	actions add: anAction! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:58 pm (UTC)'!
+addReason: anIncompleteTypeInfo
+
+	self
+		addLabel: anIncompleteTypeInfo reasonDescription
+		icon: Theme current closeIcon
+		action: [ anIncompleteTypeInfo browse ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 16/Jan/2019, 11:01:02 pm (UTC)'!
 browseClassNamed: aName
