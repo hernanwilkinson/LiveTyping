@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:44:53 am'!
-'Description Let the types display answer the labels of its menu without showing it'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:45:38 am'!
+'Description Add test for the menu of a node that held related classes having their common superclass before them'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12831,6 +12831,23 @@ returnLiteral
 
 	^3! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 12:45:27 pm (UTC)'!
+returnTemporaryHolding: anObject
+
+	| temporary |
+
+	temporary := anObject.
+
+	^temporary! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 12:45:38 pm (UTC)'!
+labelsOfTheMenuForATemporaryThatHeld: aCollectionOfObjects
+
+	(self class >> #returnTemporaryHolding:) initializeTypeInformation.
+	aCollectionOfObjects do: [ :anObject | self returnTemporaryHolding: anObject ].
+
+	^self labelsOfTheMenuForTheExpressionReturnedBy: #returnTemporaryHolding:! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
 labelsOfTheMenuForTheExpressionReturnedBy: aSelector
 
@@ -12844,10 +12861,22 @@ labelsOfTheMenuForTheExpressionReturnedBy: aSelector
 
 	^display calculateTypes; labels! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 12:45:38 pm (UTC)'!
+labelsToChangeTheTypes
+
+	^#('Add type ...' 'Remove type ...' 'Remove all types')! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
 test01MenuOfANodeThatHeldOneClassHasThatClassOnly
 
 	self assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnLiteral) equals: #('SmallInteger')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:45:38 pm (UTC)'!
+test02MenuOfANodeThatHeldRelatedClassesHasTheirCommonSuperclassBeforeThem
+
+	self
+		assert: (self labelsOfTheMenuForATemporaryThatHeld: {1. 1/2})
+		equals: #('Number' 'Fraction' 'SmallInteger'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
