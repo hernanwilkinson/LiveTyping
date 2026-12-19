@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:47:44 am'!
-'Description Add test for the menu of a node with incomplete types having the reason at the end'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:51:57 am'!
+'Description Add test for the menu of an instance variable that held related classes having their common superclass before them'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1194,7 +1194,7 @@ ParseNodeLiveTypeTest class
 
 !classDefinition: #ParseNodeTypesDisplayTest category: #'LiveTyping-Tests'!
 TestCase subclass: #ParseNodeTypesDisplayTest
-	instanceVariableNames: ''
+	instanceVariableNames: 'storedObject'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-Tests'!
@@ -12918,6 +12918,18 @@ test06MenuOfANodeWithIncompleteTypesHasTheReasonAtTheEnd
 	self
 		assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnMessageSendTo:) last
 		equals: reason reasonDescription! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:48:08 pm (UTC)'!
+test07MenuOfAnInstanceVariableThatHeldRelatedClassesHasTheirCommonSuperclassBeforeThem
+
+	| display |
+
+	self class initializeInstanceVariablesRawTypes.
+	storedObject := 1.
+	storedObject := 1/2.
+	display := InstanceVariableTypesDisplay typeInfo: (self class typeInfoOfInstanceVariableNamed: 'storedObject').
+
+	self assert: display labels equals: #('Number' 'Fraction' 'SmallInteger'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
