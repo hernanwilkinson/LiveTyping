@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:16:17 pm'!
-'Description Make the types display answer its common selectors'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:16:57 pm'!
+'Description Add failing test for the common selectors of a node that held unrelated classes and nil ignoring nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12986,6 +12986,13 @@ test10CommonSelectorsOfANodeThatHeldUnrelatedClassesAreTheOnesTheyAllUnderstandB
 
 	self
 		assert: (self displayOfATemporaryThatHeld: {1. 'hello'}) commonSelectors
+		equals: (SmallInteger allSelectorsBelowObject intersection: String allSelectorsBelowObject) sorted! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:16:57 pm (UTC)'!
+test11CommonSelectorsOfANodeThatHeldUnrelatedClassesAndNilIgnoreNil
+
+	self
+		assert: (self displayOfATemporaryThatHeld: {1. 'hello'. nil}) commonSelectors
 		equals: (SmallInteger allSelectorsBelowObject intersection: String allSelectorsBelowObject) sorted! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
