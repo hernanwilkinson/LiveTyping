@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:47:36 pm'!
-'Description Add failing test for the menu of a return of a method that is not implemented saying there is no type info'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:48:08 pm'!
+'Description Leave a return of a method that is not implemented without return type info to change'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3783,10 +3783,10 @@ visitNewArrayNode: aNewArrayNode! !
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitRemoteTempVectorNode: aRemoteTempVectorNode! !
 
-!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 8:51:02 pm (UTC)'!
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:48:08 pm (UTC)'!
 visitReturnNode: aReturnNode
 
-	typeInfo := method returnTypeInfo ! !
+	typeInfo := method methodClass returnTypeInfoAt: method selector ifAbsent: [ ^self ]! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitSelectorNode: aSelectorNode! !
