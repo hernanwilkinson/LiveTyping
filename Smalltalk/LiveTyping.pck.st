@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:37:56 pm'!
-'Description Offer to remove types in the types menu only when there are types to remove'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:39:47 pm'!
+'Description Add test for the menu of an instance variable that held nothing offering to add a type but not to remove types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13099,6 +13099,16 @@ test14MenuOfATemporaryThatHeldNothingOffersToAddATypeButNotToRemoveTypes
 	self
 		assert: (self labelsOfTheMenuForATemporaryThatHeld: #())
 		equals: #('There is no type info' 'Add type ...')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:39:47 pm (UTC)'!
+test15MenuOfAnInstanceVariableThatHeldNothingOffersToAddATypeButNotToRemoveTypes
+
+	| display |
+
+	self class initializeInstanceVariablesRawTypes.
+	display := InstanceVariableTypesDisplay typeInfo: (self class typeInfoOfInstanceVariableNamed: 'storedObject').
+
+	self assert: display labels equals: #('There is no type info' 'Add type ...')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
