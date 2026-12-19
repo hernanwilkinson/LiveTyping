@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:37:18 pm'!
-'Description Add failing test for the menu of a temporary that held nothing offering to add a type but not to remove types'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:37:56 pm'!
+'Description Offer to remove types in the types menu only when there are types to remove'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3857,7 +3857,7 @@ addCrudOptions
 		withTypeInfoDo: [ :parseNoteTypeInfo | self addCrudOptionsFor: parseNoteTypeInfo ]
 		ifNone: []! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:58 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 6:37:56 pm (UTC)'!
 addCrudOptionsFor: aTypeInfo
 
 	lines add: labels size.
@@ -3866,14 +3866,7 @@ addCrudOptionsFor: aTypeInfo
 		addLabel: 'Add type ...'
 		icon: Theme current listAddIcon
 		action: [ self addTypeTo: aTypeInfo ].
-	self
-		addLabel: 'Remove type ...'
-		icon: Theme current listRemoveIcon
-		action: [ self removeTypeFrom: aTypeInfo ].
-	self
-		addLabel: 'Remove all types'
-		icon: Theme current deleteIcon
-		action: [ self removeAllTypesFrom: aTypeInfo ]! !
+	aTypeInfo isTypesEmpty ifFalse: [ self addOptionsToRemoveTypesFrom: aTypeInfo ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:58 pm (UTC)'!
 addIncompleteTypesReasons
@@ -3896,6 +3889,18 @@ addNumberOfTypesNotListed: aNumberOfTypes
 		addLabel: '... ', aNumberOfTypes printString, ' more'
 		icon: nil
 		action: []! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 6:37:56 pm (UTC)'!
+addOptionsToRemoveTypesFrom: aTypeInfo
+
+	self
+		addLabel: 'Remove type ...'
+		icon: Theme current listRemoveIcon
+		action: [ self removeTypeFrom: aTypeInfo ].
+	self
+		addLabel: 'Remove all types'
+		icon: Theme current deleteIcon
+		action: [ self removeAllTypesFrom: aTypeInfo ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:58 pm (UTC)'!
 addReason: anIncompleteTypeInfo
