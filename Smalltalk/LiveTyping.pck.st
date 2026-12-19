@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:22:24 pm'!
-'Description Add failing test for the live type of one class evaluating the block for not empty'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:22:54 pm'!
+'Description Make every live type but the empty one evaluate the block for not empty'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2710,6 +2710,11 @@ withoutNil
 hash
 
 	^self classes inject: self class hash into: [ :combinedHash :aClass | combinedHash bitXor: aClass hash ]! !
+
+!LiveType methodsFor: 'testing' stamp: 'HAW 19/Dec/2026, 4:22:54 pm (UTC)'!
+ifEmpty: anEmptyBlock ifNotEmpty: aNotEmptyBlock
+
+	^aNotEmptyBlock value! !
 
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
