@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:37:02 pm'!
-'Description Remove the live type that wrapped a type that depends on the receiver, which is now a live type itself'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:37:51 pm'!
+'Description Remove the = and hash of the types that depend on the receiver, which are the ones of every live type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2728,16 +2728,6 @@ should it be used only as message return type? it looks like...
 Should I call it MetaReturnType?
 
 "! !
-
-!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
-= anObject
-
-	^self class = anObject class! !
-
-!DynamicType methodsFor: 'comparing' stamp: 'HAW 17/Dec/2026, 10:23:10 pm (UTC)'!
-hash
-
-	^self class hash! !
 
 !DynamicType methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 7:34:55 pm (UTC)'!
 classes
