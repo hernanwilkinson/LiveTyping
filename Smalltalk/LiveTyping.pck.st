@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:28:37 pm'!
-'Description Take the classes to print of a live type with firstAvailable:'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:29:14 pm'!
+'Description Remove the methods and the instance variable of the types display that nothing uses'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -344,7 +344,7 @@ ParseNodeTypeInfo class
 
 !classDefinition: #ParseNodeTypesDisplay category: #LiveTyping!
 Object subclass: #ParseNodeTypesDisplay
-	instanceVariableNames: 'parseNodeToAnalize methodNodeOwner definingClass methodToAnalyze liveType incompleteTypeInfoReasons labels lines selectedIndex icons typesIndexLimit actions'
+	instanceVariableNames: 'parseNodeToAnalize methodNodeOwner definingClass methodToAnalyze liveType incompleteTypeInfoReasons labels lines selectedIndex icons actions'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping'!
@@ -3907,11 +3907,6 @@ browseClassNamed: aName
 		ifNil: [ self inform: 'Can not browse ', aName ]
 		ifNotNil: [ :aClass | BrowserWindow fullOnClass: aClass selector: nil ]! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Dec/2018, 3:13:22 pm (UTC)'!
-browseIncompleteTypeInfo
-
-	^(incompleteTypeInfoReasons at: selectedIndex - typesIndexLimit) browse ! !
-
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 6/Dec/2018, 6:21:34 pm (UTC)'!
 browseSelected
 
@@ -3919,16 +3914,6 @@ browseSelected
 
 	action := actions at: selectedIndex ifAbsent: [ ^self ].
 	action value! !
-
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Dec/2018, 3:11:46 pm (UTC)'!
-browseSelectedTypeOrCommonSelectors
-
-	| selected |
-
-	selected := labels at: selectedIndex.
-	selected = self commonSelectorsOption
-		ifTrue: [ self showCommonSelectors ]
-		ifFalse: [ self browseClassNamed: selected ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 calculateLabelsAndLines
@@ -3956,16 +3941,6 @@ calculateLiveType
 commonSelectorsOption
 
 	^'Common selectors previous to Object'! !
-
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Dec/2018, 3:12:17 pm (UTC)'!
-isIncompleteTypeInfoSelection
-
-	^selectedIndex between: typesIndexLimit + 1 and: labels size! !
-
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 3/Dec/2018, 3:10:59 pm (UTC)'!
-isTypeSelection
-
-	^selectedIndex between: 1 and: typesIndexLimit! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:27:52 pm (UTC)'!
 maximumNumberOfTypesToList
@@ -4018,11 +3993,6 @@ commonSelectors
 
 	^liveType selectors sorted! !
 
-!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 6/Dec/2018, 6:23:24 pm (UTC)'!
-definingClass
-
-	^definingClass! !
-
 !ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 labels
 
@@ -4036,11 +4006,6 @@ liveType
 	self calculateLiveType.
 
 	^liveType! !
-
-!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 6/Dec/2018, 6:21:56 pm (UTC)'!
-parseNodeToAnalize
-
-	^parseNodeToAnalize! !
 
 !ParseNodeTypesDisplay methodsFor: 'crud' stamp: 'HAW 23/Sep/2020, 9:54:37 pm (UTC)'!
 addTypeTo: aVariableTypeInfo
