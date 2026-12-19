@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:15:41 pm'!
-'Description Add failing test for the common selectors of a node that held unrelated classes being the ones they all understand below Object'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:16:17 pm'!
+'Description Make the types display answer its common selectors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3947,14 +3947,13 @@ isTypeSelection
 
 	^selectedIndex between: 1 and: typesIndexLimit! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Feb/2019, 5:04:31 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:16:17 pm (UTC)'!
 showCommonSelectors
 
-	 | commonSelectors menu selectedSelectorIndex |
+	| commonSelectors menu selectedSelectorIndex |
 
-	commonSelectors := typeInfo commonSelectorsPreviousToObject.
-	commonSelectors isEmpty ifTrue: [ ^self inform: 'There are no common selectors' ].
-	commonSelectors := commonSelectors sorted.
+	commonSelectors := self commonSelectors.
+	commonSelectors ifEmpty: [ ^self inform: 'There are no common selectors' ].
 
 	menu := PopUpMenu labelArray: commonSelectors.
 	selectedSelectorIndex := menu startUpWithCaption: 'Common selectors'.
@@ -3990,6 +3989,13 @@ showTypesWhenNotEmpty
 typeIcon
 
 	^Theme current editFindReplaceIcon! !
+
+!ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 19/Dec/2026, 4:16:17 pm (UTC)'!
+commonSelectors
+
+	self initializeTypeInfo.
+
+	^typeInfo commonSelectorsPreviousToObject sorted! !
 
 !ParseNodeTypesDisplay methodsFor: 'accessing' stamp: 'HAW 6/Dec/2018, 6:23:24 pm (UTC)'!
 definingClass
