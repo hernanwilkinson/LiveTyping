@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:43:25 pm'!
-'Description Make a not implemented method have no type info of its variables'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:45:04 pm'!
+'Description Add failing test for the menu of a parameter of a method that is not implemented saying there is no type info'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12925,6 +12925,13 @@ test12LiveTypeOfTheNewMessageSendIsTheOneOfTheClassThatReceivesIt
 		assert: (self liveTypeOfTheExpressionReturnedBy: #returnNewInstanceOfClassOfSelf)
 		equals: (LiveType for: {self class})! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 6:44:02 pm (UTC)'!
+methodNodeOfAMethodThatIsNotImplemented
+
+	^self class methodNodeFor: 'methodThatIsNotImplementedWith: anObject
+
+	^anObject'! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
 returnLiteral
 
@@ -13155,6 +13162,17 @@ test17MenuOfTheDeclarationOfATemporaryIsTheOneOfTheTemporary
 	self
 		assert: (self labelsOfTheMenuFor: methodNode temporariesDeclaration temporaryDeclarationNodes first in: methodNode)
 		equals: #('SmallInteger'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 6:44:02 pm (UTC)'!
+test18MenuOfAParameterOfAMethodThatIsNotImplementedSaysThereIsNoTypeInfo
+
+	| methodNode |
+
+	methodNode := self methodNodeOfAMethodThatIsNotImplemented.
+
+	self
+		assert: (self labelsOfTheMenuFor: methodNode block statements last expr in: methodNode)
+		equals: #('There is no type info')! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
