@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:36:12 pm'!
-'Description Add failing test for the menu of a node without types saying there is no type info'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:36:45 pm'!
+'Description Make the empty live type say in the types menu that there is no type info'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2869,6 +2869,11 @@ addNilableTo: aTypesDisplay
 
 	aTypesDisplay addType: UndefinedObject! !
 
+!EmptyLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 6:36:45 pm (UTC)'!
+addTo: aTypesDisplay
+
+	aTypesDisplay addNoTypeInfo! !
+
 !ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
 printClassesOn: aStream
 
@@ -4062,6 +4067,14 @@ addCommonSuperclass: aClass
 		icon: Theme current goTopIcon
 		action: [ self browseClassNamed: aClass typeName ].
 	lines add: labels size! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 6:36:45 pm (UTC)'!
+addNoTypeInfo
+
+	self
+		addLabel: 'There is no type info'
+		icon: nil
+		action: []! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 addType: aType
