@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:29:14 pm'!
-'Description Remove the methods and the instance variable of the types display that nothing uses'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:29:59 pm'!
+'Description Remove the live type of method and return nodes, which is now the one every node answers'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15185,11 +15185,6 @@ identifierPrintString
 	^self selectorNode identifierPrintString .
 	! !
 
-!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 9:10:54 pm (UTC)'!
-liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
-
-	^aCompiledMethod returnLiveType! !
-
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 19/Dec/2018, 9:31:08 pm (UTC)'!
 nodeTypePrintString
 
@@ -15524,11 +15519,6 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons c
 identifierPrintString
 
 	^'^'! !
-
-!ReturnNode methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 9:11:10 pm (UTC)'!
-liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
-
-	^aCompiledMethod returnLiveType! !
 
 !ReturnNode methodsFor: '*LiveTyping' stamp: 'HAW 19/Dec/2018, 7:33:50 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
