@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:43:50 am'!
-'Description Add test for equal nilable live types having the same hash'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:43:59 am'!
+'Description Add test for live types that depend on the receiver in the same way having the same hash'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12201,6 +12201,11 @@ test32EqualNilableLiveTypesHaveTheSameHash
 	self
 		assert: (LiveType for: {SmallInteger. UndefinedObject}) hash
 		equals: (LiveType for: {UndefinedObject. SmallInteger}) hash! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:43:59 pm (UTC)'!
+test33LiveTypesThatDependOnTheReceiverInTheSameWayHaveTheSameHash
+
+	self assert: (LiveType for: {ClassType new}) hash equals: (LiveType for: {ClassType new}) hash! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
