@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:48:08 pm'!
-'Description Leave a return of a method that is not implemented without return type info to change'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 3:48:42 pm'!
+'Description Extract the use of the return type info that method and return nodes share'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3770,12 +3770,12 @@ visitMessageNodeInCascade: aMessageNode
 
 	"does it with visitMessageNode - Hernan"! !
 
-!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:47:01 pm (UTC)'!
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:48:42 pm (UTC)'!
 visitMethodNode: aMethodNode
 
 	"Used when cursor is in method selector - Hernan"
 
-	typeInfo := method methodClass returnTypeInfoAt: method selector ifAbsent: [ ^self ]! !
+	self useReturnTypeInfo! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitNewArrayNode: aNewArrayNode! !
@@ -3783,10 +3783,10 @@ visitNewArrayNode: aNewArrayNode! !
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitRemoteTempVectorNode: aRemoteTempVectorNode! !
 
-!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:48:08 pm (UTC)'!
+!ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 19/Dec/2026, 6:48:42 pm (UTC)'!
 visitReturnNode: aReturnNode
 
-	typeInfo := method methodClass returnTypeInfoAt: method selector ifAbsent: [ ^self ]! !
+	self useReturnTypeInfo! !
 
 !ParseNodeTypeInfo methodsFor: 'visiting' stamp: 'HAW 6/Dec/2018, 3:45:58 pm (UTC)'!
 visitSelectorNode: aSelectorNode! !
@@ -3816,6 +3816,11 @@ visitVariableNode: aVariableNode
 resetTypeInfo
 
 	typeInfo := nil! !
+
+!ParseNodeTypeInfo methodsFor: 'type info' stamp: 'HAW 19/Dec/2026, 6:48:42 pm (UTC)'!
+useReturnTypeInfo
+
+	typeInfo := method methodClass returnTypeInfoAt: method selector ifAbsent: [ ^self ]! !
 
 !ParseNodeTypeInfo methodsFor: 'type info' stamp: 'HAW 6/Dec/2018, 9:16:42 pm (UTC)'!
 withTypeInfoDo: aBlock ifNone: aNoneBlock
