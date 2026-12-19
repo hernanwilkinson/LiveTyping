@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:51:57 am'!
-'Description Add test for the menu of an instance variable that held related classes having their common superclass before them'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:14:06 pm'!
+'Description Add test for the menu of a method that returns self having self'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12836,6 +12836,11 @@ returnMessageSendTo: anObject
 
 	^anObject implementedOnAll: 1! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 4:14:05 pm (UTC)'!
+returnSelf
+
+	^self! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 12:45:27 pm (UTC)'!
 returnTemporaryHolding: anObject
 
@@ -12845,6 +12850,11 @@ returnTemporaryHolding: anObject
 
 	^temporary! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:14:06 pm (UTC)'!
+labelsOfTheMenuFor: aParseNode in: aMethodNode
+
+	^(ParseNodeTypesDisplay of: aParseNode in: aMethodNode definedAt: self class) calculateTypes; labels! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 12:45:38 pm (UTC)'!
 labelsOfTheMenuForATemporaryThatHeld: aCollectionOfObjects
 
@@ -12853,18 +12863,23 @@ labelsOfTheMenuForATemporaryThatHeld: aCollectionOfObjects
 
 	^self labelsOfTheMenuForTheExpressionReturnedBy: #returnTemporaryHolding:! !
 
-!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 12:44:35 pm (UTC)'!
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:14:06 pm (UTC)'!
 labelsOfTheMenuForTheExpressionReturnedBy: aSelector
 
-	| methodNode display |
+	| methodNode |
 
 	methodNode := (self class >> aSelector) methodNode.
-	display := ParseNodeTypesDisplay
-		of: methodNode block statements last expr
-		in: methodNode
-		definedAt: self class.
 
-	^display calculateTypes; labels! !
+	^self labelsOfTheMenuFor: methodNode block statements last expr in: methodNode! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:14:06 pm (UTC)'!
+labelsOfTheMenuForTheMethod: aSelector
+
+	| methodNode |
+
+	methodNode := (self class >> aSelector) methodNode.
+
+	^self labelsOfTheMenuFor: methodNode in: methodNode! !
 
 !ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 12:45:38 pm (UTC)'!
 labelsToChangeTheTypes
@@ -12930,6 +12945,13 @@ test07MenuOfAnInstanceVariableThatHeldRelatedClassesHasTheirCommonSuperclassBefo
 	display := InstanceVariableTypesDisplay typeInfo: (self class typeInfoOfInstanceVariableNamed: 'storedObject').
 
 	self assert: display labels equals: #('Number' 'Fraction' 'SmallInteger'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:14:06 pm (UTC)'!
+test08MenuOfAMethodThatReturnsSelfHasSelf
+
+	self
+		assert: (self labelsOfTheMenuForTheMethod: #returnSelf)
+		equals: #('self'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
