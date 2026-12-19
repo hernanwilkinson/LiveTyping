@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:22:54 pm'!
-'Description Make every live type but the empty one evaluate the block for not empty'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:23:24 pm'!
+'Description Add test for the live type of only nil evaluating the block for not empty'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12265,6 +12265,13 @@ test35LiveTypeOfOneClassEvaluatesTheBlockForNotEmpty
 
 	self
 		assert: ((LiveType for: {SmallInteger}) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
+		equals: #notEmpty! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:23:24 pm (UTC)'!
+test36LiveTypeOfOnlyNilEvaluatesTheBlockForNotEmpty
+
+	self
+		assert: ((LiveType for: {UndefinedObject}) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
 		equals: #notEmpty! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
