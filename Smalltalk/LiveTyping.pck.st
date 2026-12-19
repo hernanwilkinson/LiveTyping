@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:21:22 pm'!
-'Description Add failing test for the live type of no classes evaluating the block for empty'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:21:48 pm'!
+'Description Make the empty live type evaluate the block for empty'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2832,6 +2832,11 @@ classes
 unitedTypes
 
 	^#()! !
+
+!EmptyLiveType methodsFor: 'testing' stamp: 'HAW 19/Dec/2026, 4:21:48 pm (UTC)'!
+ifEmpty: anEmptyBlock ifNotEmpty: aNotEmptyBlock
+
+	^anEmptyBlock value! !
 
 !ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
 printClassesOn: aStream
