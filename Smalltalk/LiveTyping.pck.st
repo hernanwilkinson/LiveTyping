@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:35:11 pm'!
-'Description Make the types that depend on the receiver live types'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:35:45 pm'!
+'Description Add test for the live type of the class type being the class type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12306,6 +12306,11 @@ test33LiveTypesThatDependOnTheReceiverInTheSameWayHaveTheSameHash
 test34LiveTypeOfTheSelfTypeIsTheSelfType
 
 	self assert: (LiveType for: {SelfType new}) equals: SelfType new! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 7:35:45 pm (UTC)'!
+test35LiveTypeOfTheClassTypeIsTheClassType
+
+	self assert: (LiveType for: {ClassType new}) equals: ClassType new! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
