@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:27:16 pm'!
-'Description Add failing test for the menu of a type with more than twenty classes having twenty of them and how many more there are'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:27:53 pm'!
+'Description List twenty types at most in the types menu and say how many more there are'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3884,6 +3884,14 @@ addLabel: aLabel icon: anIcon action: anAction
 	icons add: anIcon.
 	actions add: anAction! !
 
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:27:52 pm (UTC)'!
+addNumberOfTypesNotListed: aNumberOfTypes
+
+	self
+		addLabel: '... ', aNumberOfTypes printString, ' more'
+		icon: nil
+		action: []! !
+
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:58 pm (UTC)'!
 addReason: anIncompleteTypeInfo
 
@@ -3958,6 +3966,11 @@ isIncompleteTypeInfoSelection
 isTypeSelection
 
 	^selectedIndex between: 1 and: typesIndexLimit! !
+
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:27:52 pm (UTC)'!
+maximumNumberOfTypesToList
+
+	^20! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 showCommonSelectors
@@ -4093,14 +4106,16 @@ addType: aType
 		icon: self typeIcon
 		action: [ self browseClassNamed: aType typeName ]! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - types' stamp: 'HAW 19/Dec/2026, 4:27:52 pm (UTC)'!
 addTypes: aCollectionOfTypes
 
-	| typesByName |
+	| typesByName typesToList |
 
 	typesByName := aCollectionOfTypes sorted: [ :aType :anotherType | aType typeName <= anotherType typeName ].
+	typesToList := typesByName firstAvailable: self maximumNumberOfTypesToList.
 
-	typesByName do: [ :aType | self addType: aType ]! !
+	typesToList do: [ :aType | self addType: aType ].
+	typesToList size < typesByName size ifTrue: [ self addNumberOfTypesNotListed: typesByName size - typesToList size ]! !
 
 !ParseNodeTypesDisplay class methodsFor: 'instance creation' stamp: 'HAW 30/Nov/2018, 2:19:56 pm (UTC)'!
 of: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
