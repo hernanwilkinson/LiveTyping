@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:47:07 am'!
-'Description Add test for the menu of a node that held only nil having the class of nil'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:47:44 am'!
+'Description Add test for the menu of a node with incomplete types having the reason at the end'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12831,6 +12831,11 @@ returnLiteral
 
 	^3! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 12:47:43 pm (UTC)'!
+returnMessageSendTo: anObject
+
+	^anObject implementedOnAll: 1! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'test data' stamp: 'HAW 19/Dec/2026, 12:45:27 pm (UTC)'!
 returnTemporaryHolding: anObject
 
@@ -12898,6 +12903,21 @@ test05MenuOfANodeThatHeldOnlyNilHasTheClassOfNil
 	self
 		assert: (self labelsOfTheMenuForATemporaryThatHeld: {nil})
 		equals: #('UndefinedObject'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 12:47:43 pm (UTC)'!
+test06MenuOfANodeWithIncompleteTypesHasTheReasonAtTheEnd
+
+	| method reason |
+
+	method := self class >> #returnMessageSendTo:.
+	method initializeTypeInformation.
+	self returnMessageSendTo: TypeInfoSibling1TestClass new.
+	(method typeInfoOfVariableNamed: 'anObject') addType: SmallInteger.
+	reason := IncompleteTypeInfoError dueToMissingImplementationOf: (MethodReference class: SmallInteger selector: #implementedOnAll:).
+
+	self
+		assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnMessageSendTo:) last
+		equals: reason reasonDescription! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
