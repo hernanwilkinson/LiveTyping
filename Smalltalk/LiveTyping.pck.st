@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:14:06 pm'!
-'Description Add test for the menu of a method that returns self having self'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:14:39 pm'!
+'Description Add test for the menu of a node that held related classes and nil having their common superclass and that it can be nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12952,6 +12952,13 @@ test08MenuOfAMethodThatReturnsSelfHasSelf
 	self
 		assert: (self labelsOfTheMenuForTheMethod: #returnSelf)
 		equals: #('self'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:14:38 pm (UTC)'!
+test09MenuOfANodeThatHeldRelatedClassesAndNilHasTheirCommonSuperclassAndThatItCanBeNil
+
+	self
+		assert: (self labelsOfTheMenuForATemporaryThatHeld: {1. 1/2. nil})
+		equals: #('Number' 'Fraction' 'SmallInteger' 'Can be nil'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
