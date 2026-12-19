@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:20:41 pm'!
-'Description Extract the selectors SmallInteger and String understand below Object in the tests of the types display'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 1:21:22 pm'!
+'Description Add failing test for the live type of no classes evaluating the block for empty'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12242,6 +12242,13 @@ test32EqualNilableLiveTypesHaveTheSameHash
 test33LiveTypesThatDependOnTheReceiverInTheSameWayHaveTheSameHash
 
 	self assert: (LiveType for: {ClassType new}) hash equals: (LiveType for: {ClassType new}) hash! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 19/Dec/2026, 4:21:22 pm (UTC)'!
+test34LiveTypeOfNoClassesEvaluatesTheBlockForEmpty
+
+	self
+		assert: ((LiveType for: #()) ifEmpty: [ #empty ] ifNotEmpty: [ #notEmpty ])
+		equals: #empty! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
