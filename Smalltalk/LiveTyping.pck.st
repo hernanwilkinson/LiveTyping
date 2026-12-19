@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:43:59 am'!
-'Description Add test for live types that depend on the receiver in the same way having the same hash'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 9:44:14 am'!
+'Description Redefine hash in the live types that redefine equality'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2788,6 +2788,11 @@ classes
 
 	^self class = anObject class and: [ anObject isOfDynamicType: dynamicType ]! !
 
+!DynamicLiveType methodsFor: 'comparing' stamp: 'HAW 19/Dec/2026, 12:44:12 pm (UTC)'!
+hash
+
+	^self class hash bitXor: dynamicType hash! !
+
 !DynamicLiveType methodsFor: 'comparing - private' stamp: 'HAW 17/Dec/2026, 10:22:44 pm (UTC)'!
 isOfDynamicType: aDynamicType
 
@@ -2896,6 +2901,11 @@ printNameOn: aStream
 
 	^self class = anObject class and: [ types asSet = anObject unitedTypes asSet ]! !
 
+!UnionLiveType methodsFor: 'comparing' stamp: 'HAW 19/Dec/2026, 12:44:12 pm (UTC)'!
+hash
+
+	^types inject: self class hash into: [ :combinedHash :aLiveType | combinedHash bitXor: aLiveType hash ]! !
+
 !UnionLiveType methodsFor: 'union' stamp: 'HAW 30/Sep/2026, 4:39:16 pm (UTC)'!
 unitedTypes
 
@@ -2965,6 +2975,11 @@ withoutNil
 = anObject
 
 	^self class = anObject class and: [ type = anObject withoutNil ]! !
+
+!NilableLiveType methodsFor: 'comparing' stamp: 'HAW 19/Dec/2026, 12:44:12 pm (UTC)'!
+hash
+
+	^self class hash bitXor: type hash! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
