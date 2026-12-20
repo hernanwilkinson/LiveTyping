@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 4:37:51 pm'!
-'Description Remove the = and hash of the types that depend on the receiver, which are the ones of every live type'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:05 pm'!
+'Description Add test for the completer offering the selectors of all the related classes a variable held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14700,6 +14700,15 @@ test_Browser_LFBeforeParenthesis
 		areSelectorsOf: SmallInteger
 	! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:21:05 pm (UTC)'!
+test_Browser_RelatedClasses_OffersTheSelectorsOfAll
+
+	self instanceVariable1HasHeld: { True. False }.
+
+	self
+		assertEntriesWhenBrowsing: 'm1 instanceVariable1 '
+		areSelectorsOfAll: { True. False }! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:33 am (UTC)'!
 test_Browser_SpaceBeforeParenthesis
 
@@ -14852,6 +14861,15 @@ test026_AutocompletingMessagesFor_Cascade
 binaryMessageSendReturnTypes
 
 	^ Boolean withAllSubclasses! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 4:21:05 pm (UTC)'!
+instanceVariable1HasHeld: aCollectionOfClasses
+
+	| typeInfo |
+
+	typeInfo := self class typeInfoOfInstanceVariableNamed: 'instanceVariable1'.
+	typeInfo removeAllTypes.
+	aCollectionOfClasses do: [ :aClass | typeInfo addType: aClass ]! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 3/May/2020, 4:58:19 am (UTC)'!
 methodWithBinaryMessageSendAndTempVar
