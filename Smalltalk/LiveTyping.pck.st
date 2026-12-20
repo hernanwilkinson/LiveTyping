@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:34:53 pm'!
-'Description Compute the entries of the completer from the live type of the receiver'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:35:47 pm'!
+'Description Use the live type of the node under the cursor in the completer'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7395,16 +7395,16 @@ addCommonMessagesToEntries: prefixedSelectors
 		entries size > 1 ifTrue: [ entries addFirst: '-- common selectors excluding Object' ].
 	 ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 7/Nov/2023, 1:53:53 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 computeEntriesOfUnaryMessageReturnNamed: aSelector
 
-	| typeInfo |
+	| liveType |
 
-	typeInfo := self
+	liveType := self
 		withMethodNodeDo: [ :methodNode | self returnTypeOfNodeUnderCursorIn: methodNode at: currentRange end]
-		ifError: [ :anError | nil ].
+		ifError: [ :anError | EmptyLiveType new ].
 
-	self computeMessageEntriesForTypeInfoOrNil: typeInfo ! !
+	self computeMessageEntriesForLiveType: liveType! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 computeMessageEntriesForClasses: classes understanding: commonSelectors
@@ -7456,35 +7456,35 @@ computeMessageEntriesForTypeInfoOrNil: aVariableTypeInfoOrNil
 		ifNotNil: [ self computeMessageEntriesForTypeInfo: aVariableTypeInfoOrNil ]
 	 ! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 7/Nov/2023, 1:53:53 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 computeMessageEntriesOfCascadeReceiver
 
-	 | positionBeforeSemiColon typeInfo |
+	 | positionBeforeSemiColon liveType |
 
 	positionBeforeSemiColon := currentRange end - 1.
 
 	"I have to parse excluding the last semi-colon because if not a syntax error will be signaled
 	because the cascade message is not finished - Hernan"
-	typeInfo := self
+	liveType := self
 		withMethodNodeOf: (parser source first: positionBeforeSemiColon)
 		do: [ :methodNode | self typeOfCascadeReceiverIn: methodNode at: positionBeforeSemiColon ]
-		ifError: [ :anError | nil ].
+		ifError: [ :anError | EmptyLiveType new ].
 
-	self computeMessageEntriesForTypeInfoOrNil: typeInfo ! !
+	self computeMessageEntriesForLiveType: liveType! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 7/Nov/2023, 1:50:41 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 computeMessageEntriesOfEnclosedExpressionReturn
 
-	 | typeInfo |
+	 | liveType |
 
-	typeInfo := self
+	liveType := self
 		withMethodNodeDo: [ :methodNode |
 			self
 				returnTypeOfEnclosedExpresionIn: methodNode
 				at: (allRanges at: self indexOfNoRightParenthesis) end ]
-		ifError: [ :anError | nil ].
+		ifError: [ :anError | EmptyLiveType new ].
 
-	self computeMessageEntriesForTypeInfoOrNil: typeInfo ! !
+	self computeMessageEntriesForLiveType: liveType! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 computeMessageEntriesWithoutBinaryMessageForLiveType: aLiveType
@@ -7588,20 +7588,6 @@ argumentOf: nodeToAnalyze ifPreviousIsBinaryMessageIn: methodNode
 
 ! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 4/Apr/2019, 11:02:59 am (UTC)'!
-commonSupertypeOrSelectorsOf: aNodeUnderCursor in: aMethodNode
-
-	| methodToAnalyze types methodClass |
-
-	methodClass := aMethodNode encoder classEncoding.
-	methodToAnalyze := methodClass compiledMethodAt: aMethodNode selector ifAbsent: [ NotImplementedMethod class: methodClass selector: aMethodNode selector ].
-
-	types := (aNodeUnderCursor typesIn: methodToAnalyze addingIncompleteTypeInfoTo: Set new) asArray.
-
-	^ VariableTypeInfo new initializeRawTypes: types.
-
-! !
-
 !LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 4/May/2020, 7:27:17 pm (UTC)'!
 handleArgumentOf: nodeToAnalyze whenPreviousIsBinaryMessage: methodNode
 
@@ -7615,7 +7601,17 @@ handleArgumentOf: nodeToAnalyze whenPreviousIsBinaryMessage: methodNode
 
 	^argument! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 4/May/2020, 7:26:54 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
+liveTypeOf: aNodeUnderCursor in: aMethodNode
+
+	| methodToAnalyze methodClass |
+
+	methodClass := aMethodNode encoder classEncoding.
+	methodToAnalyze := methodClass compiledMethodAt: aMethodNode selector ifAbsent: [ NotImplementedMethod class: methodClass selector: aMethodNode selector ].
+
+	^aNodeUnderCursor liveTypeIn: methodToAnalyze addingIncompleteTypeInfoTo: Set new! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 returnTypeOfEnclosedExpresionIn: methodNode at: aPosition
 
 	^ methodNode
@@ -7623,49 +7619,42 @@ returnTypeOfEnclosedExpresionIn: methodNode at: aPosition
 		do: [ :aNodeUnderCursor | | nodeToAnalyze |
 			nodeToAnalyze := aNodeUnderCursor isReturn ifTrue: [ aNodeUnderCursor expr ] ifFalse: [ aNodeUnderCursor ].
 			nodeToAnalyze := self argumentOf: nodeToAnalyze ifPreviousIsBinaryMessageIn: methodNode.
-			self commonSupertypeOrSelectorsOf: nodeToAnalyze in: methodNode ]
-		ifAbsent: [ nil ]! !
+			self liveTypeOf: nodeToAnalyze in: methodNode ]
+		ifAbsent: [ EmptyLiveType new ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 8/Feb/2019, 7:30:55 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 returnTypeOfNodeUnderCursorIn: methodNode at: aPosition
 
 	^methodNode
 		withParseNodeIncluding: aPosition
-		do: [ :aNodeUnderCursor | self commonSupertypeOrSelectorsOf: aNodeUnderCursor in: methodNode ]
-		ifAbsent: [ nil ]! !
+		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor in: methodNode ]
+		ifAbsent: [ EmptyLiveType new ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 4/May/2020, 7:14:44 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 typeOfCascadeReceiverIn: methodNode at: aPosition
 
 	^methodNode
 		withTopParseNodeIncluding: aPosition
-		do: [ :aNodeUnderCursor | self commonSupertypeOrSelectorsOf: aNodeUnderCursor receiverOrCascadeReceiver in: methodNode ]
-		ifAbsent: [ nil ].
-		! !
+		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor receiverOrCascadeReceiver in: methodNode ]
+		ifAbsent: [ EmptyLiveType new ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:31:43 pm (UTC)'!
-addBinarySelectorsTo: selectorsCollector classes: classes for: aTypeInfo with: hierarchyRoot
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
+addBinarySelectorsTo: selectorsCollector classes: classes for: aLiveType with: hierarchyRoot
 
-	| typeInfo types prefixedSelectors classLimit |
-
-	types := (aTypeInfo types copyWithout: UndefinedObject) asArray.
-	typeInfo := VariableTypeInfo new initializeRawTypes: types.
-	classes addAll: types.
-
-	typeInfo
-		withCommonSupertypeDo: [ :commonSupertype |
-			classes add: commonSupertype.
-			selectorsCollector addKeywordSelectorsOf: commonSupertype upTo: hierarchyRoot.
-			classLimit := commonSupertype ]
-		ifGeneric: [ :genericType |
-			prefixedSelectors := typeInfo commonSelectorsPreviousToObject
-				select: [ :aSelector | (aSelector beginsWith: prefix) and: [ aSelector isKeyword ]].
-			selectorsCollector addedSelectors: prefixedSelectors.
-			classLimit := hierarchyRoot ].
-
-	selectorsCollector
-		addKeywordSelectorsOfAll: types upTo: classLimit;
-		addKeywordSelectorsOf: hierarchyRoot! !
+	aLiveType
+		withCommonSuperclassDo: [ :aCommonSuperclass :classesOfLiveType |
+			classes addAll: classesOfLiveType; add: aCommonSuperclass.
+			selectorsCollector
+				addKeywordSelectorsOf: aCommonSuperclass upTo: hierarchyRoot;
+				addKeywordSelectorsOfAll: classesOfLiveType upTo: aCommonSuperclass;
+				addKeywordSelectorsOf: hierarchyRoot ]
+		ifNone: [ :commonSelectors :classesOfLiveType |
+			classes addAll: classesOfLiveType.
+			selectorsCollector
+				addedSelectors: (commonSelectors select: [ :aSelector | (aSelector beginsWith: prefix) and: [ aSelector isKeyword ]]);
+				addKeywordSelectorsOfAll: classesOfLiveType upTo: hierarchyRoot;
+				addKeywordSelectorsOf: hierarchyRoot ]
+		ifUnknown: [ selectorsCollector addKeywordSelectorsOf: hierarchyRoot ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 4/Dec/2019, 6:49:36 pm (UTC)'!
 computeMessageEntriesWithBinaryMessageForClass: aClass
@@ -7695,17 +7684,15 @@ computeMessageEntriesWithBinaryMessageForClass: aClass
 
 	! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 4/Dec/2019, 6:51:21 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 computeMessageEntriesWithBinaryMessageForClasses: classes
 	collectingWith: selectorsCollector
 	asRoot: hierarchyRoot
 
-	| binaryMessageReturnTypeInfo |
-
 	self
-		withMethodNodeDo: [ :methodNode |
-			binaryMessageReturnTypeInfo := self returnTypeOfNodeUnderCursorIn: methodNode at: possibleBinarySendRange end.
-			self addBinarySelectorsTo: selectorsCollector classes: classes for: binaryMessageReturnTypeInfo with: hierarchyRoot ]
+		withMethodNodeDo: [ :methodNode | | binaryMessageLiveType |
+			binaryMessageLiveType := self returnTypeOfNodeUnderCursorIn: methodNode at: possibleBinarySendRange end.
+			self addBinarySelectorsTo: selectorsCollector classes: classes for: binaryMessageLiveType with: hierarchyRoot ]
 		ifError: [ :anError | ].
 
 	selectorsClasses := classes asArray.
