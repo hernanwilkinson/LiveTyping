@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:14 pm'!
-'Description Add test for the documentation of the completer showing related classes by their common superclass'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:25 pm'!
+'Description Add test for the documentation of the completer showing a type that depends on the receiver by its name'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11675,6 +11675,11 @@ answer: anObject
 
 	^anObject! !
 
+!AutoCompleterDocumentationTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 10:42:25 pm (UTC)'!
+answerItself
+
+	^self! !
+
 !AutoCompleterDocumentationTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 10:42:03 pm (UTC)'!
 answerMethod
 
@@ -11708,6 +11713,13 @@ test02RelatedClassesAreShownByTheirCommonSuperclass
 	self answer: 1; answer: 1/2.
 
 	self assertDocumentationOfAnswerShows: '<Number # ... >'! !
+
+!AutoCompleterDocumentationTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:42:25 pm (UTC)'!
+test03ATypeThatDependsOnTheReceiverIsShownByItsName
+
+	self
+		assert: (self class >> #answerItself) liveTypingAutoCompleterDocumentation asString
+		equals: self class name, '>>answerItself', String newLineString, '^ <self>'! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
