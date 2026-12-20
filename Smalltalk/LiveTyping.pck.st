@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:44:41 pm'!
-'Description Add test for the documentation of the completer showing as nil what only held nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:45:21 pm'!
+'Description Add failing test for the documentation of the completer listing at most five unrelated classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11756,6 +11756,13 @@ test09OnlyNilIsShownAsNil
 	self answer: nil.
 
 	self assertDocumentationOfAnswerShows: '<nil>'! !
+
+!AutoCompleterDocumentationTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:45:20 pm (UTC)'!
+test10MoreThanFiveUnrelatedClassesAreCutWithAnEllipsis
+
+	self answer: 1; answer: 'hello'; answer: $a; answer: true; answer: 3.5; answer: #().
+
+	self assertDocumentationOfAnswerShows: '<any # SmallInteger | String | Character | True | SmallFloat64 | ...>'! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
