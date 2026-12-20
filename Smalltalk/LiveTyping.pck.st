@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:24:21 pm'!
-'Description Offer the same as nil in the completer when the receiver only held nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:31:28 pm'!
+'Description Add failing test for the completer ignoring nil among the types a binary message returned'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14676,6 +14676,16 @@ test_Browser_BinaryInParenthesis
 		assertEntriesWhenBrowsing: 'm1 (1<1) '
 		areSelectorsOfAll: {True. False. }! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:31:28 pm (UTC)'!
+test_Browser_BinaryMessageReturningNil_IgnoresNilInItsKeywordSelectors
+
+	classToBrowse := self class.
+	self => true; => false; => nil.
+
+	self
+		assertEntriesWhenBrowsing: 'm1 self => 1 '
+		areUnaryAndBinarySelectorsOf: SmallInteger! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:40:04 am (UTC)'!
 test_Browser_BinaryWithMoreThanOneUnary
 
@@ -14950,6 +14960,11 @@ test026_AutocompletingMessagesFor_Cascade
 		assertEntriesWhenBrowsing: 'm1 self class; '
 		areSelectorsOf: self class
 	! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 4:31:28 pm (UTC)'!
+=> anObject
+
+	^anObject! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 4:22:16 pm (UTC)'!
 answer: anObject
