@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:54 pm'!
-'Description Add failing test for the documentation of the completer showing a class and nil as the class or nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:43:31 pm'!
+'Description Print the types of the documentation of the completer from the live types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2577,10 +2577,26 @@ printOn: aStream listingUpTo: aNumberOfClasses
 	self printClassesOn: aStream upTo: aNumberOfClasses.
 	aStream nextPut: $>! !
 
+!LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+printReducedClassesOn: aStream! !
+
+!LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+printReducedOn: aStream
+
+	aStream nextPut: $<.
+	self printNameOn: aStream.
+	self printReducedClassesOn: aStream.
+	aStream nextPut: $>! !
+
 !LiveType methodsFor: 'printing' stamp: 'HAW 17/Dec/2026, 10:21:36 pm (UTC)'!
 printStringListingUpTo: aNumberOfClasses
 
 	^String streamContents: [ :aStream | self printOn: aStream listingUpTo: aNumberOfClasses ]! !
+
+!LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+reducedPrintString
+
+	^String streamContents: [ :aStream | self printReducedOn: aStream ]! !
 
 !LiveType methodsFor: 'union' stamp: 'HAW 30/Sep/2026, 4:39:53 pm (UTC)'!
 union: aLiveType
@@ -2871,6 +2887,11 @@ printClassesOn: aStream upTo: aNumberOfClasses
 		separatedBy: [ aStream nextPutAll: ' | ' ].
 	classesToList size < classes size ifTrue: [ aStream nextPutAll: ' | ...' ]! !
 
+!ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+printReducedClassesOn: aStream
+
+	self printClassesOn: aStream! !
+
 !ManyClassesLiveType methodsFor: 'accessing' stamp: 'HAW 13/Sep/2026, 11:51:18 pm (UTC)'!
 classes
 
@@ -2905,6 +2926,11 @@ initializeOf: aCollectionOfClasses inheritingFrom: aCommonSuperclass
 printNameOn: aStream
 
 	aStream nextPutAll: commonSuperclass typeName! !
+
+!CommonSuperclassLiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+printReducedClassesOn: aStream
+
+	aStream nextPutAll: ' # ... '! !
 
 !CommonSuperclassLiveType methodsFor: 'displaying' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 addTo: aTypesDisplay
@@ -2995,6 +3021,11 @@ printClassesOn: aStream upTo: aNumberOfClasses
 printNameOn: aStream
 
 	type printNilableNameOn: aStream! !
+
+!NilableLiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+printReducedClassesOn: aStream
+
+	type printReducedClassesOn: aStream! !
 
 !NilableLiveType methodsFor: 'accessing' stamp: 'HAW 13/Sep/2026, 11:51:18 pm (UTC)'!
 classes
@@ -16686,11 +16717,11 @@ methodVariablesTypes
 
 	^self methodClass methodVariablesTypesOf: self! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 8/Feb/2019, 9:34:00 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
 parameterTypeAutoCompleterDocumentationOf: aParameterName using: parametersTypeInfo
 
 	^ Text
-		string: (parametersTypeInfo printReducedTypesOf: aParameterName ifAbsent: [ '<?>' ])
+		string: (self liveTypeOfVariableNamed: aParameterName ifAbsent: [ EmptyLiveType new ]) reducedPrintString
 		attributes: (SHTextStylerST80 attributesFor: #tempVar)! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 23/Oct/2018, 5:43:21 pm (UTC)'!
@@ -16721,13 +16752,12 @@ returnRawTypes
 	^self typeAnnotationsHolder returnRawTypes
 	! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 8/Feb/2019, 9:34:47 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
 returnTypeAutoCompleterDocumentation
 
 	^ Text
-		string: self returnTypeInfo printReducedTypes
-		attributes: (SHTextStylerST80 attributesFor: #tempVar)
-! !
+		string: self returnLiveType reducedPrintString
+		attributes: (SHTextStylerST80 attributesFor: #tempVar)! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 18/Jan/2019, 9:59:19 pm (UTC)'!
 returnTypeInfo
