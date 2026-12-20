@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:40:14 pm'!
-'Description Offer in the completer the common keyword selectors of the unrelated classes a binary message returned'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:03 pm'!
+'Description Add test for the documentation of the completer showing a class by its name'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1090,6 +1090,16 @@ TestCase subclass: #AdditionalMethodStateTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'AdditionalMethodStateTest class' category: #'LiveTyping-Tests'!
 AdditionalMethodStateTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #AutoCompleterDocumentationTest category: #'LiveTyping-Tests'!
+TestCase subclass: #AutoCompleterDocumentationTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-Tests'!
+!classDefinition: 'AutoCompleterDocumentationTest class' category: #'LiveTyping-Tests'!
+AutoCompleterDocumentationTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #BalloonTypeInfoTest category: #'LiveTyping-Tests'!
@@ -11659,6 +11669,38 @@ acreateMethodVariableRawTypesFor: variableName in: method
 	(variableName = 't1' and: [ method selector = #m03_one_temp_two_arguments:arg2: ]) ifTrue: [ ^{ LargePositiveInteger } ].
 
 	! !
+
+!AutoCompleterDocumentationTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 10:42:03 pm (UTC)'!
+answer: anObject
+
+	^anObject! !
+
+!AutoCompleterDocumentationTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 10:42:03 pm (UTC)'!
+answerMethod
+
+	^self class >> #answer:! !
+
+!AutoCompleterDocumentationTest methodsFor: 'setUp/tearDown' stamp: 'HAW 20/Dec/2026, 10:42:03 pm (UTC)'!
+setUp
+
+	super setUp.
+
+	self answerMethod returnTypeInfo removeAllTypes.
+	(self answerMethod typeInfoOfVariableNamed: 'anObject') removeAllTypes! !
+
+!AutoCompleterDocumentationTest methodsFor: 'assertions' stamp: 'HAW 20/Dec/2026, 10:42:03 pm (UTC)'!
+assertDocumentationOfAnswerShows: aTypeDescription
+
+	self
+		assert: self answerMethod liveTypingAutoCompleterDocumentation asString
+		equals: self class name, '>>answer: anObject ', aTypeDescription, String newLineString, '^ ', aTypeDescription! !
+
+!AutoCompleterDocumentationTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:42:03 pm (UTC)'!
+test01AClassIsShownByItsName
+
+	self answer: 1.
+
+	self assertDocumentationOfAnswerShows: '<SmallInteger>'! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
