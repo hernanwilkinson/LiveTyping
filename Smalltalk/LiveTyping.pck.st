@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:22 pm'!
-'Description Add test for the completer offering first the common selectors of the unrelated classes a variable held'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:35 pm'!
+'Description Add test for the completer offering first the common selectors that begin with what was typed'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14757,6 +14757,19 @@ test_Browser_UnrelatedClasses_OffersTheirCommonSelectorsFirst
 	self
 		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 ')
 		beginWithCommonSelectors: (LiveType for: unrelatedClasses) selectors! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:21:35 pm (UTC)'!
+test_Browser_UnrelatedClassesAndPrefix_OffersTheirCommonSelectorsBeginningWithIt
+
+	| unrelatedClasses commonSelectors |
+
+	unrelatedClasses := { SmallInteger. String }.
+	self instanceVariable1HasHeld: unrelatedClasses.
+	commonSelectors := (LiveType for: unrelatedClasses) selectors select: [ :aSelector | aSelector beginsWith: 'as' ].
+
+	self
+		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 as')
+		beginWithCommonSelectors: commonSelectors! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:38:36 am (UTC)'!
 test_Browser_selfInProtoObject
