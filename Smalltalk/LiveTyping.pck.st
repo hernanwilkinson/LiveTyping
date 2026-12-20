@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:31:52 pm'!
-'Description Ignore nil among the types a binary message returned when computing the entries of the completer'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:34:53 pm'!
+'Description Compute the entries of the completer from the live type of the receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2628,6 +2628,19 @@ addTo: aTypesDisplay
 
 	self subclassResponsibility! !
 
+!LiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	self subclassResponsibility! !
+
+!LiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withNilableCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	^self
+		withCommonSuperclassDo: aCommonSuperclassBlock
+		ifNone: aNoneBlock
+		ifUnknown: anUnknownBlock! !
+
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
 
@@ -2694,6 +2707,13 @@ selectors
 addTo: aTypesDisplay
 
 	aTypesDisplay addType: class! !
+
+!ClassLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	^(class inheritsFrom: Object)
+		ifTrue: [ aCommonSuperclassBlock value: class value: self classes ]
+		ifFalse: [ aNoneBlock value: self selectors value: self classes ]! !
 
 !ClassLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 10:56:01 pm (UTC)'!
 of: aClass
@@ -2814,6 +2834,16 @@ addTo: aTypesDisplay
 
 	aTypesDisplay addNoTypeInfo! !
 
+!EmptyLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	^anUnknownBlock value! !
+
+!EmptyLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withNilableCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	^aCommonSuperclassBlock value: UndefinedObject value: { UndefinedObject }! !
+
 !ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
 printClassesOn: aStream
 
@@ -2850,6 +2880,11 @@ addTo: aTypesDisplay
 		addCommonSelectors;
 		addTypes: classes! !
 
+!ManyClassesLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	^aNoneBlock value: self selectors value: self classes! !
+
 !CommonSuperclassLiveType methodsFor: 'initialization' stamp: 'HAW 12/Sep/2026, 10:57:17 pm (UTC)'!
 initializeOf: aCollectionOfClasses inheritingFrom: aCommonSuperclass
 
@@ -2867,6 +2902,11 @@ addTo: aTypesDisplay
 	aTypesDisplay
 		addCommonSuperclass: commonSuperclass;
 		addTypes: classes! !
+
+!CommonSuperclassLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	^aCommonSuperclassBlock value: commonSuperclass value: self classes! !
 
 !CommonSuperclassLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 10:57:17 pm (UTC)'!
 of: aCollectionOfClasses inheritingFrom: aCommonSuperclass
@@ -2990,6 +3030,14 @@ hash
 addTo: aTypesDisplay
 
 	type addNilableTo: aTypesDisplay! !
+
+!NilableLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
+
+	^type
+		withNilableCommonSuperclassDo: aCommonSuperclassBlock
+		ifNone: aNoneBlock
+		ifUnknown: anUnknownBlock! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
@@ -7358,60 +7406,47 @@ computeEntriesOfUnaryMessageReturnNamed: aSelector
 
 	self computeMessageEntriesForTypeInfoOrNil: typeInfo ! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 22/Feb/2019, 1:05:10 am (UTC)'!
-computeMessageEntriesForCommonSupertype: commonSupertype of: aVariableTypeInfo
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+computeMessageEntriesForClasses: classes understanding: commonSelectors
+
+	selectorsClasses := classes.
+
+	"If Object is not in the superclasses chain, then it means we are working with ProtoObject or any of its
+	subclasses outside the Object hierarchy, so the common selectors are ProtoObject ones - Hernan"
+	(self isObjectInTheHierarchyOfAll: classes)
+		ifTrue: [ self addCommonMessagesStartingWith: (commonSelectors select: [ :aSelector | aSelector beginsWith: prefix ]) ]
+		ifFalse: [ entries := (ProtoObject selectors select: [ :aSelector | aSelector beginsWith: prefix ]) sorted ].
+
+	self ifEmptyEntriesShowAllPrefixedSelectors! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+computeMessageEntriesForCommonSuperclass: aCommonSuperclass of: classes
 
 	| selectorsCollector |
 
-	selectorsClasses := aVariableTypeInfo types.
+	selectorsClasses := classes.
 	selectorsCollector := AutoCompleterSelectorsCollector for: prefix.
 	entries := selectorsCollector
-		addSelectorsOf: commonSupertype upTo: Object;
-		addSelectorsOfAll: selectorsClasses upTo: commonSupertype;
+		addSelectorsOf: aCommonSuperclass upTo: Object;
+		addSelectorsOfAll: classes upTo: aCommonSuperclass;
 		addSelectorsOf: Object;
 		entriesToShow.
 
 	possibleInvalidSelectors := selectorsCollector possibleInvalidSelectors.
 
-	self ifEmptyEntriesShowAllPrefixedSelectors
-! !
+	self ifEmptyEntriesShowAllPrefixedSelectors! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 3/May/2020, 4:33:45 pm (UTC)'!
-computeMessageEntriesForGenericSupertypeOf: aVariableTypeInfo
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+computeMessageEntriesForLiveType: aLiveType
 
-	 | prefixedSelectors protoObjectReached |
+	self isPreviousMessageSendBinary
+		ifTrue: [ self computeMessageEntriesWithBinaryMessageForLiveType: aLiveType ]
+		ifFalse: [ self computeMessageEntriesWithoutBinaryMessageForLiveType: aLiveType ]! !
 
-	selectorsClasses := aVariableTypeInfo types.
-	selectorsClasses isEmpty ifTrue: [ ^self computeMessageEntriesForUnknowClass ].
-
-	"If Object is not in the superclasses chain, then it means we are working with ProtoObject or any of its
-	subclasses outside the Object hierarchy, so the common selectors are ProtoObject ones - Hernan"
-	protoObjectReached := false.
-	prefixedSelectors := aVariableTypeInfo
-		commonSelectorsPreviousTo: Object
-		ifInvalidSupertype: [ :aType |
-			protoObjectReached := true.
-			ProtoObject selectors ].
-	prefix notEmpty ifTrue: [ prefixedSelectors := prefixedSelectors select: [ :aSelector | aSelector beginsWith: prefix ]].
-
-	protoObjectReached
-		ifTrue: [ entries := prefixedSelectors sorted ]
-		ifFalse: [ self addCommonMessagesStartingWith: prefixedSelectors.].
-
-	self ifEmptyEntriesShowAllPrefixedSelectors
-
-	! !
-
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:24:12 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 computeMessageEntriesForTypeInfo: aVariableTypeInfo
 
-	| typesWithoutNil |
-
-	typesWithoutNil := (aVariableTypeInfo types copyWithout: UndefinedObject) asArray.
-
-	(typesWithoutNil isEmpty and: [ aVariableTypeInfo types notEmpty ])
-		ifTrue: [ self computeMessageEntriesForClass: UndefinedObject ]
-		ifFalse: [ self computeMessageEntriesForTypeInfoWithoutNil: (VariableTypeInfo new initializeRawTypes: typesWithoutNil) ]! !
+	self computeMessageEntriesForLiveType: aVariableTypeInfo liveType! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/Dec/2019, 6:59:47 pm (UTC)'!
 computeMessageEntriesForTypeInfoOrNil: aVariableTypeInfoOrNil
@@ -7420,13 +7455,6 @@ computeMessageEntriesForTypeInfoOrNil: aVariableTypeInfoOrNil
 		ifNil: [ self computeMessageEntriesForUnknowClass ]
 		ifNotNil: [ self computeMessageEntriesForTypeInfo: aVariableTypeInfoOrNil ]
 	 ! !
-
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:24:12 pm (UTC)'!
-computeMessageEntriesForTypeInfoWithoutNil: aVariableTypeInfo
-
-	self isPreviousMessageSendBinary
-		ifTrue: [ self computeMessageEntriesWithBinaryMessageForTypeInfo: aVariableTypeInfo ]
-		ifFalse: [ self computeMessageEntriesWithoutBinaryMessageForTypeInfo: aVariableTypeInfo ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 7/Nov/2023, 1:53:53 pm (UTC)'!
 computeMessageEntriesOfCascadeReceiver
@@ -7458,71 +7486,15 @@ computeMessageEntriesOfEnclosedExpressionReturn
 
 	self computeMessageEntriesForTypeInfoOrNil: typeInfo ! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/Dec/2019, 6:51:22 pm (UTC)'!
-computeMessageEntriesWithBinaryMessageForCommonSupertype: commonSupertype of: aVariableTypeInfo
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+computeMessageEntriesWithoutBinaryMessageForLiveType: aLiveType
 
-	| selectorsCollector classes |
-
-	classes := Set withAll: aVariableTypeInfo types.
-	selectorsCollector := AutoCompleterSelectorsCollector for: prefix.
-	selectorsCollector
-		addUnaryAndBinarySelectorsOf: commonSupertype upTo: Object;
-		addUnaryAndBinarySelectorsOfAll: classes upTo: commonSupertype;
-		addUnaryAndBinarySelectorsOf: Object.
-
-	self
-		computeMessageEntriesWithBinaryMessageForClasses: classes
-		collectingWith: selectorsCollector
-		asRoot: Object.
-
-	self ifEmptyEntriesShowAllPrefixedSelectors
-! !
-
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 9/Mar/2021, 8:05:18 pm (UTC)'!
-computeMessageEntriesWithBinaryMessageForGenericSupertypeOf: aVariableTypeInfo
-
-	 | prefixedSelectors classes protoObjectReached selectorsCollector |
-
-	classes := Set withAll: aVariableTypeInfo types.
-	classes isEmpty ifTrue: [ ^self computeMessageEntriesForUnknowClass ].
-	protoObjectReached := false.
-
-	"If Object is not in the superclasses chain, then it means we are working with ProtoObject or any of its
-	subclasses outside the Object hierarchy, so the common selectors are ProtoObject ones - Hernan"
-	prefixedSelectors := aVariableTypeInfo
-		commonSelectorsPreviousTo: Object
-		ifInvalidSupertype: [ :aType |
-			protoObjectReached := true.
-			ProtoObject selectors ].
-	prefixedSelectors := prefixedSelectors select: [ :aSelector | (aSelector beginsWith: prefix) and: [ aSelector isKeyword not ]].
-
-	selectorsCollector := AutoCompleterSelectorsCollector for: prefix.
-	selectorsCollector addedSelectors: prefixedSelectors.
-
-	protoObjectReached ifFalse: [
-		selectorsCollector
-			addUnaryAndBinarySelectorsOfAll: classes upTo: Object;
-			addUnaryAndBinarySelectorsOf: Object ].
-
-	self
-		computeMessageEntriesWithBinaryMessageForClasses: classes
-		collectingWith: selectorsCollector
-		asRoot: Object.
-
-	self addCommonMessagesToEntries: prefixedSelectors.
-
-	self ifEmptyEntriesShowAllPrefixedSelectors
-
-	! !
-
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/Dec/2019, 6:57:22 pm (UTC)'!
-computeMessageEntriesWithoutBinaryMessageForTypeInfo: aVariableTypeInfo
-
-	aVariableTypeInfo
-		withCommonSupertypeDo: [ :commonSupertype |
-			self computeMessageEntriesForCommonSupertype: commonSupertype of: aVariableTypeInfo ]
-		ifGeneric: [ :genericType |
-			self computeMessageEntriesForGenericSupertypeOf: aVariableTypeInfo ]! !
+	aLiveType
+		withCommonSuperclassDo: [ :aCommonSuperclass :classes |
+			self computeMessageEntriesForCommonSuperclass: aCommonSuperclass of: classes ]
+		ifNone: [ :commonSelectors :classes |
+			self computeMessageEntriesForClasses: classes understanding: commonSelectors ]
+		ifUnknown: [ self computeMessageEntriesForUnknowClass ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/May/2020, 7:12:33 pm (UTC)'!
 indexOfNoRightParenthesis
@@ -7535,6 +7507,11 @@ indexOfNoRightParenthesis
 
 	^currentIndex
 			! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+isObjectInTheHierarchyOfAll: classes
+
+	^classes allSatisfy: [ :aClass | aClass includesBehavior: Object ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'selector documentation' stamp: 'HAW 14/Oct/2025, 12:53:20 pm (UTC)'!
 documentationOf: aMethod
@@ -7735,18 +7712,61 @@ computeMessageEntriesWithBinaryMessageForClasses: classes
 	entries := selectorsCollector entriesToShow.
 	possibleInvalidSelectors := selectorsCollector possibleInvalidSelectors.! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 4/Dec/2019, 6:57:07 pm (UTC)'!
-computeMessageEntriesWithBinaryMessageForTypeInfo: aVariableTypeInfo
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+computeMessageEntriesWithBinaryMessageForClasses: classes understanding: commonSelectors
 
-	aVariableTypeInfo
-		withCommonSupertypeDo: [ :commonSupertype |
-			self
-				computeMessageEntriesWithBinaryMessageForCommonSupertype: commonSupertype
-				of: aVariableTypeInfo ]
-		ifGeneric: [ :genericType |
-			self computeMessageEntriesWithBinaryMessageForGenericSupertypeOf: aVariableTypeInfo ].
+	| isObjectInTheHierarchy prefixedSelectors selectorsCollector |
 
-! !
+	"If Object is not in the superclasses chain, then it means we are working with ProtoObject or any of its
+	subclasses outside the Object hierarchy, so the common selectors are ProtoObject ones - Hernan"
+	isObjectInTheHierarchy := self isObjectInTheHierarchyOfAll: classes.
+	prefixedSelectors := (isObjectInTheHierarchy ifTrue: [ commonSelectors ] ifFalse: [ ProtoObject selectors ])
+		select: [ :aSelector | (aSelector beginsWith: prefix) and: [ aSelector isKeyword not ]].
+
+	selectorsCollector := AutoCompleterSelectorsCollector for: prefix.
+	selectorsCollector addedSelectors: prefixedSelectors.
+
+	isObjectInTheHierarchy ifTrue: [
+		selectorsCollector
+			addUnaryAndBinarySelectorsOfAll: classes upTo: Object;
+			addUnaryAndBinarySelectorsOf: Object ].
+
+	self
+		computeMessageEntriesWithBinaryMessageForClasses: classes asSet
+		collectingWith: selectorsCollector
+		asRoot: Object.
+
+	self addCommonMessagesToEntries: prefixedSelectors.
+
+	self ifEmptyEntriesShowAllPrefixedSelectors! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+computeMessageEntriesWithBinaryMessageForCommonSuperclass: aCommonSuperclass of: classes
+
+	| selectorsCollector |
+
+	selectorsCollector := AutoCompleterSelectorsCollector for: prefix.
+	selectorsCollector
+		addUnaryAndBinarySelectorsOf: aCommonSuperclass upTo: Object;
+		addUnaryAndBinarySelectorsOfAll: classes upTo: aCommonSuperclass;
+		addUnaryAndBinarySelectorsOf: Object.
+
+	self
+		computeMessageEntriesWithBinaryMessageForClasses: classes asSet
+		collectingWith: selectorsCollector
+		asRoot: Object.
+
+	self ifEmptyEntriesShowAllPrefixedSelectors! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
+computeMessageEntriesWithBinaryMessageForLiveType: aLiveType
+
+	aLiveType
+		withCommonSuperclassDo: [ :aCommonSuperclass :classes |
+			self computeMessageEntriesWithBinaryMessageForCommonSuperclass: aCommonSuperclass of: classes ]
+		ifNone: [ :commonSelectors :classes |
+			self computeMessageEntriesWithBinaryMessageForClasses: classes understanding: commonSelectors ]
+		ifUnknown: [ self computeMessageEntriesForUnknowClass ]! !
 
 !LiveTypingSmalltalkCompleter class methodsFor: 'testing' stamp: 'HAW 8/Feb/2019, 9:35:04 pm (UTC)'!
 isForCurrentTypeSystem
