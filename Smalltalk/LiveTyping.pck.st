@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:43:31 pm'!
-'Description Print the types of the documentation of the completer from the live types'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:43:56 pm'!
+'Description Remove the reduced printing of the type infos, which the documentation of the completer no longer uses'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -4283,32 +4283,6 @@ printOn: aStream
 	self printTypesOn: aStream
 	! !
 
-!VariableTypeInfo methodsFor: 'printing' stamp: 'HAW 20/Jan/2019, 11:06:40 pm (UTC)'!
-printReducedTypes
-
-	^String streamContents: [ :stream | self printReducedTypesOn: stream ]! !
-
-!VariableTypeInfo methodsFor: 'printing' stamp: 'HAW 19/Feb/2019, 8:53:31 pm (UTC)'!
-printReducedTypesOn: aStream
-
-	aStream nextPut: $<.
-
-	self isTypesEmpty
-		ifTrue: [ aStream nextPut: $? ]
-		ifFalse: [
-			self
-				withCommonSupertypeDo: [ :aCommonSupertype |
-					aStream nextPutAll: aCommonSupertype typeName.
-					self typesSize > 1 ifTrue: [ aStream nextPutAll: ' # ... ' ]]
-				ifGeneric: [ :genericType |
-					aStream nextPutAll: 'any # '.
-					self
-						typesDo: [:aType | aStream nextPutAll: aType typeName ]
-						separatedBy: [ aStream nextPutAll: ' | ' ]]].
-
-	aStream nextPut: $>.
-! !
-
 !VariableTypeInfo methodsFor: 'printing' stamp: 'HAW 19/Jan/2019, 10:35:54 am (UTC)'!
 printTypes
 
@@ -4763,15 +4737,6 @@ addTypesSizesTo: aBagCollector
 addWithNoCommonSupertypeTo: allWithNoCommonSupertype
 
 	self typesInfoDo: [ :aVarTypeInfo | aVarTypeInfo addIfNoCommonSupertypeTo: allWithNoCommonSupertype ]! !
-
-!VariablesTypes methodsFor: 'printing' stamp: 'HAW 20/Jan/2019, 11:12:50 pm (UTC)'!
-printReducedTypesOf: aVarName ifAbsent: anAbsentBlock
-
-	| typeInfo |
-
-	typeInfo := self typeInfoOf: aVarName ifAbsent: [ ^anAbsentBlock value ].
-
-	^typeInfo printReducedTypes ! !
 
 !VariablesTypes methodsFor: 'printing' stamp: 'HAW 23/Oct/2018, 5:17:36 pm (UTC)'!
 printTypeInfo: typeInfo on: aStream
@@ -16698,27 +16663,22 @@ liveTypeOfVariableNamed: aVariableName ifAbsent: anAbsentBlock
 
 	^(self methodVariablesTypes typeInfoOf: aVariableName ifAbsent: [ ^anAbsentBlock value ]) liveType! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 8/Feb/2019, 9:34:33 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 10:43:47 pm (UTC)'!
 liveTypingAutoCompleterDocumentation
-
-	| parametersTypeInfo |
-
-	parametersTypeInfo := self methodVariablesTypes.
 
 	^ self
 		autoCompleterDocumentationAppendingToParameter: [ :aParameterName |
-			self parameterTypeAutoCompleterDocumentationOf: aParameterName using: parametersTypeInfo ]
+			self parameterTypeAutoCompleterDocumentationOf: aParameterName ]
 		toReturn: [
-			self caretAutoCompleterDocumentation append: self returnTypeAutoCompleterDocumentation ].
-! !
+			self caretAutoCompleterDocumentation append: self returnTypeAutoCompleterDocumentation ]! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 20/Oct/2018, 9:36:01 pm (UTC)'!
 methodVariablesTypes
 
 	^self methodClass methodVariablesTypesOf: self! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
-parameterTypeAutoCompleterDocumentationOf: aParameterName using: parametersTypeInfo
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 10:43:47 pm (UTC)'!
+parameterTypeAutoCompleterDocumentationOf: aParameterName
 
 	^ Text
 		string: (self liveTypeOfVariableNamed: aParameterName ifAbsent: [ EmptyLiveType new ]) reducedPrintString
