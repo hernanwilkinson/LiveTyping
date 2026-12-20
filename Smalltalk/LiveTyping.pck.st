@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:36:56 pm'!
-'Description Extract the entry that heads the common selectors in the completer'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:39:37 pm'!
+'Description Add failing test for the completer offering the common keyword selectors of the unrelated classes a binary message returned'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14686,6 +14686,19 @@ test_Browser_BinaryMessageReturningNil_IgnoresNilInItsKeywordSelectors
 		assertEntriesWhenBrowsing: 'm1 self => 1 '
 		areUnaryAndBinarySelectorsOf: SmallInteger! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:39:37 pm (UTC)'!
+test_Browser_BinaryMessageReturningUnrelatedClasses_OffersTheirCommonKeywordSelectors
+
+	| commonKeywordSelectors completer |
+
+	classToBrowse := self class.
+	self ==> 1; ==> 'hello'.
+	commonKeywordSelectors := (LiveType for: { SmallInteger. String }) selectors select: [ :aSelector | aSelector isKeyword ].
+
+	completer := self autocompleteEntriesBrowsing: 'm1 self ==> 1 '.
+
+	self assert: (completer entries includesAllOf: commonKeywordSelectors)! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:40:04 am (UTC)'!
 test_Browser_BinaryWithMoreThanOneUnary
 
@@ -14960,6 +14973,11 @@ test026_AutocompletingMessagesFor_Cascade
 		assertEntriesWhenBrowsing: 'm1 self class; '
 		areSelectorsOf: self class
 	! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 10:39:37 pm (UTC)'!
+==> anObject
+
+	^anObject! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 4:31:28 pm (UTC)'!
 => anObject
