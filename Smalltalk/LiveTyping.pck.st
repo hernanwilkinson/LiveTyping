@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:44:16 pm'!
-'Description Add test for the documentation of the completer listing unrelated classes without nil when they can be nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:44:41 pm'!
+'Description Add test for the documentation of the completer showing as nil what only held nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11749,6 +11749,13 @@ test08UnrelatedClassesAndNilAreListedWithoutNil
 	self answer: 1; answer: 'hello'; answer: nil.
 
 	self assertDocumentationOfAnswerShows: '<any|nil # SmallInteger | String>'! !
+
+!AutoCompleterDocumentationTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:44:41 pm (UTC)'!
+test09OnlyNilIsShownAsNil
+
+	self answer: nil.
+
+	self assertDocumentationOfAnswerShows: '<nil>'! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
