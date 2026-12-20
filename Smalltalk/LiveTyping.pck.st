@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:45:21 pm'!
-'Description Add failing test for the documentation of the completer listing at most five unrelated classes'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:45:54 pm'!
+'Description List at most five unrelated classes in the documentation of the completer'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2887,10 +2887,10 @@ printClassesOn: aStream upTo: aNumberOfClasses
 		separatedBy: [ aStream nextPutAll: ' | ' ].
 	classesToList size < classes size ifTrue: [ aStream nextPutAll: ' | ...' ]! !
 
-!ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+!ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:45:54 pm (UTC)'!
 printReducedClassesOn: aStream
 
-	self printClassesOn: aStream! !
+	self printClassesOn: aStream upTo: 5! !
 
 !ManyClassesLiveType methodsFor: 'accessing' stamp: 'HAW 13/Sep/2026, 11:51:18 pm (UTC)'!
 classes
