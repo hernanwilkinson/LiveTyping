@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:31:28 pm'!
-'Description Add failing test for the completer ignoring nil among the types a binary message returned'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:31:52 pm'!
+'Description Ignore nil among the types a binary message returned when computing the entries of the completer'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7666,12 +7666,13 @@ typeOfCascadeReceiverIn: methodNode at: aPosition
 		ifAbsent: [ nil ].
 		! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 28/Oct/2019, 3:37:34 am (UTC)'!
-addBinarySelectorsTo: selectorsCollector classes: classes for: typeInfo with: hierarchyRoot
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:31:43 pm (UTC)'!
+addBinarySelectorsTo: selectorsCollector classes: classes for: aTypeInfo with: hierarchyRoot
 
-	| types prefixedSelectors classLimit |
+	| typeInfo types prefixedSelectors classLimit |
 
-	types := typeInfo types.
+	types := (aTypeInfo types copyWithout: UndefinedObject) asArray.
+	typeInfo := VariableTypeInfo new initializeRawTypes: types.
 	classes addAll: types.
 
 	typeInfo
@@ -7687,7 +7688,7 @@ addBinarySelectorsTo: selectorsCollector classes: classes for: typeInfo with: hi
 
 	selectorsCollector
 		addKeywordSelectorsOfAll: types upTo: classLimit;
-		addKeywordSelectorsOf: hierarchyRoot ! !
+		addKeywordSelectorsOf: hierarchyRoot! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 4/Dec/2019, 6:49:36 pm (UTC)'!
 computeMessageEntriesWithBinaryMessageForClass: aClass
