@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:25 pm'!
-'Description Add test for the documentation of the completer showing a type that depends on the receiver by its name'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:33 pm'!
+'Description Add test for the documentation of the completer showing as unknown what has no types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11720,6 +11720,11 @@ test03ATypeThatDependsOnTheReceiverIsShownByItsName
 	self
 		assert: (self class >> #answerItself) liveTypingAutoCompleterDocumentation asString
 		equals: self class name, '>>answerItself', String newLineString, '^ <self>'! !
+
+!AutoCompleterDocumentationTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:42:33 pm (UTC)'!
+test04NoTypesAreShownAsUnknown
+
+	self assertDocumentationOfAnswerShows: '<?>'! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
