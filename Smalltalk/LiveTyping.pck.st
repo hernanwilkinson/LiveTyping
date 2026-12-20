@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:23:43 pm'!
-'Description Add test for the completer ignoring nil in the common selectors of unrelated classes'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:23:58 pm'!
+'Description Add failing test for the completer offering the same as nil when a variable only held nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14743,6 +14743,15 @@ test_Browser_MessageSendReturningUnrelatedClasses_OffersTheirCommonSelectorsFirs
 	self
 		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 (self answer: 1) ')
 		beginWithCommonSelectors: (LiveType for: { SmallInteger. String }) selectors! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:23:58 pm (UTC)'!
+test_Browser_OnlyNil_OffersTheSameAsNil
+
+	self instanceVariable1HasHeld: { UndefinedObject }.
+
+	self
+		assert: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 ') entries
+		equals: (self autocompleteEntriesBrowsing: 'm1 nil ') entries! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:21:05 pm (UTC)'!
 test_Browser_RelatedClasses_OffersTheSelectorsOfAll
