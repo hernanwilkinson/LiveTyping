@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:23:58 pm'!
-'Description Add failing test for the completer offering the same as nil when a variable only held nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:24:21 pm'!
+'Description Offer the same as nil in the completer when the receiver only held nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7402,16 +7402,16 @@ computeMessageEntriesForGenericSupertypeOf: aVariableTypeInfo
 
 	! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:23:23 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:24:12 pm (UTC)'!
 computeMessageEntriesForTypeInfo: aVariableTypeInfo
 
-	| typeInfoWithoutNil |
+	| typesWithoutNil |
 
-	typeInfoWithoutNil := VariableTypeInfo new initializeRawTypes: (aVariableTypeInfo types copyWithout: UndefinedObject) asArray.
+	typesWithoutNil := (aVariableTypeInfo types copyWithout: UndefinedObject) asArray.
 
-	self isPreviousMessageSendBinary
-		ifTrue: [ self computeMessageEntriesWithBinaryMessageForTypeInfo: typeInfoWithoutNil ]
-		ifFalse: [ self computeMessageEntriesWithoutBinaryMessageForTypeInfo: typeInfoWithoutNil ]! !
+	(typesWithoutNil isEmpty and: [ aVariableTypeInfo types notEmpty ])
+		ifTrue: [ self computeMessageEntriesForClass: UndefinedObject ]
+		ifFalse: [ self computeMessageEntriesForTypeInfoWithoutNil: (VariableTypeInfo new initializeRawTypes: typesWithoutNil) ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/Dec/2019, 6:59:47 pm (UTC)'!
 computeMessageEntriesForTypeInfoOrNil: aVariableTypeInfoOrNil
@@ -7420,6 +7420,13 @@ computeMessageEntriesForTypeInfoOrNil: aVariableTypeInfoOrNil
 		ifNil: [ self computeMessageEntriesForUnknowClass ]
 		ifNotNil: [ self computeMessageEntriesForTypeInfo: aVariableTypeInfoOrNil ]
 	 ! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:24:12 pm (UTC)'!
+computeMessageEntriesForTypeInfoWithoutNil: aVariableTypeInfo
+
+	self isPreviousMessageSendBinary
+		ifTrue: [ self computeMessageEntriesWithBinaryMessageForTypeInfo: aVariableTypeInfo ]
+		ifFalse: [ self computeMessageEntriesWithoutBinaryMessageForTypeInfo: aVariableTypeInfo ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 7/Nov/2023, 1:53:53 pm (UTC)'!
 computeMessageEntriesOfCascadeReceiver
