@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:22:16 pm'!
-'Description Add test for the completer offering first the common selectors of the unrelated classes a message returned'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:22:28 pm'!
+'Description Add test for the completer offering the selectors of ProtoObject when a class is outside the hierarchy of Object'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14681,6 +14681,15 @@ test_Browser_BinaryWithOneUnary
 		assertEntriesWhenBrowsing: 'm1 1 < 1 yourself '
 		areUnaryAndBinarySelectorsOf: SmallInteger
 	! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:22:28 pm (UTC)'!
+test_Browser_ClassOutsideTheHierarchyOfObject_OffersTheSelectorsOfProtoObject
+
+	self instanceVariable1HasHeld: { ProtoObject. SmallInteger }.
+
+	self
+		assert: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 ') entries asArray
+		equals: ProtoObject selectors asArray sort! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:59 am (UTC)'!
 test_Browser_ClosedAndUnclosedParenthesis
