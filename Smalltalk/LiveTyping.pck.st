@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:36:28 pm'!
-'Description Give the completer the live type of the variables of the browser instead of their type info or nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:36:56 pm'!
+'Description Extract the entry that heads the common selectors in the completer'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7387,12 +7387,12 @@ addCommonMessagesStartingWith: prefixedSelectors
 
 	possibleInvalidSelectors := selectorsCollector possibleInvalidSelectors! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 3/May/2020, 10:30:12 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:36:47 pm (UTC)'!
 addCommonMessagesToEntries: prefixedSelectors
 
 	^ prefixedSelectors notEmpty ifTrue: [
 		entries addAllFirst: prefixedSelectors asSortedCollection.
-		entries size > 1 ifTrue: [ entries addFirst: '-- common selectors excluding Object' ].
+		entries size > 1 ifTrue: [ entries addFirst: self class commonSelectorsEntry ].
 	 ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
@@ -7746,6 +7746,11 @@ computeMessageEntriesWithBinaryMessageForLiveType: aLiveType
 isForCurrentTypeSystem
 
 	^ Smalltalk isLiveTypingInstalled ! !
+
+!LiveTypingSmalltalkCompleter class methodsFor: 'category entries' stamp: 'HAW 20/Dec/2026, 4:36:47 pm (UTC)'!
+commonSelectorsEntry
+
+	^'-- common selectors excluding Object'! !
 
 !NotImplementedMethod methodsFor: 'compiled method protocol' stamp: 'HAW 13/Sep/2026, 10:37:39 pm (UTC)'!
 returnLiveType
@@ -15035,12 +15040,12 @@ assertEntriesOf: aCompleter areUnaryAndBinarySelectorsOf: class beginningWith: a
 		detectedPossibleInvalidSelector: #()
 		suggested: suggested.! !
 
-!LiveTypingSmalltalkCompleterTest methodsFor: 'assertions' stamp: 'HAW 20/Dec/2026, 4:21:22 pm (UTC)'!
+!LiveTypingSmalltalkCompleterTest methodsFor: 'assertions' stamp: 'HAW 20/Dec/2026, 4:36:47 pm (UTC)'!
 assertEntriesOf: aCompleter beginWithCommonSelectors: commonSelectors
 
 	| expectedFirstEntries |
 
-	expectedFirstEntries := OrderedCollection with: '-- common selectors excluding Object'.
+	expectedFirstEntries := OrderedCollection with: LiveTypingSmalltalkCompleter commonSelectorsEntry.
 	expectedFirstEntries addAll: commonSelectors asSortedCollection.
 
 	self
