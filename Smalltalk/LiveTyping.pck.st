@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:45:54 pm'!
-'Description List at most five unrelated classes in the documentation of the completer'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:46:38 pm'!
+'Description Extract what the three ways of printing a live type share'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2561,32 +2561,23 @@ printNilableNameOn: aStream
 	self printNameOn: aStream.
 	aStream nextPutAll: '|nil'! !
 
-!LiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 10:57:17 pm (UTC)'!
+!LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:46:37 pm (UTC)'!
 printOn: aStream
 
-	aStream nextPut: $<.
-	self printNameOn: aStream.
-	self printClassesOn: aStream.
-	aStream nextPut: $>! !
+	self printOn: aStream printingClassesWith: [ self printClassesOn: aStream ]! !
 
-!LiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
+!LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:46:37 pm (UTC)'!
 printOn: aStream listingUpTo: aNumberOfClasses
 
-	aStream nextPut: $<.
-	self printNameOn: aStream.
-	self printClassesOn: aStream upTo: aNumberOfClasses.
-	aStream nextPut: $>! !
+	self printOn: aStream printingClassesWith: [ self printClassesOn: aStream upTo: aNumberOfClasses ]! !
 
 !LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
 printReducedClassesOn: aStream! !
 
-!LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:43:22 pm (UTC)'!
+!LiveType methodsFor: 'printing' stamp: 'HAW 20/Dec/2026, 10:46:37 pm (UTC)'!
 printReducedOn: aStream
 
-	aStream nextPut: $<.
-	self printNameOn: aStream.
-	self printReducedClassesOn: aStream.
-	aStream nextPut: $>! !
+	self printOn: aStream printingClassesWith: [ self printReducedClassesOn: aStream ]! !
 
 !LiveType methodsFor: 'printing' stamp: 'HAW 17/Dec/2026, 10:21:36 pm (UTC)'!
 printStringListingUpTo: aNumberOfClasses
@@ -2666,6 +2657,14 @@ withNilableCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnkno
 		withCommonSuperclassDo: aCommonSuperclassBlock
 		ifNone: aNoneBlock
 		ifUnknown: anUnknownBlock! !
+
+!LiveType methodsFor: 'printing - private' stamp: 'HAW 20/Dec/2026, 10:46:37 pm (UTC)'!
+printOn: aStream printingClassesWith: aClassesPrintingBlock
+
+	aStream nextPut: $<.
+	self printNameOn: aStream.
+	aClassesPrintingBlock value.
+	aStream nextPut: $>! !
 
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
