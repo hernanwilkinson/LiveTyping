@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:22:40 pm'!
-'Description Add failing test for the completer offering the selectors of the class when a variable held a class and nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:23:31 pm'!
+'Description Ignore nil among the types of the receiver when computing the entries of the completer'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7402,13 +7402,16 @@ computeMessageEntriesForGenericSupertypeOf: aVariableTypeInfo
 
 	! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/Dec/2019, 6:58:34 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:23:23 pm (UTC)'!
 computeMessageEntriesForTypeInfo: aVariableTypeInfo
 
+	| typeInfoWithoutNil |
+
+	typeInfoWithoutNil := VariableTypeInfo new initializeRawTypes: (aVariableTypeInfo types copyWithout: UndefinedObject) asArray.
+
 	self isPreviousMessageSendBinary
-		ifTrue: [ self computeMessageEntriesWithBinaryMessageForTypeInfo: aVariableTypeInfo ]
-		ifFalse: [ self computeMessageEntriesWithoutBinaryMessageForTypeInfo: aVariableTypeInfo ]
-		! !
+		ifTrue: [ self computeMessageEntriesWithBinaryMessageForTypeInfo: typeInfoWithoutNil ]
+		ifFalse: [ self computeMessageEntriesWithoutBinaryMessageForTypeInfo: typeInfoWithoutNil ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/Dec/2019, 6:59:47 pm (UTC)'!
 computeMessageEntriesForTypeInfoOrNil: aVariableTypeInfoOrNil
