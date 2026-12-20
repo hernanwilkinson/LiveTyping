@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:23:31 pm'!
-'Description Ignore nil among the types of the receiver when computing the entries of the completer'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:23:43 pm'!
+'Description Add test for the completer ignoring nil in the common selectors of unrelated classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14801,6 +14801,15 @@ test_Browser_UnrelatedClasses_OffersTheirCommonSelectorsFirst
 	self
 		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 ')
 		beginWithCommonSelectors: (LiveType for: unrelatedClasses) selectors! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:23:43 pm (UTC)'!
+test_Browser_UnrelatedClassesAndNil_IgnoresNilInTheirCommonSelectors
+
+	self instanceVariable1HasHeld: { SmallInteger. String. UndefinedObject }.
+
+	self
+		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 ')
+		beginWithCommonSelectors: (LiveType for: { SmallInteger. String }) selectors! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:21:35 pm (UTC)'!
 test_Browser_UnrelatedClassesAndPrefix_OffersTheirCommonSelectorsBeginningWithIt
