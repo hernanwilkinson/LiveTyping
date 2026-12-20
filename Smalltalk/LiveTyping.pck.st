@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:49 pm'!
-'Description Add test for the completer offering first the common unary and binary selectors after a binary message'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:22:16 pm'!
+'Description Add test for the completer offering first the common selectors of the unrelated classes a message returned'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14713,6 +14713,16 @@ test_Browser_LFBeforeParenthesis
 		areSelectorsOf: SmallInteger
 	! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:22:16 pm (UTC)'!
+test_Browser_MessageSendReturningUnrelatedClasses_OffersTheirCommonSelectorsFirst
+
+	classToBrowse := self class.
+	self answer: 1; answer: 'hello'.
+
+	self
+		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 (self answer: 1) ')
+		beginWithCommonSelectors: (LiveType for: { SmallInteger. String }) selectors! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:21:05 pm (UTC)'!
 test_Browser_RelatedClasses_OffersTheSelectorsOfAll
 
@@ -14894,6 +14904,11 @@ test026_AutocompletingMessagesFor_Cascade
 		assertEntriesWhenBrowsing: 'm1 self class; '
 		areSelectorsOf: self class
 	! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 20/Dec/2026, 4:22:16 pm (UTC)'!
+answer: anObject
+
+	^anObject! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 2/May/2020, 11:19:07 pm (UTC)'!
 binaryMessageSendReturnTypes
