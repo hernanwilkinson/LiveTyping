@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:39:37 pm'!
-'Description Add failing test for the completer offering the common keyword selectors of the unrelated classes a binary message returned'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:40:14 pm'!
+'Description Offer in the completer the common keyword selectors of the unrelated classes a binary message returned'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7625,7 +7625,7 @@ typeOfCascadeReceiverIn: methodNode at: aPosition
 		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor receiverOrCascadeReceiver in: methodNode ]
 		ifAbsent: [ EmptyLiveType new ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 10:40:05 pm (UTC)'!
 addBinarySelectorsTo: selectorsCollector classes: classes for: aLiveType with: hierarchyRoot
 
 	aLiveType
@@ -7638,7 +7638,6 @@ addBinarySelectorsTo: selectorsCollector classes: classes for: aLiveType with: h
 		ifNone: [ :commonSelectors :classesOfLiveType |
 			classes addAll: classesOfLiveType.
 			selectorsCollector
-				addedSelectors: (commonSelectors select: [ :aSelector | (aSelector beginsWith: prefix) and: [ aSelector isKeyword ]]);
 				addKeywordSelectorsOfAll: classesOfLiveType upTo: hierarchyRoot;
 				addKeywordSelectorsOf: hierarchyRoot ]
 		ifUnknown: [ selectorsCollector addKeywordSelectorsOf: hierarchyRoot ]! !
