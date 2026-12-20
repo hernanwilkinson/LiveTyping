@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:44:06 pm'!
-'Description Add test for the documentation of the completer showing related classes and nil as their common superclass or nil'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:44:16 pm'!
+'Description Add test for the documentation of the completer listing unrelated classes without nil when they can be nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11742,6 +11742,13 @@ test07RelatedClassesAndNilAreShownAsTheirCommonSuperclassOrNil
 	self answer: 1; answer: 1/2; answer: nil.
 
 	self assertDocumentationOfAnswerShows: '<Number|nil # ... >'! !
+
+!AutoCompleterDocumentationTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:44:16 pm (UTC)'!
+test08UnrelatedClassesAndNilAreListedWithoutNil
+
+	self answer: 1; answer: 'hello'; answer: nil.
+
+	self assertDocumentationOfAnswerShows: '<any|nil # SmallInteger | String>'! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
