@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:35:47 pm'!
-'Description Use the live type of the node under the cursor in the completer'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:36:28 pm'!
+'Description Give the completer the live type of the variables of the browser instead of their type info or nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7442,19 +7442,6 @@ computeMessageEntriesForLiveType: aLiveType
 	self isPreviousMessageSendBinary
 		ifTrue: [ self computeMessageEntriesWithBinaryMessageForLiveType: aLiveType ]
 		ifFalse: [ self computeMessageEntriesWithoutBinaryMessageForLiveType: aLiveType ]! !
-
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
-computeMessageEntriesForTypeInfo: aVariableTypeInfo
-
-	self computeMessageEntriesForLiveType: aVariableTypeInfo liveType! !
-
-!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 4/Dec/2019, 6:59:47 pm (UTC)'!
-computeMessageEntriesForTypeInfoOrNil: aVariableTypeInfoOrNil
-
-	aVariableTypeInfoOrNil
-		ifNil: [ self computeMessageEntriesForUnknowClass ]
-		ifNotNil: [ self computeMessageEntriesForTypeInfo: aVariableTypeInfoOrNil ]
-	 ! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 computeMessageEntriesOfCascadeReceiver
@@ -17277,52 +17264,41 @@ typeCheckMethod
 	typeChecker showResultsWith:  typeChecker method classAndSelector
 	! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 4/Dec/2019, 6:59:47 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofBlockArgNamed: aName
 
 	"This will change when type info for block arguments will be supported - Hernan"
 
-	"| typeInfo |
+	anAutocompleter computeMessageEntriesForLiveType: EmptyLiveType new! !
 
-	typeInfo := currentCompiledMethod ifNotNil: [ currentCompiledMethod typeInfoOfVariableNamed: aName ifAbsent: [ nil ]].
-
-	anAutocompleter computeMessageEntriesForTypeInfo: typeInfo."
-
-	anAutocompleter computeMessageEntriesForTypeInfoOrNil: nil ! !
-
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 4/Dec/2019, 6:59:48 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofBlockTempVarNamed: aName
 
 	"This will change when type info for block arguments will be supported - Hernan"
 
-	"| typeInfo |
+	anAutocompleter computeMessageEntriesForLiveType: EmptyLiveType new! !
 
-	typeInfo := currentCompiledMethod ifNotNil: [ currentCompiledMethod typeInfoOfVariableNamed: aName ifAbsent: [ nil ]].
-
-	anAutocompleter computeMessageEntriesForTypeInfo: typeInfo."
-
-	anAutocompleter computeMessageEntriesForTypeInfoOrNil: nil ! !
-
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 4/Dec/2019, 6:59:48 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofInstVarNamed: aName
 
-	| typeInfo |
+	| liveType |
 
-	typeInfo := self selectedClassOrMetaClass
-		ifNotNil: [ :selected |  selected typeInfoOfInstanceVariableNamed: aName ifAbsent: [ nil ] ].
+	liveType := self selectedClassOrMetaClass
+		ifNil: [ EmptyLiveType new ]
+		ifNotNil: [ :selected | selected liveTypeOfInstanceVariableNamed: aName ifAbsent: [ EmptyLiveType new ] ].
 
-	anAutocompleter computeMessageEntriesForTypeInfoOrNil: typeInfo ! !
+	anAutocompleter computeMessageEntriesForLiveType: liveType! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 4/Dec/2019, 6:59:47 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofTempVarNamed: aName
 
-	| typeInfo |
+	| liveType |
 
-	typeInfo := currentCompiledMethod ifNotNil: [ currentCompiledMethod typeInfoOfVariableNamed: aName ifAbsent: [ nil ]].
+	liveType := currentCompiledMethod
+		ifNil: [ EmptyLiveType new ]
+		ifNotNil: [ currentCompiledMethod liveTypeOfVariableNamed: aName ifAbsent: [ EmptyLiveType new ] ].
 
-	anAutocompleter computeMessageEntriesForTypeInfoOrNil: typeInfo .
-
-! !
+	anAutocompleter computeMessageEntriesForLiveType: liveType! !
 
 !Browser methodsFor: '*LiveTyping' stamp: 'HAW 2/Nov/2024, 10:42:30 pm (UTC)'!
 removeMethod: aCompiledMethod
