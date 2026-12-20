@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:35 pm'!
-'Description Add test for the completer offering first the common selectors that begin with what was typed'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:49 pm'!
+'Description Add test for the completer offering first the common unary and binary selectors after a binary message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14645,6 +14645,19 @@ test_Browser_BinaryAndUncompleteMessageAfterUnary
 		areUnaryAndBinarySelectorsOf: SmallInteger
 		beginningWith: 'an'
 ! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:21:49 pm (UTC)'!
+test_Browser_BinaryAndUnrelatedClasses_OffersTheirCommonUnaryAndBinarySelectorsFirst
+
+	| unrelatedClasses commonSelectors |
+
+	unrelatedClasses := { SmallInteger. String }.
+	self instanceVariable1HasHeld: unrelatedClasses.
+	commonSelectors := (LiveType for: unrelatedClasses) selectors reject: [ :aSelector | aSelector isKeyword ].
+
+	self
+		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 1 < instanceVariable1 ')
+		beginWithCommonSelectors: commonSelectors! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:40:09 am (UTC)'!
 test_Browser_BinaryInParenthesis
