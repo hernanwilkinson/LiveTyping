@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:05 pm'!
-'Description Add test for the completer offering the selectors of all the related classes a variable held'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 1:21:22 pm'!
+'Description Add test for the completer offering first the common selectors of the unrelated classes a variable held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14746,6 +14746,18 @@ test_Browser_UnclosedDoubleParenthesis
 		assertEntriesWhenBrowsing: 'm1 ((1 yourself '
 		areSelectorsOf: SmallInteger ! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:21:22 pm (UTC)'!
+test_Browser_UnrelatedClasses_OffersTheirCommonSelectorsFirst
+
+	| unrelatedClasses |
+
+	unrelatedClasses := { SmallInteger. String }.
+	self instanceVariable1HasHeld: unrelatedClasses.
+
+	self
+		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 ')
+		beginWithCommonSelectors: (LiveType for: unrelatedClasses) selectors! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:38:36 am (UTC)'!
 test_Browser_selfInProtoObject
 
@@ -14925,6 +14937,18 @@ assertEntriesOf: aCompleter areUnaryAndBinarySelectorsOf: class beginningWith: a
 		canShowDocumentation: true
 		detectedPossibleInvalidSelector: #()
 		suggested: suggested.! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'assertions' stamp: 'HAW 20/Dec/2026, 4:21:22 pm (UTC)'!
+assertEntriesOf: aCompleter beginWithCommonSelectors: commonSelectors
+
+	| expectedFirstEntries |
+
+	expectedFirstEntries := OrderedCollection with: '-- common selectors excluding Object'.
+	expectedFirstEntries addAll: commonSelectors asSortedCollection.
+
+	self
+		assert: (aCompleter entries first: expectedFirstEntries size) asArray
+		equals: expectedFirstEntries asArray! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'assertions' stamp: 'HAW 7/May/2020, 2:09:06 am (UTC)'!
 assertEntriesWhenBrowsing: sourceCode areUnaryAndBinarySelectorsOf: aClass beginningWith: aPrefix
