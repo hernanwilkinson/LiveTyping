@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:03 pm'!
-'Description Add test for the documentation of the completer showing a class by its name'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:42:14 pm'!
+'Description Add test for the documentation of the completer showing related classes by their common superclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11701,6 +11701,13 @@ test01AClassIsShownByItsName
 	self answer: 1.
 
 	self assertDocumentationOfAnswerShows: '<SmallInteger>'! !
+
+!AutoCompleterDocumentationTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 10:42:14 pm (UTC)'!
+test02RelatedClassesAreShownByTheirCommonSuperclass
+
+	self answer: 1; answer: 1/2.
+
+	self assertDocumentationOfAnswerShows: '<Number # ... >'! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
