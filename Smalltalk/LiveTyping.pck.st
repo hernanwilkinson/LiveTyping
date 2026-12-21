@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:32:32 pm'!
-'Description Add failing test for the actual local implementors of a send under the cursor being the ones of the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:32:40 pm'!
+'Description Find the actual local implementors of the sent message under the cursor with the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2510,6 +2510,11 @@ browseForAllTypes
 browseForCommonSupertype: aCommonSupertype
 
 	self browseForAllTypes ! !
+
+!BrowseActualLocalImplementors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:32:40 pm (UTC)'!
+finder
+
+	^Smalltalk allActualLocalImplementorsOf: sentSelector sentTo: receiverLiveType! !
 
 !BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 1/Dec/2018, 1:56:12 pm (UTC)'!
 browseAll
