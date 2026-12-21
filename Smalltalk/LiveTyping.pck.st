@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:29:06 pm'!
-'Description Show the live type the message is sent to in the label of the actual implementors'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:29:25 pm'!
+'Description Add test for the label of the actual local implementors showing the live type the message is sent to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11420,6 +11420,19 @@ test20TheLabelOfTheActualImplementorsShowsTheLiveTypeTheMessageIsSentTo
 		sentTo: (LiveType for: { Array. UndefinedObject }).
 
 	self assert: finder label equals: 'Actual Implementors of addType:ifFull: in <Array|nil>'! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:29:25 pm (UTC)'!
+test21TheLabelOfTheActualLocalImplementorsShowsTheLiveTypeTheMessageIsSentTo
+
+	| finder |
+
+	finder := Smalltalk
+		allActualLocalImplementorsOf: #implementedOnAll:
+		sentTo: (LiveType for: { TypeInfoSibling1TestClass. TypeInfoSibling2TestClass }).
+
+	self
+		assert: finder label
+		equals: 'Actual Local Implementors of implementedOnAll: in <TypeInfoRootTestClass # TypeInfoSibling1TestClass | TypeInfoSibling2TestClass>'! !
 
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
