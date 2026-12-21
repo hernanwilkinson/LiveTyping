@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:01:24 pm'!
-'Description Add failing test for the actual implementors of a message sent to a class being the ones of its hierarchy'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:01:33 pm'!
+'Description Answer the actual implementors of a message sent to a live type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -16863,6 +16863,11 @@ actualImplementorsOf: aSelector in: aClass
 allActualImplementorsOf: aSelector forAll: types
 
 	^(AllActualImplementors of: aSelector forAll: types) value! !
+
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 7:01:33 pm (UTC)'!
+allActualImplementorsOf: aSelector sentTo: aLiveType
+
+	^self allActualImplementorsOf: aSelector forAll: aLiveType classes! !
 
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 4/Apr/2019, 12:56:28 pm (UTC)'!
 allActualLocalImplementorsOf: sentSelector forAll: types
