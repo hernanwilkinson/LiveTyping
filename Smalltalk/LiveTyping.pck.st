@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:32:21 pm'!
-'Description Add test for the actual implementors of a send in a cascade being the ones of the live type of the receiver of the cascade'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:32:32 pm'!
+'Description Add failing test for the actual local implementors of a send under the cursor being the ones of the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12223,6 +12223,20 @@ test03ActualImplementorsOfASendInACascadeAreTheOnesOfTheLiveTypeOfTheReceiverOfT
 	self
 		assert: browser finder label
 		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
+
+!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:32 pm (UTC)'!
+test04ActualLocalImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsReceiver
+
+	| browser |
+
+	self sendTo: TypeInfoSibling1TestClass new.
+	browser := self browserOf: BrowseActualLocalImplementors withCursorAt: 'implementedOnAll:' in: #sendTo:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser finder label
+		equals: 'Actual Local Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
