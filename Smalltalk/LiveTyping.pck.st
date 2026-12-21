@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:04:03 pm'!
-'Description Answer the actual local implementors of a message sent to a live type'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:04:16 pm'!
+'Description Add test for nil being not implemented among the actual local implementors when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11383,6 +11383,22 @@ test18ActualLocalImplementorsOfAMessageSentToRelatedClassesAreTheOnesEachClassRu
 		are: {
 			MethodReference class: TypeInfoSibling1TestClass selector: #implementedOnAll:.
 			MethodReference class: TypeInfoSibling2TestClass selector: #implementedOnAll: }! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 7:04:16 pm (UTC)'!
+test19NilIsNotImplementedAmongTheActualLocalImplementorsWhenItDoesNotUnderstandTheMessage
+
+	| finder |
+
+	finder := Smalltalk
+		allActualLocalImplementorsOf: #implementedOnRootOnly:
+		sentTo: (LiveType for: { TypeInfoRootTestClass. UndefinedObject }).
+
+	self
+		assertImplementorsOf: finder
+		are: { MethodReference class: TypeInfoRootTestClass selector: #implementedOnRootOnly: }.
+	self
+		assert: finder notImplemented asArray
+		equals: { NotImplementedMethod class: UndefinedObject selector: #implementedOnRootOnly: }! !
 
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
