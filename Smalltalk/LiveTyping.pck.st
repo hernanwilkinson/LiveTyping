@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:01:33 pm'!
-'Description Answer the actual implementors of a message sent to a live type'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:01:46 pm'!
+'Description Add failing test for the actual implementors of a message sent to related classes being the ones of their common superclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11232,6 +11232,22 @@ test10ActualImplementorsOfAMessageSentToAClassAreTheOnesOfItsHierarchy
 			MethodReference class: TypeInfoRootTestClass selector: #implementedOnAll:.
 			MethodReference class: TypeInfoSibling1TestClass selector: #implementedOnAll:.
 			MethodReference class: TypeInfoSibling2TestClass selector: #implementedOnAll: }! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 7:01:46 pm (UTC)'!
+test11ActualImplementorsOfAMessageSentToRelatedClassesAreTheOnesOfTheirCommonSuperclass
+
+	| finder |
+
+	finder := Smalltalk
+		allActualImplementorsOf: #implementedOnSibling1AndSibling2:
+		sentTo: (LiveType for: { TypeInfoSibling1TestClass. TypeInfoSibling2TestClass }).
+
+	self
+		assertImplementorsOf: finder
+		are: {
+			NotImplementedMethod class: TypeInfoRootTestClass selector: #implementedOnSibling1AndSibling2:.
+			MethodReference class: TypeInfoSibling1TestClass selector: #implementedOnSibling1AndSibling2:.
+			MethodReference class: TypeInfoSibling2TestClass selector: #implementedOnSibling1AndSibling2: }! !
 
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
