@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:03:12 pm'!
-'Description Add test for nil being left out of the actual implementors of unrelated classes when it does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:03:24 pm'!
+'Description Add failing test for nil not being left out of the actual implementors when it is the only type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11345,6 +11345,19 @@ test16NilIsLeftOutOfTheActualImplementorsOfUnrelatedClassesWhenItDoesNotUndersta
 		are: {
 			MethodReference class: TypeInfoRootTestClass selector: #implementedOnRootOnly:.
 			NotImplementedMethod class: self class selector: #implementedOnRootOnly: }! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 7:03:24 pm (UTC)'!
+test17NilIsNotLeftOutOfTheActualImplementorsWhenItIsTheOnlyType
+
+	| finder |
+
+	finder := Smalltalk
+		allActualImplementorsOf: #implementedOnRootOnly:
+		sentTo: (LiveType for: { UndefinedObject }).
+
+	self
+		assertImplementorsOf: finder
+		are: { NotImplementedMethod class: UndefinedObject selector: #implementedOnRootOnly: }! !
 
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
