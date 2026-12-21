@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:33:52 pm'!
-'Description Add failing test for the actual local implementors with the cursor on the selector of the method being its actual implementors'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:34:01 pm'!
+'Description Find the actual implementors of the method when looking for its local ones with the cursor on its selector'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2511,10 +2511,12 @@ browseForCommonSupertype: aCommonSupertype
 
 	self browseForAllTypes ! !
 
-!BrowseActualLocalImplementors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:32:40 pm (UTC)'!
+!BrowseActualLocalImplementors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:34:01 pm (UTC)'!
 finder
 
-	^Smalltalk allActualLocalImplementorsOf: sentSelector sentTo: receiverLiveType! !
+	^self isCursorAtMethodSelector
+		ifTrue: [ super finder ]
+		ifFalse: [ Smalltalk allActualLocalImplementorsOf: sentSelector sentTo: receiverLiveType ]! !
 
 !BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 1/Dec/2018, 1:56:12 pm (UTC)'!
 browseAll
