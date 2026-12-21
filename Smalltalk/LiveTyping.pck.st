@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:47 pm'!
-'Description Add failing test for the actual implementors with the cursor on the selector of the method being the ones of its class'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:58 pm'!
+'Description Look up the method as the message sent to its class when the cursor is on its selector'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2410,10 +2410,11 @@ showBrowseActualAnywayLabel
 
 	self subclassResponsibility ! !
 
-!BrowseActualSelectors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
+!BrowseActualSelectors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:31:58 pm (UTC)'!
 lookUpSentMessageIfNone: aNoneBlock
 
 	self lookUpMethod.
+	self isCursorAtMethodSelector ifTrue: [ ^self lookUpMethodAsSentMessage ].
 
 	methodNode
 		withParseNodeIncluding: cursorPosition
@@ -2421,6 +2422,11 @@ lookUpSentMessageIfNone: aNoneBlock
 		ifAbsent: [].
 
 	^aNoneBlock value! !
+
+!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:31:58 pm (UTC)'!
+isCursorAtMethodSelector
+
+	^cursorPosition < methodNode selectorLastPosition! !
 
 !BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
 lookUpMethod
@@ -2431,6 +2437,13 @@ lookUpMethod
 	methodToLookUp := class
 		compiledMethodAt: methodSelector
 		ifAbsent: [ NotImplementedMethod class: class selector: methodSelector ]! !
+
+!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:31:58 pm (UTC)'!
+lookUpMethodAsSentMessage
+
+	sentSelector := methodNode selector.
+	incompleteTypeInfoReasons := Set new.
+	receiverLiveType := ClassLiveType of: class! !
 
 !BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
 lookUpSentMessageOf: aMessageNode
