@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:02:15 pm'!
-'Description Add test for the actual implementors of a message sent to unrelated classes being the ones of each class'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:02:25 pm'!
+'Description Add test for a class that does not implement the message being among the actual implementors as not implemented'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11276,6 +11276,21 @@ test12ActualImplementorsOfAMessageSentToUnrelatedClassesAreTheOnesOfEachClass
 		are: {
 			MethodReference class: TypeInfoRootTestClass selector: #implementedOnRootAndActualImplementorsTest.
 			MethodReference class: self class selector: #implementedOnRootAndActualImplementorsTest }! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 7:02:25 pm (UTC)'!
+test13AClassThatDoesNotImplementTheMessageIsAmongTheActualImplementorsAsNotImplemented
+
+	| finder |
+
+	finder := Smalltalk
+		allActualImplementorsOf: #implementedOnRootOnly:
+		sentTo: (LiveType for: { TypeInfoRootTestClass. self class }).
+
+	self
+		assertImplementorsOf: finder
+		are: {
+			MethodReference class: TypeInfoRootTestClass selector: #implementedOnRootOnly:.
+			NotImplementedMethod class: self class selector: #implementedOnRootOnly: }! !
 
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
