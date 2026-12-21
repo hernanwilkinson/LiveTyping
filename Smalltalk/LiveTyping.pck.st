@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:03:55 pm'!
-'Description Add failing test for the actual local implementors of a message sent to related classes being the ones each class runs'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:04:03 pm'!
+'Description Answer the actual local implementors of a message sent to a live type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17030,6 +17030,11 @@ allActualLocalImplementorsOf: sentSelector forAll: types
 
 
 ! !
+
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 7:04:03 pm (UTC)'!
+allActualLocalImplementorsOf: aSelector sentTo: aLiveType
+
+	^self allActualLocalImplementorsOf: aSelector forAll: aLiveType classes! !
 
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 18/Mar/2019, 4:28:14 pm (UTC)'!
 allActualSendersOn: aSentCompiledMethod
