@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:58 pm'!
-'Description Look up the method as the message sent to its class when the cursor is on its selector'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:32:21 pm'!
+'Description Add test for the actual implementors of a send in a cascade being the ones of the live type of the receiver of the cascade'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12154,15 +12154,21 @@ returnTemporaryHolding: anObject
 
 	^temporary! !
 
+!BrowseActualImplementorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
+cascadeTo: anObject
+
+	^anObject printString; implementedOnAll: 1! !
+
 !BrowseActualImplementorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
 sendTo: anObject
 
 	^anObject implementedOnAll: 1! !
 
-!BrowseActualImplementorsTest methodsFor: 'setUp/tearDown' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+!BrowseActualImplementorsTest methodsFor: 'setUp/tearDown' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
 setUp
 
-	((self class >> #sendTo:) typeInfoOfVariableNamed: 'anObject') removeAllTypes! !
+	#(#sendTo: #cascadeTo:) do: [ :aSelector |
+		((self class >> aSelector) typeInfoOfVariableNamed: 'anObject') removeAllTypes ]! !
 
 !BrowseActualImplementorsTest methodsFor: 'test objects' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
 browserOf: aBrowseActualSelectorsClass withCursorAt: aSourceCodeFragment in: aSelector
@@ -12203,6 +12209,20 @@ test02ActualImplementorsWithTheCursorOnTheSelectorOfTheMethodAreTheOnesOfItsClas
 	self
 		assert: browser finder label
 		equals: 'Actual Implementors of sendTo: in <BrowseActualImplementorsTest>'! !
+
+!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
+test03ActualImplementorsOfASendInACascadeAreTheOnesOfTheLiveTypeOfTheReceiverOfTheCascade
+
+	| browser |
+
+	self cascadeTo: TypeInfoSibling1TestClass new.
+	browser := self browserOf: BrowseActualImplementors withCursorAt: 'implementedOnAll:' in: #cascadeTo:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser finder label
+		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
