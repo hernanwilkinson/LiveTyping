@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:29:42 pm'!
-'Description List at most five classes in the label of the actual implementors'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:15 pm'!
+'Description Add failing test for the actual implementors of a send under the cursor being the ones of the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1110,6 +1110,16 @@ TestCase subclass: #BalloonTypeInfoTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'BalloonTypeInfoTest class' category: #'LiveTyping-Tests'!
 BalloonTypeInfoTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #BrowseActualImplementorsTest category: #'LiveTyping-Tests'!
+TestCase subclass: #BrowseActualImplementorsTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-Tests'!
+!classDefinition: 'BrowseActualImplementorsTest class' category: #'LiveTyping-Tests'!
+BrowseActualImplementorsTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #ClosureVariablesTest category: #'LiveTyping-Tests'!
@@ -12094,6 +12104,43 @@ returnTemporaryHolding: anObject
 	temporary := anObject.
 
 	^temporary! !
+
+!BrowseActualImplementorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+sendTo: anObject
+
+	^anObject implementedOnAll: 1! !
+
+!BrowseActualImplementorsTest methodsFor: 'setUp/tearDown' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+setUp
+
+	((self class >> #sendTo:) typeInfoOfVariableNamed: 'anObject') removeAllTypes! !
+
+!BrowseActualImplementorsTest methodsFor: 'test objects' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+browserOf: aBrowseActualSelectorsClass withCursorAt: aSourceCodeFragment in: aSelector
+
+	| method |
+
+	method := self class >> aSelector.
+
+	^aBrowseActualSelectorsClass
+		of: method methodNode
+		definedIn: self class
+		withCursorAt: (method sourceCode asString findString: aSourceCodeFragment)
+		in: Morph new! !
+
+!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+test01ActualImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsReceiver
+
+	| browser |
+
+	self sendTo: TypeInfoSibling1TestClass new.
+	browser := self browserOf: BrowseActualImplementors withCursorAt: 'implementedOnAll:' in: #sendTo:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser finder label
+		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
