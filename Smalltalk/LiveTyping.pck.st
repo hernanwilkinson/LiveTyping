@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:35 pm'!
-'Description Look up the sent message under the cursor and the live type of its receiver to find its actual implementors'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:47 pm'!
+'Description Add failing test for the actual implementors with the cursor on the selector of the method being the ones of its class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12177,6 +12177,19 @@ test01ActualImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsReceive
 	self
 		assert: browser finder label
 		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
+
+!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:31:47 pm (UTC)'!
+test02ActualImplementorsWithTheCursorOnTheSelectorOfTheMethodAreTheOnesOfItsClass
+
+	| browser |
+
+	browser := self browserOf: BrowseActualImplementors withCursorAt: 'sendTo:' in: #sendTo:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser finder label
+		equals: 'Actual Implementors of sendTo: in <BrowseActualImplementorsTest>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
