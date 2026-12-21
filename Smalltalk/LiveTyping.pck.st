@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:28:25 pm'!
-'Description Add failing test for the label of the actual implementors showing the live type the message is sent to'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:29:06 pm'!
+'Description Show the live type the message is sent to in the label of the actual implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -94,7 +94,7 @@ TypeCheckingResultSet class
 
 !classDefinition: #ActualImplementorsFinder category: #LiveTyping!
 Object subclass: #ActualImplementorsFinder
-	instanceVariableNames: 'selector types notImplemented implementors'
+	instanceVariableNames: 'selector liveType notImplemented implementors'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping'!
@@ -2167,11 +2167,11 @@ totalSize
 
 	^self implementorsSize + self notImplementedSize! !
 
-!ActualImplementorsFinder methodsFor: 'initialization' stamp: 'HAW 4/Apr/2019, 1:07:22 pm (UTC)'!
-initializeOf: aSelector forAll: aTypes
+!ActualImplementorsFinder methodsFor: 'initialization' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
+initializeOf: aSelector sentTo: aLiveType
 
 	selector := aSelector.
-	types := aTypes! !
+	liveType := aLiveType! !
 
 !ActualImplementorsFinder methodsFor: 'not implemented' stamp: 'HAW 17/Jul/2019, 10:12:29 pm (UTC)'!
 notImplemented
@@ -2193,10 +2193,10 @@ notImplementedSorted
 
 	^notImplemented sort ! !
 
-!ActualImplementorsFinder methodsFor: 'types' stamp: 'HAW 4/Apr/2019, 1:07:45 pm (UTC)'!
+!ActualImplementorsFinder methodsFor: 'types' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
 types
 
-	^types! !
+	^liveType classes! !
 
 !ActualImplementorsFinder methodsFor: 'selector' stamp: 'HAW 4/Apr/2019, 1:08:10 pm (UTC)'!
 selector
@@ -2213,19 +2213,29 @@ finderTypeString
 
 	self subclassResponsibility ! !
 
-!ActualImplementorsFinder class methodsFor: 'instance creation' stamp: 'HAW 4/Apr/2019, 1:10:34 pm (UTC)'!
-of: aSelector forAll: aTypes
+!ActualImplementorsFinder methodsFor: 'printing' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
+label
 
-	^self new initializeOf: aSelector forAll: aTypes! !
+	^self finderTypeString, ' Implementors of ', selector, ' in ', liveType printString! !
 
-!AllActualImplementors methodsFor: 'evaluating' stamp: 'HAW 4/Apr/2019, 12:48:15 pm (UTC)'!
+!ActualImplementorsFinder class methodsFor: 'instance creation' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
+of: aSelector forAll: classes
+
+	^self of: aSelector sentTo: (LiveType for: classes)! !
+
+!ActualImplementorsFinder class methodsFor: 'instance creation' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
+of: aSelector sentTo: aLiveType
+
+	^self new initializeOf: aSelector sentTo: aLiveType! !
+
+!AllActualImplementors methodsFor: 'evaluating' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
 value
 
 	| typeImplementors |
 
 	notImplemented := OrderedCollection new.
 	implementors := Set new.
-	types do: [ :aType |
+	(liveType classesToFindImplementorsOf: selector) do: [ :aType |
 		typeImplementors := Smalltalk actualImplementorsOf: selector in: aType.
 		typeImplementors isEmpty
 			ifTrue: [ notImplemented add: (NotImplementedMethod class: aType selector: selector) ]
@@ -2238,11 +2248,11 @@ finderTypeString
 
 	^'Actual'! !
 
-!AllActualLocalImplementors methodsFor: 'evaluating' stamp: 'HAW 4/Apr/2019, 12:59:40 pm (UTC)'!
+!AllActualLocalImplementors methodsFor: 'evaluating' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
 value
 
 	notImplemented := OrderedCollection new.
-	implementors := types
+	implementors := liveType classes
 		inject: IdentitySet new
 		into: [ :methods :aClass |
 			(aClass lookupSelector: selector )
@@ -17045,10 +17055,10 @@ allActualImplementorsOf: aSelector forAll: types
 
 	^(AllActualImplementors of: aSelector forAll: types) value! !
 
-!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 7:01:57 pm (UTC)'!
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
 allActualImplementorsOf: aSelector sentTo: aLiveType
 
-	^self allActualImplementorsOf: aSelector forAll: (aLiveType classesToFindImplementorsOf: aSelector)! !
+	^(AllActualImplementors of: aSelector sentTo: aLiveType) value! !
 
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 4/Apr/2019, 12:56:28 pm (UTC)'!
 allActualLocalImplementorsOf: sentSelector forAll: types
@@ -17058,10 +17068,10 @@ allActualLocalImplementorsOf: sentSelector forAll: types
 
 ! !
 
-!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 7:04:03 pm (UTC)'!
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
 allActualLocalImplementorsOf: aSelector sentTo: aLiveType
 
-	^self allActualLocalImplementorsOf: aSelector forAll: aLiveType classes! !
+	^(AllActualLocalImplementors of: aSelector sentTo: aLiveType) value! !
 
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 18/Mar/2019, 4:28:14 pm (UTC)'!
 allActualSendersOn: aSentCompiledMethod
@@ -17097,12 +17107,12 @@ allActualSendersOn: sentSelector forAll: types whenSomeAreNotImplemented: someNo
 	^collector
 	! !
 
-!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 2/Nov/2024, 1:31:43 pm (UTC)'!
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
 browseActualImplementorsFinder: anActualImplementorsFinder
 
 	| label |
 
-	label := anActualImplementorsFinder finderTypeString, ' Implementors of ' , anActualImplementorsFinder selector, ' in ', anActualImplementorsFinder types asCommaStringAnd.
+	label := anActualImplementorsFinder label.
 
 	(anActualImplementorsFinder implementorsIsEmpty or: [ anActualImplementorsFinder notImplementedIsEmpty ])
 		ifTrue: [
