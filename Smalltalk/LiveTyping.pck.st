@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:02:40 pm'!
-'Description Add test for nil being one more class of the actual implementors when it understands the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:02:49 pm'!
+'Description Add failing test for nil being left out of the actual implementors when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11306,6 +11306,19 @@ test14NilIsOneMoreClassOfTheActualImplementorsWhenItUnderstandsTheMessage
 		are: {
 			MethodReference class: Array selector: #addType:ifFull:.
 			MethodReference class: UndefinedObject selector: #addType:ifFull: }! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 7:02:49 pm (UTC)'!
+test15NilIsLeftOutOfTheActualImplementorsWhenItDoesNotUnderstandTheMessage
+
+	| finder |
+
+	finder := Smalltalk
+		allActualImplementorsOf: #implementedOnRootOnly:
+		sentTo: (LiveType for: { TypeInfoRootTestClass. UndefinedObject }).
+
+	self
+		assertImplementorsOf: finder
+		are: { MethodReference class: TypeInfoRootTestClass selector: #implementedOnRootOnly: }! !
 
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
