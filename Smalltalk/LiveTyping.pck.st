@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:02:49 pm'!
-'Description Add failing test for nil being left out of the actual implementors when it does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:03:00 pm'!
+'Description Leave nil out of the actual implementors when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3088,6 +3088,17 @@ withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anU
 		withNilableCommonSuperclassDo: aCommonSuperclassBlock
 		ifNone: aNoneBlock
 		ifUnknown: anUnknownBlock! !
+
+!NilableLiveType methodsFor: 'implementors' stamp: 'HAW 21/Dec/2026, 7:03:00 pm (UTC)'!
+classesToFindImplementorsOf: aSelector
+
+	| classes |
+
+	classes := type classesToFindImplementorsOf: aSelector.
+
+	^(UndefinedObject canUnderstand: aSelector)
+		ifTrue: [ classes copyWith: UndefinedObject ]
+		ifFalse: [ classes ]! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
