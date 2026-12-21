@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:32:40 pm'!
-'Description Find the actual local implementors of the sent message under the cursor with the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:32:51 pm'!
+'Description Add test for there being no sent message when the cursor is not on a send'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12242,6 +12242,18 @@ test04ActualLocalImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsRe
 	self
 		assert: browser finder label
 		equals: 'Actual Local Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
+
+!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:50 pm (UTC)'!
+test05ThereIsNoSentMessageWhenTheCursorIsNotOnASend
+
+	| browser isThereNoSentMessage |
+
+	browser := self browserOf: BrowseActualImplementors withCursorAt: '1' in: #sendTo:.
+	isThereNoSentMessage := false.
+
+	browser lookUpSentMessageIfNone: [ isThereNoSentMessage := true ].
+
+	self assert: isThereNoSentMessage! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
