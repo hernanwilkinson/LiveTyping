@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:33:00 pm'!
-'Description Add test for the live type of a receiver that held nothing being unknown when looking for the actual implementors'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:33:52 pm'!
+'Description Add failing test for the actual local implementors with the cursor on the selector of the method being its actual implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12267,6 +12267,19 @@ test06TheLiveTypeOfAReceiverThatHeldNothingIsUnknown
 	self
 		assert: browser finder label
 		equals: 'Actual Implementors of implementedOnAll: in <?>'! !
+
+!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:33:52 pm (UTC)'!
+test07ActualLocalImplementorsWithTheCursorOnTheSelectorOfTheMethodAreItsActualImplementors
+
+	| browser |
+
+	browser := self browserOf: BrowseActualLocalImplementors withCursorAt: 'sendTo:' in: #sendTo:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser finder label
+		equals: 'Actual Implementors of sendTo: in <BrowseActualImplementorsTest>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
