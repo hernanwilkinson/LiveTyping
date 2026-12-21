@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:34:01 pm'!
-'Description Find the actual implementors of the method when looking for its local ones with the cursor on its selector'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:34:44 pm'!
+'Description Browse the actual implementors of the sent message under the cursor with the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -124,7 +124,7 @@ AllActualLocalImplementors class
 
 !classDefinition: #BrowseActualSelectors category: #LiveTyping!
 Object subclass: #BrowseActualSelectors
-	instanceVariableNames: 'methodNode class cursorPosition morph methodToLookUp incompleteTypeInfoReasons sentSelector types receiverLiveType'
+	instanceVariableNames: 'methodNode class cursorPosition morph methodToLookUp incompleteTypeInfoReasons sentSelector receiverLiveType receiverNode'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping'!
@@ -2288,47 +2288,20 @@ initializeOf: aMethodNode definedIn: aClass withCursorAt: aPosition in: aMorph
 	cursorPosition := aPosition.
 	morph := aMorph ! !
 
-!BrowseActualSelectors methodsFor: 'browsing' stamp: 'HAW 4/Apr/2019, 11:02:59 am (UTC)'!
+!BrowseActualSelectors methodsFor: 'browsing' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
 browse
 
-	| methodSelector |
+	self lookUpSentMessageIfNone: [ ^morph flash ].
 
-	methodSelector := methodNode selector.
-	methodToLookUp := class
-		compiledMethodAt: methodSelector
-		ifAbsent: [ NotImplementedMethod class: class selector: methodSelector ].
- 	cursorPosition < methodNode selectorLastPosition ifTrue: [ ^self browseWhenAtMethodSelector ].
+	receiverLiveType classes
+		ifEmpty: [ self browseActualWithNoTypeInfo ]
+		ifNotEmpty: [ self browseActualWithTypeInfo ]! !
 
-	methodNode
-		withParseNodeIncluding: cursorPosition
-		do: [ :aNodeUnderCursor | aNodeUnderCursor isMessageNode
-			ifTrue: [ ^self browseActualMessageNode: aNodeUnderCursor ] ]
-		ifAbsent: [].
+!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
+browseActualWithNoTypeInfo
 
-	 morph flash
-! !
-
-!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 16/Jul/2019, 8:44:07 pm (UTC)'!
-browseActualMessageNode: messageNode
-
-	sentSelector := messageNode selector key.
-	incompleteTypeInfoReasons := Set new.
-	types := messageNode receiverOrCascadeReceiver typesIn: methodToLookUp addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
-
-	types isEmpty
-		ifTrue: [ self browseActualWithNoTypeInfoSendTo: messageNode receiverOrCascadeReceiver ]
-		ifFalse: [ self browseActualWithTypeInfo ].
-
-
-! !
-
-!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 21/Feb/2019, 2:36:28 am (UTC)'!
-browseActualWithNoTypeInfoSendTo: receiver
-
-	(self confirm: 'There is no type info for ', receiver nodeTypeAndIdentifierPrintString, '
-Do you want to see all ', self browseActualLabel, '?') ifTrue: [ self browseAll ]
-
-! !
+	(self confirm: 'There is no type info for ', receiverNode nodeTypeAndIdentifierPrintString, '
+Do you want to see all ', self browseActualLabel, '?') ifTrue: [ self browseAll ]! !
 
 !BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 21/Feb/2019, 2:35:48 am (UTC)'!
 browseActualWithTypeInfo
@@ -2358,35 +2331,13 @@ browseActualWithTypeInfoAndIncompleteTypeInfo
 	selectionIndex > 2 ifTrue: [ ^(incompleteTypeInfoReasons at: selectionIndex - 2) browse ]
 ! !
 
-!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 21/Feb/2019, 2:35:48 am (UTC)'!
+!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
 browseActualWithTypeInfoNoMatterIncompleteTypeInfo
 
-	| receiverTypeInfo |
-
-	receiverTypeInfo := VariableTypeInfo new initializeRawTypes: types asArray.
-	receiverTypeInfo
-		withCommonSupertypeDo: [ :aCommonSupertype | self browseForCommonSupertype: aCommonSupertype ]
-		 ifGeneric: [ :aGenericType | self browseForAllTypes ].
-
-! !
+	self subclassResponsibility! !
 
 !BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 30/Nov/2018, 9:28:10 pm (UTC)'!
 browseAll
-
-	self subclassResponsibility ! !
-
-!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 30/Nov/2018, 9:31:39 pm (UTC)'!
-browseForAllTypes
-
-	self subclassResponsibility ! !
-
-!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 3/Dec/2018, 5:51:58 pm (UTC)'!
-browseForCommonSupertype: aCommonSupertype
-
-	self subclassResponsibility ! !
-
-!BrowseActualSelectors methodsFor: 'browsing-private' stamp: 'HAW 30/Nov/2018, 9:22:11 pm (UTC)'!
-browseWhenAtMethodSelector
 
 	self subclassResponsibility ! !
 
@@ -2445,12 +2396,13 @@ lookUpMethodAsSentMessage
 	incompleteTypeInfoReasons := Set new.
 	receiverLiveType := ClassLiveType of: class! !
 
-!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
+!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
 lookUpSentMessageOf: aMessageNode
 
 	sentSelector := aMessageNode selector key.
+	receiverNode := aMessageNode receiverOrCascadeReceiver.
 	incompleteTypeInfoReasons := Set new.
-	receiverLiveType := aMessageNode receiverOrCascadeReceiver
+	receiverLiveType := receiverNode
 		liveTypeIn: methodToLookUp
 		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
 
@@ -2465,25 +2417,15 @@ of: aMethodNode definedIn: aClass withCursorAt: aPosition in: aMorph
 	^self new initializeOf: aMethodNode definedIn: aClass withCursorAt: aPosition in: aMorph
 ! !
 
+!BrowseActualImplementors methodsFor: 'browsing-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
+browseActualWithTypeInfoNoMatterIncompleteTypeInfo
+
+	Smalltalk browseActualImplementorsFinder: self finder! !
+
 !BrowseActualImplementors methodsFor: 'browsing-private' stamp: 'HAW 30/Nov/2018, 9:36:09 pm (UTC)'!
 browseAll
 
 	Smalltalk browseAllImplementorsOf: sentSelector 	! !
-
-!BrowseActualImplementors methodsFor: 'browsing-private' stamp: 'HAW 19/Feb/2019, 5:04:31 pm (UTC)'!
-browseForAllTypes
-
-	Smalltalk browseAllActualImplementorsOf: sentSelector forAll: types ! !
-
-!BrowseActualImplementors methodsFor: 'browsing-private' stamp: 'HAW 19/Feb/2019, 5:03:55 pm (UTC)'!
-browseForCommonSupertype: aCommonSupertype
-
-	Smalltalk browseAllActualImplementorsOf: sentSelector for: aCommonSupertype ! !
-
-!BrowseActualImplementors methodsFor: 'browsing-private' stamp: 'HAW 19/Feb/2019, 5:03:35 pm (UTC)'!
-browseWhenAtMethodSelector
-
-	Smalltalk browseAllActualmplementorsOf: methodToLookUp ! !
 
 !BrowseActualImplementors methodsFor: 'browsing-labels-private' stamp: 'HAW 21/Feb/2019, 2:36:27 am (UTC)'!
 browseActualLabel
@@ -2500,17 +2442,6 @@ finder
 
 	^Smalltalk allActualImplementorsOf: sentSelector sentTo: receiverLiveType! !
 
-!BrowseActualLocalImplementors methodsFor: 'browsing-private' stamp: 'HAW 4/Apr/2019, 12:32:57 pm (UTC)'!
-browseForAllTypes
-
-	Smalltalk browseAllActualLocalImplementorsOf: sentSelector forAll: types
-! !
-
-!BrowseActualLocalImplementors methodsFor: 'browsing-private' stamp: 'HAW 2/Apr/2019, 1:14:32 pm (UTC)'!
-browseForCommonSupertype: aCommonSupertype
-
-	self browseForAllTypes ! !
-
 !BrowseActualLocalImplementors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:34:01 pm (UTC)'!
 finder
 
@@ -2518,15 +2449,25 @@ finder
 		ifTrue: [ super finder ]
 		ifFalse: [ Smalltalk allActualLocalImplementorsOf: sentSelector sentTo: receiverLiveType ]! !
 
+!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
+browseActualWithTypeInfoNoMatterIncompleteTypeInfo
+
+	| receiverTypeInfo |
+
+	receiverTypeInfo := VariableTypeInfo new initializeRawTypes: receiverLiveType classes asArray.
+	receiverTypeInfo
+		withCommonSupertypeDo: [ :aCommonSupertype | self browseForCommonSupertype: aCommonSupertype ]
+		ifGeneric: [ :aGenericType | self browseForAllTypes ]! !
+
 !BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 1/Dec/2018, 1:56:12 pm (UTC)'!
 browseAll
 
 	Smalltalk browseAllCallsOn: sentSelector ! !
 
-!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 19/Feb/2019, 5:03:11 pm (UTC)'!
+!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
 browseForAllTypes
 
-	 Smalltalk browseAllActualSendersOn: sentSelector forAll: types ! !
+	Smalltalk browseAllActualSendersOn: sentSelector forAll: receiverLiveType classes! !
 
 !BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 19/Feb/2019, 3:21:28 pm (UTC)'!
 browseForCommonSupertype: aCommonSupertype
@@ -2538,11 +2479,6 @@ browseForCommonSupertype: aCommonSupertype
 		ifTrue: [ self browseForAllTypes ]
 		ifFalse: [ Smalltalk browseAllActualSendersOn: implementor ]
 ! !
-
-!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 19/Feb/2019, 3:21:28 pm (UTC)'!
-browseWhenAtMethodSelector
-
-	Smalltalk browseAllActualSendersOn: methodToLookUp ! !
 
 !BrowseActualSenders methodsFor: 'browsing-labels-private' stamp: 'HAW 21/Feb/2019, 2:36:28 am (UTC)'!
 browseActualLabel
