@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:03:24 pm'!
-'Description Add failing test for nil not being left out of the actual implementors when it is the only type'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:03:37 pm'!
+'Description Find the actual implementors in nil when it is the only type, even if it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2671,6 +2671,17 @@ classesToFindImplementorsOf: aSelector
 
 	^self classes! !
 
+!LiveType methodsFor: 'implementors - private' stamp: 'HAW 21/Dec/2026, 7:03:37 pm (UTC)'!
+nilableClassesToFindImplementorsOf: aSelector
+
+	| classes |
+
+	classes := self classesToFindImplementorsOf: aSelector.
+
+	^(UndefinedObject canUnderstand: aSelector)
+		ifTrue: [ classes copyWith: UndefinedObject ]
+		ifFalse: [ classes ]! !
+
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
 
@@ -2873,6 +2884,11 @@ withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anU
 withNilableCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
 
 	^aCommonSuperclassBlock value: UndefinedObject value: { UndefinedObject }! !
+
+!EmptyLiveType methodsFor: 'implementors - private' stamp: 'HAW 21/Dec/2026, 7:03:37 pm (UTC)'!
+nilableClassesToFindImplementorsOf: aSelector
+
+	^{ UndefinedObject }! !
 
 !ManyClassesLiveType methodsFor: 'printing' stamp: 'HAW 12/Sep/2026, 11:10:05 pm (UTC)'!
 printClassesOn: aStream
@@ -3089,16 +3105,10 @@ withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anU
 		ifNone: aNoneBlock
 		ifUnknown: anUnknownBlock! !
 
-!NilableLiveType methodsFor: 'implementors' stamp: 'HAW 21/Dec/2026, 7:03:00 pm (UTC)'!
+!NilableLiveType methodsFor: 'implementors' stamp: 'HAW 21/Dec/2026, 7:03:37 pm (UTC)'!
 classesToFindImplementorsOf: aSelector
 
-	| classes |
-
-	classes := type classesToFindImplementorsOf: aSelector.
-
-	^(UndefinedObject canUnderstand: aSelector)
-		ifTrue: [ classes copyWith: UndefinedObject ]
-		ifFalse: [ classes ]! !
+	^type nilableClassesToFindImplementorsOf: aSelector! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
