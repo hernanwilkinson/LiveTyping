@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:04:16 pm'!
-'Description Add test for nil being not implemented among the actual local implementors when it does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:28:25 pm'!
+'Description Add failing test for the label of the actual implementors showing the live type the message is sent to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11399,6 +11399,17 @@ test19NilIsNotImplementedAmongTheActualLocalImplementorsWhenItDoesNotUnderstandT
 	self
 		assert: finder notImplemented asArray
 		equals: { NotImplementedMethod class: UndefinedObject selector: #implementedOnRootOnly: }! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:28:25 pm (UTC)'!
+test20TheLabelOfTheActualImplementorsShowsTheLiveTypeTheMessageIsSentTo
+
+	| finder |
+
+	finder := Smalltalk
+		allActualImplementorsOf: #addType:ifFull:
+		sentTo: (LiveType for: { Array. UndefinedObject }).
+
+	self assert: finder label equals: 'Actual Implementors of addType:ifFull: in <Array|nil>'! !
 
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
