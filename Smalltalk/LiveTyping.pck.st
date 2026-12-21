@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:01:57 pm'!
-'Description Find the actual implementors of a message sent to related classes in their common superclass'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:02:15 pm'!
+'Description Add test for the actual implementors of a message sent to unrelated classes being the ones of each class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5471,6 +5471,9 @@ timeToRunTestsOf: aCategoryBeginName
 implementedOnAll: p1
 
 	self subclassResponsibility ! !
+
+!TypeInfoRootTestClass methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 7:02:15 pm (UTC)'!
+implementedOnRootAndActualImplementorsTest! !
 
 !TypeInfoRootTestClass methodsFor: 'test data' stamp: 'HAW 19/Feb/2019, 5:51:50 pm (UTC)'!
 implementedOnRootAndSibling1: p1
@@ -11259,10 +11262,28 @@ test11ActualImplementorsOfAMessageSentToRelatedClassesAreTheOnesOfTheirCommonSup
 			MethodReference class: TypeInfoSibling1TestClass selector: #implementedOnSibling1AndSibling2:.
 			MethodReference class: TypeInfoSibling2TestClass selector: #implementedOnSibling1AndSibling2: }! !
 
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 7:02:15 pm (UTC)'!
+test12ActualImplementorsOfAMessageSentToUnrelatedClassesAreTheOnesOfEachClass
+
+	| finder |
+
+	finder := Smalltalk
+		allActualImplementorsOf: #implementedOnRootAndActualImplementorsTest
+		sentTo: (LiveType for: { TypeInfoSibling1TestClass. self class }).
+
+	self
+		assertImplementorsOf: finder
+		are: {
+			MethodReference class: TypeInfoRootTestClass selector: #implementedOnRootAndActualImplementorsTest.
+			MethodReference class: self class selector: #implementedOnRootAndActualImplementorsTest }! !
+
 !ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
 assertImplementorsOf: anImplementorsFinder are: expectedImplementors
 
 	self assert: anImplementorsFinder implementorsSorted asSet equals: expectedImplementors asSet! !
+
+!ActualImplementorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 7:02:15 pm (UTC)'!
+implementedOnRootAndActualImplementorsTest! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
