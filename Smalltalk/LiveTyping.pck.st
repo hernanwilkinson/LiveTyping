@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:34:44 pm'!
-'Description Browse the actual implementors of the sent message under the cursor with the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:35:11 pm'!
+'Description Browse the actual implementors of a common selector with the live type of the node'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -4044,7 +4044,7 @@ maximumNumberOfTypesToList
 
 	^20! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 21/Dec/2026, 11:35:11 pm (UTC)'!
 showCommonSelectors
 
 	| commonSelectors menu selectedSelectorIndex |
@@ -4054,7 +4054,7 @@ showCommonSelectors
 
 	menu := PopUpMenu labelArray: commonSelectors.
 	selectedSelectorIndex := menu startUpWithCaption: 'Common selectors'.
-	selectedSelectorIndex = 0 ifFalse: [ Smalltalk browseAllActualImplementorsOf: (commonSelectors at: selectedSelectorIndex) forAll: liveType classes ]! !
+	selectedSelectorIndex = 0 ifFalse: [ Smalltalk browseAllActualImplementorsOf: (commonSelectors at: selectedSelectorIndex) sentTo: liveType ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 6:51:21 pm (UTC)'!
 showTypes
@@ -17291,6 +17291,11 @@ browseAllActualImplementorsOf: aSelector forAll: types
 
 	allActualImplementors := self allActualImplementorsOf: aSelector forAll: types.
 	self browseActualImplementorsFinder: allActualImplementors ! !
+
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 21/Dec/2026, 11:35:01 pm (UTC)'!
+browseAllActualImplementorsOf: aSelector sentTo: aLiveType
+
+	self browseActualImplementorsFinder: (self allActualImplementorsOf: aSelector sentTo: aLiveType)! !
 
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 4/Apr/2019, 1:04:17 pm (UTC)'!
 browseAllActualLocalImplementorsOf: sentSelector forAll: types
