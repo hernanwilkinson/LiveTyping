@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 7:46:38 pm'!
-'Description Extract what the three ways of printing a live type share'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 4:01:24 pm'!
+'Description Add failing test for the actual implementors of a message sent to a class being the ones of its hierarchy'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11216,6 +11216,27 @@ test08highestClassImplementingSelectorReturnsHighgestClass
 test09WhenNoHighestClassImplementingSelectorIfNoneBlockIsEvaluated
 
 	self assert: (OrderedCollection highestClassImplementing: #none ifNone: [ true ])! !
+
+!ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
+test10ActualImplementorsOfAMessageSentToAClassAreTheOnesOfItsHierarchy
+
+	| finder |
+
+	finder := Smalltalk
+		allActualImplementorsOf: #implementedOnAll:
+		sentTo: (LiveType for: { TypeInfoSibling1TestClass }).
+
+	self
+		assertImplementorsOf: finder
+		are: {
+			MethodReference class: TypeInfoRootTestClass selector: #implementedOnAll:.
+			MethodReference class: TypeInfoSibling1TestClass selector: #implementedOnAll:.
+			MethodReference class: TypeInfoSibling2TestClass selector: #implementedOnAll: }! !
+
+!ActualImplementorsTest methodsFor: 'assertions' stamp: 'HAW 21/Dec/2026, 7:01:24 pm (UTC)'!
+assertImplementorsOf: anImplementorsFinder are: expectedImplementors
+
+	self assert: anImplementorsFinder implementorsSorted asSet equals: expectedImplementors asSet! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
