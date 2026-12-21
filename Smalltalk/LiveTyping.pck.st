@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:15 pm'!
-'Description Add failing test for the actual implementors of a send under the cursor being the ones of the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:31:35 pm'!
+'Description Look up the sent message under the cursor and the live type of its receiver to find its actual implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -124,7 +124,7 @@ AllActualLocalImplementors class
 
 !classDefinition: #BrowseActualSelectors category: #LiveTyping!
 Object subclass: #BrowseActualSelectors
-	instanceVariableNames: 'methodNode class cursorPosition morph methodToLookUp incompleteTypeInfoReasons sentSelector types'
+	instanceVariableNames: 'methodNode class cursorPosition morph methodToLookUp incompleteTypeInfoReasons sentSelector types receiverLiveType'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping'!
@@ -2410,6 +2410,37 @@ showBrowseActualAnywayLabel
 
 	self subclassResponsibility ! !
 
+!BrowseActualSelectors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
+lookUpSentMessageIfNone: aNoneBlock
+
+	self lookUpMethod.
+
+	methodNode
+		withParseNodeIncluding: cursorPosition
+		do: [ :aNodeUnderCursor | aNodeUnderCursor isMessageNode ifTrue: [ ^self lookUpSentMessageOf: aNodeUnderCursor ] ]
+		ifAbsent: [].
+
+	^aNoneBlock value! !
+
+!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
+lookUpMethod
+
+	| methodSelector |
+
+	methodSelector := methodNode selector.
+	methodToLookUp := class
+		compiledMethodAt: methodSelector
+		ifAbsent: [ NotImplementedMethod class: class selector: methodSelector ]! !
+
+!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
+lookUpSentMessageOf: aMessageNode
+
+	sentSelector := aMessageNode selector key.
+	incompleteTypeInfoReasons := Set new.
+	receiverLiveType := aMessageNode receiverOrCascadeReceiver
+		liveTypeIn: methodToLookUp
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
+
 !BrowseActualSelectors class methodsFor: 'instance creation' stamp: 'HAW 30/Nov/2018, 9:41:34 pm (UTC)'!
 browseOf: aMethodNode definedIn: aClass withCursorAt: aPosition in: aMorph
 
@@ -2450,6 +2481,11 @@ browseActualLabel
 showBrowseActualAnywayLabel
 
 	^'Show actual implementors anyway' ! !
+
+!BrowseActualImplementors methodsFor: 'sent message' stamp: 'HAW 21/Dec/2026, 11:31:34 pm (UTC)'!
+finder
+
+	^Smalltalk allActualImplementorsOf: sentSelector sentTo: receiverLiveType! !
 
 !BrowseActualLocalImplementors methodsFor: 'browsing-private' stamp: 'HAW 4/Apr/2019, 12:32:57 pm (UTC)'!
 browseForAllTypes
