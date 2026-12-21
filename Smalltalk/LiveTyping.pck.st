@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:29:34 pm'!
-'Description Add failing test for the label of the actual implementors listing at most five classes'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:29:42 pm'!
+'Description List at most five classes in the label of the actual implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2213,10 +2213,10 @@ finderTypeString
 
 	self subclassResponsibility ! !
 
-!ActualImplementorsFinder methodsFor: 'printing' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
+!ActualImplementorsFinder methodsFor: 'printing' stamp: 'HAW 21/Dec/2026, 11:29:42 pm (UTC)'!
 label
 
-	^self finderTypeString, ' Implementors of ', selector, ' in ', liveType printString! !
+	^self finderTypeString, ' Implementors of ', selector, ' in ', (liveType printStringListingUpTo: 5)! !
 
 !ActualImplementorsFinder class methodsFor: 'instance creation' stamp: 'HAW 21/Dec/2026, 11:29:00 pm (UTC)'!
 of: aSelector forAll: classes
