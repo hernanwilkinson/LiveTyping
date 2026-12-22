@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 8:35:11 pm'!
-'Description Browse the actual implementors of a common selector with the live type of the node'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:11:12 pm'!
+'Description Rename BrowseActualImplementorsTest to BrowseActualSelectorsTest to test the actual senders in it too'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1112,14 +1112,14 @@ TestCase subclass: #BalloonTypeInfoTest
 BalloonTypeInfoTest class
 	instanceVariableNames: ''!
 
-!classDefinition: #BrowseActualImplementorsTest category: #'LiveTyping-Tests'!
-TestCase subclass: #BrowseActualImplementorsTest
+!classDefinition: #BrowseActualSelectorsTest category: #'LiveTyping-Tests'!
+TestCase subclass: #BrowseActualSelectorsTest
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-Tests'!
-!classDefinition: 'BrowseActualImplementorsTest class' category: #'LiveTyping-Tests'!
-BrowseActualImplementorsTest class
+!classDefinition: 'BrowseActualSelectorsTest class' category: #'LiveTyping-Tests'!
+BrowseActualSelectorsTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #ClosureVariablesTest category: #'LiveTyping-Tests'!
@@ -12097,23 +12097,23 @@ returnTemporaryHolding: anObject
 
 	^temporary! !
 
-!BrowseActualImplementorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
 cascadeTo: anObject
 
 	^anObject printString; implementedOnAll: 1! !
 
-!BrowseActualImplementorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
 sendTo: anObject
 
 	^anObject implementedOnAll: 1! !
 
-!BrowseActualImplementorsTest methodsFor: 'setUp/tearDown' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'setUp/tearDown' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
 setUp
 
 	#(#sendTo: #cascadeTo:) do: [ :aSelector |
 		((self class >> aSelector) typeInfoOfVariableNamed: 'anObject') removeAllTypes ]! !
 
-!BrowseActualImplementorsTest methodsFor: 'test objects' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'test objects' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
 browserOf: aBrowseActualSelectorsClass withCursorAt: aSourceCodeFragment in: aSelector
 
 	| method |
@@ -12126,7 +12126,7 @@ browserOf: aBrowseActualSelectorsClass withCursorAt: aSourceCodeFragment in: aSe
 		withCursorAt: (method sourceCode asString findString: aSourceCodeFragment)
 		in: Morph new! !
 
-!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
 test01ActualImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsReceiver
 
 	| browser |
@@ -12140,7 +12140,7 @@ test01ActualImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsReceive
 		assert: browser finder label
 		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
-!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:31:47 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:11:12 am (UTC)'!
 test02ActualImplementorsWithTheCursorOnTheSelectorOfTheMethodAreTheOnesOfItsClass
 
 	| browser |
@@ -12151,9 +12151,9 @@ test02ActualImplementorsWithTheCursorOnTheSelectorOfTheMethodAreTheOnesOfItsClas
 
 	self
 		assert: browser finder label
-		equals: 'Actual Implementors of sendTo: in <BrowseActualImplementorsTest>'! !
+		equals: 'Actual Implementors of sendTo: in <', self class name, '>'! !
 
-!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
 test03ActualImplementorsOfASendInACascadeAreTheOnesOfTheLiveTypeOfTheReceiverOfTheCascade
 
 	| browser |
@@ -12167,7 +12167,7 @@ test03ActualImplementorsOfASendInACascadeAreTheOnesOfTheLiveTypeOfTheReceiverOfT
 		assert: browser finder label
 		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
-!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:32 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:32 pm (UTC)'!
 test04ActualLocalImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsReceiver
 
 	| browser |
@@ -12181,7 +12181,7 @@ test04ActualLocalImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsRe
 		assert: browser finder label
 		equals: 'Actual Local Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
-!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:50 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:32:50 pm (UTC)'!
 test05ThereIsNoSentMessageWhenTheCursorIsNotOnASend
 
 	| browser isThereNoSentMessage |
@@ -12193,7 +12193,7 @@ test05ThereIsNoSentMessageWhenTheCursorIsNotOnASend
 
 	self assert: isThereNoSentMessage! !
 
-!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:33:00 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:33:00 pm (UTC)'!
 test06TheLiveTypeOfAReceiverThatHeldNothingIsUnknown
 
 	| browser |
@@ -12206,7 +12206,7 @@ test06TheLiveTypeOfAReceiverThatHeldNothingIsUnknown
 		assert: browser finder label
 		equals: 'Actual Implementors of implementedOnAll: in <?>'! !
 
-!BrowseActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:33:52 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:11:12 am (UTC)'!
 test07ActualLocalImplementorsWithTheCursorOnTheSelectorOfTheMethodAreItsActualImplementors
 
 	| browser |
@@ -12217,7 +12217,7 @@ test07ActualLocalImplementorsWithTheCursorOnTheSelectorOfTheMethodAreItsActualIm
 
 	self
 		assert: browser finder label
-		equals: 'Actual Implementors of sendTo: in <BrowseActualImplementorsTest>'! !
+		equals: 'Actual Implementors of sendTo: in <', self class name, '>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
