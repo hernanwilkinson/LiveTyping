@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:27 pm'!
-'Description Add the actual implementors and senders to refactor for a message sent to a live type'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:41 pm'!
+'Description Add test for the implementors to refactor for a message sent to related classes being the ones of each class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11609,6 +11609,21 @@ test01ImplementorsToRefactorForAMessageSentToAClassAreItsActualImplementors
 	implementors := self implementorsToRefactorOf: #implementedOnRootOnly: sentTo: { TypeInfoSibling1TestClass }.
 
 	self assert: implementors equals: (Set with: TypeInfoRootTestClass >> #implementedOnRootOnly:)! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:34:41 pm (UTC)'!
+test02ImplementorsToRefactorForAMessageSentToRelatedClassesAreTheOnesOfEachClass
+
+	| implementors |
+
+	implementors := self
+		implementorsToRefactorOf: #implementedOnSibling1AndSibling2:
+		sentTo: { TypeInfoSibling1TestClass. TypeInfoSibling2TestClass }.
+
+	self
+		assert: implementors
+		equals: (Set
+			with: TypeInfoSibling1TestClass >> #implementedOnSibling1AndSibling2:
+			with: TypeInfoSibling2TestClass >> #implementedOnSibling1AndSibling2:)! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
