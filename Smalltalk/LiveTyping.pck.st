@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:13:23 am'!
-'Description Answer the ranges of the sends to some types from the ones of the methods those types run'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:13:42 am'!
+'Description Add failing test for the sends highlighted in an actual sender being the ones of the methods that were sent'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11881,6 +11881,21 @@ test30TheRangesOfTheSendsOfAMethodNotImplementedInAClassAreTheOnesOfTheSendsToTh
 	ranges := sender asMethodReference rangesOfSendsOfAll: { NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly: }.
 
 	self assert: ranges asArray equals: { self rangeOf: 'implementedOnRootOnly: 1' in: sender }! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:13:42 pm (UTC)'!
+test31TheSendsHighlightedInAnActualSenderAreTheOnesOfTheMethodsThatWereSent
+
+	| sender messageSet |
+
+	sender := self class >> #sendToSibling2AndRoot.
+
+	messageSet := ActualSendersMessageSet
+		messageList: { sender asMethodReference }
+		sentImplementors: { NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly: }.
+
+	self
+		assert: (messageSet messageSendsRangesOf: #implementedOnRootOnly:) asArray
+		equals: { self rangeOf: 'implementedOnRootOnly: 1' in: sender }! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
