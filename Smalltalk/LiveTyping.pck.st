@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:41 pm'!
-'Description Add test for the implementors to refactor for a message sent to related classes being the ones of each class'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:51 pm'!
+'Description Add test for the implementors to refactor for a message sent to a class and nil being also the ones of nil when it understands it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11624,6 +11624,17 @@ test02ImplementorsToRefactorForAMessageSentToRelatedClassesAreTheOnesOfEachClass
 		equals: (Set
 			with: TypeInfoSibling1TestClass >> #implementedOnSibling1AndSibling2:
 			with: TypeInfoSibling2TestClass >> #implementedOnSibling1AndSibling2:)! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:34:51 pm (UTC)'!
+test03ImplementorsToRefactorForAMessageSentToAClassAndNilAreAlsoTheOnesOfNilWhenItUnderstandsIt
+
+	| implementors |
+
+	implementors := self implementorsToRefactorOf: #addType:ifFull: sentTo: { Array. UndefinedObject }.
+
+	self
+		assert: implementors
+		equals: (Set with: Array >> #addType:ifFull: with: UndefinedObject >> #addType:ifFull:)! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
