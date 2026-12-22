@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:56 pm'!
-'Description Add failing test for nil being left out of the actual senders when it does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:06 pm'!
+'Description Leave nil out of the actual senders when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3157,6 +3157,17 @@ withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anU
 classesToFindImplementorsOf: aSelector
 
 	^type nilableClassesToFindImplementorsOf: aSelector! !
+
+!NilableLiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:14:06 am (UTC)'!
+classesToFindSendersOf: aSelector
+
+	| classes |
+
+	classes := type classesToFindSendersOf: aSelector.
+
+	^(UndefinedObject canUnderstand: aSelector)
+		ifTrue: [ classes copyWith: UndefinedObject ]
+		ifFalse: [ classes ]! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
