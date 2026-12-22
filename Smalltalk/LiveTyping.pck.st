@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:35:30 pm'!
-'Description Add test for nil not being left out of the implementors to refactor when it is the only type'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:35:41 pm'!
+'Description Add test for the senders to refactor for a message sent to a class being the actual senders of its implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11665,6 +11665,21 @@ test05NilIsNotLeftOutOfTheImplementorsToRefactorWhenItIsTheOnlyType
 	self
 		assert: implementors
 		equals: (Set with: (NotImplementedMethod class: UndefinedObject selector: #implementedOnRootOnly:))! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:35:40 pm (UTC)'!
+test06SendersToRefactorForAMessageSentToAClassAreTheActualSendersOfItsImplementors
+
+	| senders |
+
+	senders := OrderedCollection new.
+	RenameSelectorWithActualScope
+		addActualImplementorsOf: #implementedOnRootOnly:
+		sentTo: (LiveType for: { TypeInfoRootTestClass })
+		to: Set new
+		andActualSendersTo: senders
+		inSystem: Smalltalk.
+
+	self assert: (senders includes: (ActualSendersTest >> #sendToSibling2AndRoot) asMethodReference)! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
