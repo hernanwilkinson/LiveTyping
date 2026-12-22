@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:16 pm'!
-'Description Add failing test for nil not being left out of the actual senders when it is the only type'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:31 pm'!
+'Description Collect the actual senders from nil when it is the only type, even if it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2723,6 +2723,13 @@ classesToFindSendersOf: aSelector
 
 	^self classes! !
 
+!LiveType methodsFor: 'nil - private' stamp: 'HAW 22/Dec/2026, 12:14:31 am (UTC)'!
+addNilTo: classes ifItUnderstands: aSelector
+
+	^(UndefinedObject canUnderstand: aSelector)
+		ifTrue: [ classes copyWith: UndefinedObject ]
+		ifFalse: [ classes ]! !
+
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
 
@@ -2928,6 +2935,11 @@ withNilableCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnkno
 
 !EmptyLiveType methodsFor: 'implementors - private' stamp: 'HAW 21/Dec/2026, 7:03:37 pm (UTC)'!
 nilableClassesToFindImplementorsOf: aSelector
+
+	^{ UndefinedObject }! !
+
+!EmptyLiveType methodsFor: 'nil - private' stamp: 'HAW 22/Dec/2026, 12:14:31 am (UTC)'!
+addNilTo: classes ifItUnderstands: aSelector
 
 	^{ UndefinedObject }! !
 
@@ -3158,16 +3170,10 @@ classesToFindImplementorsOf: aSelector
 
 	^type nilableClassesToFindImplementorsOf: aSelector! !
 
-!NilableLiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:14:06 am (UTC)'!
+!NilableLiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:14:31 am (UTC)'!
 classesToFindSendersOf: aSelector
 
-	| classes |
-
-	classes := type classesToFindSendersOf: aSelector.
-
-	^(UndefinedObject canUnderstand: aSelector)
-		ifTrue: [ classes copyWith: UndefinedObject ]
-		ifFalse: [ classes ]! !
+	^type addNilTo: (type classesToFindSendersOf: aSelector) ifItUnderstands: aSelector! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
