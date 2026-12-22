@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:38:34 pm'!
-'Description Highlight the senders to refactor from the implementors being changed'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:38:53 pm'!
+'Description Add failing test for the implementors when inlining a send being the ones of the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10318,6 +10318,20 @@ test02TheSendsInTheActualScopeAreTheOnesThatReallyReachedTheClass
 
 	self assert: applier messageSendsToInline size equals: 1.
 	self assert: applier messageSendsToInline anyOne messageNode receiver referencesSelf! !
+
+!InlineMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:38:51 pm (UTC)'!
+test03TheImplementorsWhenInliningASendAreTheOnesOfTheLiveTypeOfItsReceiver
+
+	| classToRefactor applier |
+
+	classToRefactor := self compileClassesSendingTheSelectorToInline.
+	classToRefactor compile: 'm3 ^', self classOfOtherImplementorName, ' new m1'.
+
+	applier := self applierInActualScopeInliningTheSendOf: #m1 in: #m3 of: classToRefactor.
+
+	self
+		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass name ]) asArray
+		equals: { self classOfOtherImplementorName }! !
 
 !InlineMethodWithActualScopeTest methodsFor: 'class factory' stamp: 'HAW 15/Sep/2026, 12:13:35 am (UTC)'!
 classOfOtherImplementorName
