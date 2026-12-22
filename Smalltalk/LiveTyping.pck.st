@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:19 am'!
-'Description Add test for a live type that can be nil being able to be kind of the class of nil'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:29 am'!
+'Description Add failing test for a live type being able to be member of one of its classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13131,6 +13131,11 @@ test38ALiveTypeCanNotBeKindOfAClassNoneOfItsClassesInheritsFrom
 test39ALiveTypeThatCanBeNilCanBeKindOfTheClassOfNil
 
 	self assert: ((LiveType for: { SmallInteger. UndefinedObject }) canBeKindOf: UndefinedObject)! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 2:18:29 pm (UTC)'!
+test40ALiveTypeCanBeMemberOfOneOfItsClasses
+
+	self assert: ((LiveType for: { SmallInteger. String }) canBeMemberOf: SmallInteger)! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
