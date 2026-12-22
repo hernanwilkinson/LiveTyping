@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:10:50 am'!
-'Description Add test for choosing the class of the method as receiver type being for the actual senders of the method in that class'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:11:00 am'!
+'Description Add test for choosing the superclass as receiver type being for the actual senders of the method it implements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12516,6 +12516,17 @@ test17ChoosingTheClassOfTheMethodAsReceiverTypeIsForTheActualSendersOfTheMethodI
 	self
 		assert: browser receiverTypeOptions first value
 		equals: (NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly:)! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:11:00 pm (UTC)'!
+test18ChoosingTheSuperclassAsReceiverTypeIsForTheActualSendersOfTheMethodItImplements
+
+	| browser |
+
+	browser := self sendersBrowserOnTheSelectorOf: 'implementedOnRootOnly: p1' notSavedIn: TypeInfoSibling2TestClass.
+
+	self
+		assert: browser receiverTypeOptions second value
+		equals: TypeInfoRootTestClass >> #implementedOnRootOnly:! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
