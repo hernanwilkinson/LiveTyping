@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:46 am'!
-'Description Add failing test for the question for the receiver type telling where the method is not implemented'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:57 am'!
+'Description Tell where the method is not implemented when asking for the receiver type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2520,6 +2520,12 @@ collector
 	^self isCursorAtMethodSelector
 		ifTrue: [ MultiImplementorsActualMessageSendsCollector for: { methodToLookUp } ]
 		ifFalse: [ MultiImplementorsActualMessageSendsCollector of: sentSelector sentTo: receiverLiveType ]! !
+
+!BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:09:57 pm (UTC)'!
+receiverTypeQuestion
+
+	^sentSelector, ' is not implemented in: ', class name, '.
+Browse the senders when the receiver''s type is:'! !
 
 !BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:09:34 pm (UTC)'!
 shouldAskForReceiverType
