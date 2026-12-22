@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:35:41 pm'!
-'Description Add test for the senders to refactor for a message sent to a class being the actual senders of its implementors'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:36:10 pm'!
+'Description Add failing test for a refactoring on a message send collecting the implementors for the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11611,6 +11611,29 @@ implementorsToRefactorOf: aSelector sentTo: aCollectionOfClasses
 
 	^implementors! !
 
+!ActualScopeRefactoringTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
+parameterOfSendToHasHeld: aCollectionOfClasses
+
+	| typeInfo |
+
+	typeInfo := (self class >> #sendTo:) typeInfoOfVariableNamed: 'anObject'.
+	typeInfo removeAllTypes.
+	aCollectionOfClasses do: [ :aClass | typeInfo addType: aClass ]! !
+
+!ActualScopeRefactoringTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
+renameApplierOnTheSendOfSendTo
+
+	| applier |
+
+	applier := RenameSelectorWithActualScopeApplier
+		on: nil
+		of: (self class >> #sendTo:) methodNode block statements last expr
+		in: self class
+		at: #sendTo:.
+	applier initializeImplementorsAndSenders.
+
+	^applier! !
+
 !ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:34:16 pm (UTC)'!
 test01ImplementorsToRefactorForAMessageSentToAClassAreItsActualImplementors
 
@@ -11680,6 +11703,23 @@ test06SendersToRefactorForAMessageSentToAClassAreTheActualSendersOfItsImplemento
 		inSystem: Smalltalk.
 
 	self assert: (senders includes: (ActualSendersTest >> #sendToSibling2AndRoot) asMethodReference)! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
+test07ARefactoringOnAMessageSendCollectsTheImplementorsForTheLiveTypeOfItsReceiver
+
+	| applier |
+
+	self parameterOfSendToHasHeld: { TypeInfoRootTestClass. UndefinedObject }.
+	applier := self renameApplierOnTheSendOfSendTo.
+
+	applier actualImplementorsAndSenders.
+
+	self assert: applier implementors asSet equals: (Set with: TypeInfoRootTestClass >> #implementedOnRootOnly:)! !
+
+!ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
+sendTo: anObject
+
+	^anObject implementedOnRootOnly: 1! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
