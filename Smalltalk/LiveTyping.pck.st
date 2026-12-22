@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:10:30 am'!
-'Description Add failing test for the receiver type being the class of the method or the superclass that implements it'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:10:40 am'!
+'Description Offer the class of the method and the superclass that implements it as the receiver type of its actual senders'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2525,6 +2525,17 @@ collector
 	^self isCursorAtMethodSelector
 		ifTrue: [ MultiImplementorsActualMessageSendsCollector for: { methodToLookUp } ]
 		ifFalse: [ MultiImplementorsActualMessageSendsCollector of: sentSelector sentTo: receiverLiveType ]! !
+
+!BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:10:40 pm (UTC)'!
+receiverTypeOptions
+
+	| inheritedImplementor |
+
+	inheritedImplementor := class lookupSelector: sentSelector.
+
+	^{
+		(class name, ', where it is not implemented yet') -> methodToLookUp.
+		(inheritedImplementor methodClass name, ', the superclass that implements it') -> inheritedImplementor }! !
 
 !BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:10:12 pm (UTC)'!
 receiverTypeQuestion
