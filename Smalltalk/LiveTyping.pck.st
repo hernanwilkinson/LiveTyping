@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:00 am'!
-'Description Add failing test for a live type not being able to be kind of a class none of its classes inherits from'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:10 am'!
+'Description Answer that a live type can be kind of a class only when one of its classes inherits from it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2781,10 +2781,10 @@ addNilTo: classes ifItUnderstands: aSelector
 		ifTrue: [ classes copyWith: UndefinedObject ]
 		ifFalse: [ classes ]! !
 
-!LiveType methodsFor: 'testing' stamp: 'HAW 22/Dec/2026, 2:17:49 pm (UTC)'!
+!LiveType methodsFor: 'testing' stamp: 'HAW 22/Dec/2026, 2:18:10 pm (UTC)'!
 canBeKindOf: aClass
 
-	^true! !
+	^self classes anySatisfy: [ :aClassOfTheType | aClassOfTheType includesBehavior: aClass ]! !
 
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
