@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:08:27 am'!
-'Description Ask for the receiver type to browse the actual senders of a method not saved yet that a superclass implements'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:08:38 am'!
+'Description Add failing test for the receiver type not being asked for the actual senders of a saved method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12413,6 +12413,16 @@ test11TheReceiverTypeIsAskedForTheActualSendersOfAMethodNotSavedYetThatASupercla
 	browser := self sendersBrowserOnTheSelectorOf: 'implementedOnRootOnly: p1' notSavedIn: TypeInfoSibling2TestClass.
 
 	self assert: browser shouldAskForReceiverType! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:08:38 pm (UTC)'!
+test12TheReceiverTypeIsNotAskedForTheActualSendersOfASavedMethod
+
+	| browser |
+
+	browser := self browserOf: BrowseActualSenders withCursorAt: 'sendTo:' in: #sendTo:.
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self deny: browser shouldAskForReceiverType! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
