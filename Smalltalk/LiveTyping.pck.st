@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:11:29 pm'!
-'Description Add failing test for the actual senders with the cursor on the selector of a method not saved yet being the ones of that method in its class'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:11:39 pm'!
+'Description Collect the actual senders of the method under the cursor in its class, even when it is not saved yet'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1587,6 +1587,11 @@ titleForImplementors: implementors
 			nextPutAll: implementors asCommaSeparated: [ :aMethod | aMethod printClassAndSelectorOn: stream ];
 			nextPutAll: ' --' ]! !
 
+!MultiImplementorsActualMessageSendsCollector methodsFor: 'sent implementors' stamp: 'HAW 22/Dec/2026, 12:11:39 am (UTC)'!
+sentImplementors
+
+	^sentImplementors! !
+
 !MultiImplementorsActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 13/Mar/2019, 10:40:28 pm (UTC)'!
 for: sentImplementors
 
@@ -2489,6 +2494,11 @@ browseActualLabel
 showBrowseActualAnywayLabel
 
 	^'Show actual senders anyway' ! !
+
+!BrowseActualSenders methodsFor: 'sent message' stamp: 'HAW 22/Dec/2026, 12:11:39 am (UTC)'!
+collector
+
+	^MultiImplementorsActualMessageSendsCollector for: { methodToLookUp }! !
 
 !IncompleteTypeInfo methodsFor: 'initialization' stamp: 'HAW 3/Dec/2018, 2:53:42 pm (UTC)'!
 initializeOf: aMethodReference describedAs: aReasonDescription
