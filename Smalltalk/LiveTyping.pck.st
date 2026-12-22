@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:16:03 pm'!
-'Description Browse the actual senders of the sent message under the cursor with the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:07:58 am'!
+'Description Test the actual senders of a method not saved yet with a selector no class implements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12255,6 +12255,20 @@ browserOf: aBrowseActualSelectorsClass withCursorAt: aSourceCodeFragment in: aSe
 		withCursorAt: (method sourceCode asString findString: aSourceCodeFragment)
 		in: Morph new! !
 
+!BrowseActualSelectorsTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 1:07:58 pm (UTC)'!
+sendersBrowserOnTheSelectorOf: aSourceCode notSavedIn: aClass
+
+	| browser |
+
+	browser := BrowseActualSenders
+		of: (aClass methodNodeFor: aSourceCode noPattern: false)
+		definedIn: aClass
+		withCursorAt: 1
+		in: Morph new.
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	^browser! !
+
 !BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
 test01ActualImplementorsOfASendUnderTheCursorAreTheOnesOfTheLiveTypeOfItsReceiver
 
@@ -12348,22 +12362,16 @@ test07ActualLocalImplementorsWithTheCursorOnTheSelectorOfTheMethodAreItsActualIm
 		assert: browser finder label
 		equals: 'Actual Implementors of sendTo: in <', self class name, '>'! !
 
-!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:11:29 am (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:07:58 pm (UTC)'!
 test08ActualSendersWithTheCursorOnTheSelectorOfAMethodNotSavedYetAreTheOnesOfThatMethodInItsClass
 
 	| browser |
 
-	browser := BrowseActualSenders
-		of: (TypeInfoSibling2TestClass methodNodeFor: 'implementedOnRootOnly: p1' noPattern: false)
-		definedIn: TypeInfoSibling2TestClass
-		withCursorAt: 1
-		in: Morph new.
-
-	browser lookUpSentMessageIfNone: [ self fail ].
+	browser := self sendersBrowserOnTheSelectorOf: 'implementedOnNoClass' notSavedIn: TypeInfoSibling2TestClass.
 
 	self
 		assert: browser collector sentImplementors asSet
-		equals: (Set with: (NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly:))! !
+		equals: (Set with: (NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnNoClass))! !
 
 !BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:11:52 am (UTC)'!
 test09ActualSendersWithTheCursorOnTheSelectorOfASavedMethodAreTheOnesOfThatMethod
