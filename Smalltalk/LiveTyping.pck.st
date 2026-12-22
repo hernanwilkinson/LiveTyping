@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:06 am'!
-'Description Do not ask for the receiver type to browse the actual senders of a method no superclass implements'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:24 am'!
+'Description Add failing test for the receiver type not being asked for the actual senders of a send in a method not saved yet'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12260,15 +12260,20 @@ browserOf: aBrowseActualSelectorsClass withCursorAt: aSourceCodeFragment in: aSe
 		withCursorAt: (method sourceCode asString findString: aSourceCodeFragment)
 		in: Morph new! !
 
-!BrowseActualSelectorsTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 1:07:58 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 1:09:24 pm (UTC)'!
 sendersBrowserOnTheSelectorOf: aSourceCode notSavedIn: aClass
+
+	^self sendersBrowserWithCursorAt: aSourceCode in: aSourceCode notSavedIn: aClass! !
+
+!BrowseActualSelectorsTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 1:09:23 pm (UTC)'!
+sendersBrowserWithCursorAt: aSourceCodeFragment in: aSourceCode notSavedIn: aClass
 
 	| browser |
 
 	browser := BrowseActualSenders
 		of: (aClass methodNodeFor: aSourceCode noPattern: false)
 		definedIn: aClass
-		withCursorAt: 1
+		withCursorAt: (aSourceCode findString: aSourceCodeFragment)
 		in: Morph new.
 	browser lookUpSentMessageIfNone: [ self fail ].
 
@@ -12430,6 +12435,20 @@ test13TheReceiverTypeIsNotAskedForTheActualSendersOfAMethodNotSavedYetThatNoSupe
 	| browser |
 
 	browser := self sendersBrowserOnTheSelectorOf: 'implementedOnNoClass' notSavedIn: TypeInfoSibling2TestClass.
+
+	self deny: browser shouldAskForReceiverType! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:09:24 pm (UTC)'!
+test14TheReceiverTypeIsNotAskedForTheActualSendersOfASendInAMethodNotSavedYet
+
+	| browser |
+
+	browser := self
+		sendersBrowserWithCursorAt: 'implementedOnAll:'
+		in: 'implementedOnRootOnly: p1
+
+	^self implementedOnAll: p1'
+		notSavedIn: TypeInfoSibling2TestClass.
 
 	self deny: browser shouldAskForReceiverType! !
 
