@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:37 pm'!
-'Description Collect the actual senders from the method each class runs when their common superclass does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:46 pm'!
+'Description Add test for the actual senders of a message sent to a class and nil being also the ones of the method nil runs when it understands it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11767,6 +11767,19 @@ test26ActualSendersOfAMessageTheCommonSuperclassDoesNotUnderstandAreTheOnesOfThe
 		equals: (Set
 			with: TypeInfoSibling1TestClass >> #implementedOnSibling1AndSibling2:
 			with: TypeInfoSibling2TestClass >> #implementedOnSibling1AndSibling2:)! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:13:46 am (UTC)'!
+test27ActualSendersOfAMessageSentToAClassAndNilAreAlsoTheOnesOfTheMethodNilRunsWhenItUnderstandsIt
+
+	| collector |
+
+	collector := MultiImplementorsActualMessageSendsCollector
+		of: #addType:ifFull:
+		sentTo: (LiveType for: { Array. UndefinedObject }).
+
+	self
+		assert: collector sentImplementors asSet
+		equals: (Set with: Array >> #addType:ifFull: with: UndefinedObject >> #addType:ifFull:)! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
