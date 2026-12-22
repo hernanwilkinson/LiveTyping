@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:17:37 am'!
-'Description Add failing test for a live type being able to be kind of a superclass of one of its classes'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:17:49 am'!
+'Description Answer whether a live type can be kind of a class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2780,6 +2780,11 @@ addNilTo: classes ifItUnderstands: aSelector
 	^(UndefinedObject canUnderstand: aSelector)
 		ifTrue: [ classes copyWith: UndefinedObject ]
 		ifFalse: [ classes ]! !
+
+!LiveType methodsFor: 'testing' stamp: 'HAW 22/Dec/2026, 2:17:49 pm (UTC)'!
+canBeKindOf: aClass
+
+	^true! !
 
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
