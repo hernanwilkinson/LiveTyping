@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:07:58 am'!
-'Description Test the actual senders of a method not saved yet with a selector no class implements'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:08:11 am'!
+'Description Add failing test for the receiver type being asked for the actual senders of a method not saved yet that a superclass implements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12399,6 +12399,15 @@ test10ActualSendersOfASendUnderTheCursorAreTheOnesOfTheMethodItsReceiverRuns
 	self
 		assert: browser collector sentImplementors asSet
 		equals: (Set with: TypeInfoSibling1TestClass >> #implementedOnAll:)! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:08:10 pm (UTC)'!
+test11TheReceiverTypeIsAskedForTheActualSendersOfAMethodNotSavedYetThatASuperclassImplements
+
+	| browser |
+
+	browser := self sendersBrowserOnTheSelectorOf: 'implementedOnRootOnly: p1' notSavedIn: TypeInfoSibling2TestClass.
+
+	self assert: browser shouldAskForReceiverType! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
