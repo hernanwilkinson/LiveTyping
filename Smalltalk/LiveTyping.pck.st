@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:39 am'!
-'Description Answer whether a live type can be member of a class'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:49 am'!
+'Description Add failing test for a live type not being able to be member of a superclass of its classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13141,6 +13141,11 @@ test39ALiveTypeThatCanBeNilCanBeKindOfTheClassOfNil
 test40ALiveTypeCanBeMemberOfOneOfItsClasses
 
 	self assert: ((LiveType for: { SmallInteger. String }) canBeMemberOf: SmallInteger)! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 2:18:49 pm (UTC)'!
+test41ALiveTypeCanNotBeMemberOfASuperclassOfItsClasses
+
+	self deny: ((LiveType for: { SmallInteger. String }) canBeMemberOf: Integer)! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
