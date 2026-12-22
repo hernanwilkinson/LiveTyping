@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:10 am'!
-'Description Answer that a live type can be kind of a class only when one of its classes inherits from it'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:19 am'!
+'Description Add test for a live type that can be nil being able to be kind of the class of nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13126,6 +13126,11 @@ test37ALiveTypeCanBeKindOfASuperclassOfOneOfItsClasses
 test38ALiveTypeCanNotBeKindOfAClassNoneOfItsClassesInheritsFrom
 
 	self deny: ((LiveType for: { SmallInteger. String }) canBeKindOf: Date)! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 2:18:19 pm (UTC)'!
+test39ALiveTypeThatCanBeNilCanBeKindOfTheClassOfNil
+
+	self assert: ((LiveType for: { SmallInteger. UndefinedObject }) canBeKindOf: UndefinedObject)! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
