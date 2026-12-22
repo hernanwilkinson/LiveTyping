@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:08:11 am'!
-'Description Add failing test for the receiver type being asked for the actual senders of a method not saved yet that a superclass implements'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:08:27 am'!
+'Description Ask for the receiver type to browse the actual senders of a method not saved yet that a superclass implements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2520,6 +2520,11 @@ collector
 	^self isCursorAtMethodSelector
 		ifTrue: [ MultiImplementorsActualMessageSendsCollector for: { methodToLookUp } ]
 		ifFalse: [ MultiImplementorsActualMessageSendsCollector of: sentSelector sentTo: receiverLiveType ]! !
+
+!BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:08:27 pm (UTC)'!
+shouldAskForReceiverType
+
+	^true! !
 
 !IncompleteTypeInfo methodsFor: 'initialization' stamp: 'HAW 3/Dec/2018, 2:53:42 pm (UTC)'!
 initializeOf: aMethodReference describedAs: aReasonDescription
