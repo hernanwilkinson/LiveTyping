@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:24 am'!
-'Description Add failing test for the receiver type not being asked for the actual senders of a send in a method not saved yet'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:34 am'!
+'Description Ask for the receiver type only when the cursor is on the selector of the method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2521,10 +2521,11 @@ collector
 		ifTrue: [ MultiImplementorsActualMessageSendsCollector for: { methodToLookUp } ]
 		ifFalse: [ MultiImplementorsActualMessageSendsCollector of: sentSelector sentTo: receiverLiveType ]! !
 
-!BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:09:06 pm (UTC)'!
+!BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:09:34 pm (UTC)'!
 shouldAskForReceiverType
 
-	^methodToLookUp isValid not and: [ class canUnderstand: sentSelector ]! !
+	^self isCursorAtMethodSelector and: [
+		methodToLookUp isValid not and: [ class canUnderstand: sentSelector ] ]! !
 
 !IncompleteTypeInfo methodsFor: 'initialization' stamp: 'HAW 3/Dec/2018, 2:53:42 pm (UTC)'!
 initializeOf: aMethodReference describedAs: aReasonDescription
