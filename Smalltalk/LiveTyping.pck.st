@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:12:02 pm'!
-'Description Add failing test for the actual senders of a send under the cursor being the ones of the method its receiver runs'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:12:20 pm'!
+'Description Collect the actual senders of a send under the cursor from the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1597,6 +1597,18 @@ for: sentImplementors
 
 	^self new initializeFor: sentImplementors ! !
 
+!MultiImplementorsActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 22/Dec/2026, 12:12:18 am (UTC)'!
+of: aSentSelector sentTo: aLiveType
+
+	| sentImplementors |
+
+	sentImplementors := aLiveType classes collect: [ :aClass |
+		aClass
+			lookupSelector: aSentSelector
+			ifAbsent: [ NotImplementedMethod class: aClass selector: aSentSelector ] ].
+
+	^self for: sentImplementors asSet! !
+
 !MultiImplementorsActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 2/Jan/2020, 5:57:21 pm (UTC)'!
 on: sentSelector forAll: types whenSomeAreNotImplemented: notImplementedBlock whenNoImplementors: noImplementorsBlock
 
@@ -2495,10 +2507,12 @@ showBrowseActualAnywayLabel
 
 	^'Show actual senders anyway' ! !
 
-!BrowseActualSenders methodsFor: 'sent message' stamp: 'HAW 22/Dec/2026, 12:11:39 am (UTC)'!
+!BrowseActualSenders methodsFor: 'sent message' stamp: 'HAW 22/Dec/2026, 12:12:18 am (UTC)'!
 collector
 
-	^MultiImplementorsActualMessageSendsCollector for: { methodToLookUp }! !
+	^self isCursorAtMethodSelector
+		ifTrue: [ MultiImplementorsActualMessageSendsCollector for: { methodToLookUp } ]
+		ifFalse: [ MultiImplementorsActualMessageSendsCollector of: sentSelector sentTo: receiverLiveType ]! !
 
 !IncompleteTypeInfo methodsFor: 'initialization' stamp: 'HAW 3/Dec/2018, 2:53:42 pm (UTC)'!
 initializeOf: aMethodReference describedAs: aReasonDescription
