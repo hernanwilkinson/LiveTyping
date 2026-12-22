@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:44 pm'!
-'Description Share between the actual implementors and senders when nil is one more class'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:16:03 pm'!
+'Description Browse the actual senders of the sent message under the cursor with the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1568,6 +1568,18 @@ allValidImplementorsTitleOn: aStream from: sentImplementorsByIsValid
 		ifAbsent: [].
 ! !
 
+!MultiImplementorsActualMessageSendsCollector methodsFor: 'printing' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+label
+
+	^String streamContents: [ :aStream |
+		self messageListSize > 1 ifTrue: [
+			aStream
+				nextPut: $[;
+				print: self messageListSize;
+				nextPutAll: '] ' ].
+		aStream nextPutAll: 'Actual Senders of '.
+		self allImplementorsTitleOn: aStream ]! !
+
 !MultiImplementorsActualMessageSendsCollector methodsFor: 'printing' stamp: 'HAW 13/Mar/2019, 10:16:10 pm (UTC)'!
 sentImplementorsAsString
 
@@ -1587,10 +1599,26 @@ titleForImplementors: implementors
 			nextPutAll: implementors asCommaSeparated: [ :aMethod | aMethod printClassAndSelectorOn: stream ];
 			nextPutAll: ' --' ]! !
 
+!MultiImplementorsActualMessageSendsCollector methodsFor: 'sent implementors' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+notImplementedClassNames
+
+	^(sentImplementors reject: [ :anImplementor | anImplementor isValid ])
+		collect: [ :aNotImplementedMethod | aNotImplementedMethod methodClass name ]! !
+
 !MultiImplementorsActualMessageSendsCollector methodsFor: 'sent implementors' stamp: 'HAW 22/Dec/2026, 12:11:39 am (UTC)'!
 sentImplementors
 
 	^sentImplementors! !
+
+!MultiImplementorsActualMessageSendsCollector methodsFor: 'sent implementors' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+sentImplementorsClasses
+
+	^sentImplementors collect: [ :anImplementor | anImplementor methodClass ]! !
+
+!MultiImplementorsActualMessageSendsCollector methodsFor: 'sent implementors' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+sentSelector
+
+	^sentImplementors anyOne selector! !
 
 !MultiImplementorsActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 13/Mar/2019, 10:40:28 pm (UTC)'!
 for: sentImplementors
@@ -2466,36 +2494,15 @@ finder
 		ifTrue: [ super finder ]
 		ifFalse: [ Smalltalk allActualLocalImplementorsOf: sentSelector sentTo: receiverLiveType ]! !
 
-!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
+!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
 browseActualWithTypeInfoNoMatterIncompleteTypeInfo
 
-	| receiverTypeInfo |
-
-	receiverTypeInfo := VariableTypeInfo new initializeRawTypes: receiverLiveType classes asArray.
-	receiverTypeInfo
-		withCommonSupertypeDo: [ :aCommonSupertype | self browseForCommonSupertype: aCommonSupertype ]
-		ifGeneric: [ :aGenericType | self browseForAllTypes ]! !
+	Smalltalk browseActualSendersCollector: self collector! !
 
 !BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 1/Dec/2018, 1:56:12 pm (UTC)'!
 browseAll
 
 	Smalltalk browseAllCallsOn: sentSelector ! !
-
-!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
-browseForAllTypes
-
-	Smalltalk browseAllActualSendersOn: sentSelector forAll: receiverLiveType classes! !
-
-!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 19/Feb/2019, 3:21:28 pm (UTC)'!
-browseForCommonSupertype: aCommonSupertype
-
-	| implementor |
-
-	implementor := aCommonSupertype lookupSelector: sentSelector .
-	implementor isNil
-		ifTrue: [ self browseForAllTypes ]
-		ifFalse: [ Smalltalk browseAllActualSendersOn: implementor ]
-! !
 
 !BrowseActualSenders methodsFor: 'browsing-labels-private' stamp: 'HAW 21/Feb/2019, 2:36:28 am (UTC)'!
 browseActualLabel
@@ -17444,6 +17451,17 @@ browseActualImplementorsFinder: anActualImplementorsFinder
 
 ! !
 
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+browseActualSendersCollector: aSendersCollector
+
+	| notImplementedClassNames |
+
+	notImplementedClassNames := aSendersCollector notImplementedClassNames.
+
+	(notImplementedClassNames isEmpty or: [
+		self shouldContinueWhen: aSendersCollector sentSelector isNotImplementedIn: notImplementedClassNames ])
+			ifTrue: [ self openActualSendersCollectedBy: aSendersCollector value ]! !
+
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 19/Feb/2019, 5:04:31 pm (UTC)'!
 browseAllActualImplementorsOf: aSelector for: aClass
 
@@ -17471,51 +17489,50 @@ browseAllActualLocalImplementorsOf: sentSelector forAll: types
 	allActualLocalImplementors := self allActualLocalImplementorsOf: sentSelector forAll: types.
 	self browseActualImplementorsFinder: allActualLocalImplementors ! !
 
-!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 28/Mar/2019, 8:22:17 pm (UTC)'!
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
 browseAllActualSendersOn: aSentCompiledMethod
 
-	self browseAllActualSendersOn: aSentCompiledMethod selector forAll: { aSentCompiledMethod methodClass }.
+	self browseActualSendersCollector: (MultiImplementorsActualMessageSendsCollector for: { aSentCompiledMethod })! !
 
-! !
-
-!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 16/Apr/2024, 3:51:47 pm (UTC)'!
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
 browseAllActualSendersOn: aSentSelector forAll: aReceiverTypes
 	"
 	Smalltalk browseAllActualSendersOn: #digitLength forAll: (Array with: LargePositiveInteger with: SmallInteger)
 	"
 
-	| collector title |
+	| collector |
 
 	collector := self
 		allActualSendersOn: aSentSelector
 		forAll: aReceiverTypes
 		whenSomeAreNotImplemented: [ :notImplemented |
-			(self confirm: aSentSelector, ' is not implemented in: ', notImplemented asCommaStringAnd, '. Continue?') ifFalse: [ ^self ]]
+			(self shouldContinueWhen: aSentSelector isNotImplementedIn: notImplemented) ifFalse: [ ^self ]]
 		whenNoImplementors: [  ^self inform: 'There are no implementors of ', aSentSelector , ' to look actual senders of' ].
 
-	collector messageListSize = 0 ifTrue: [
-		^ PopUpMenu inform: ('There are no actual senders of ', aSentSelector, ' implemented at\', aReceiverTypes asCommaStringAnd) withNewLines ].
-
-	title := String streamContents: [ :aStream |
-		collector messageListSize > 1 ifTrue: [
-			aStream
-				nextPut: $[;
-				print: collector messageListSize;
-				nextPutAll: '] ' ].
-		aStream nextPutAll: 'Actual Senders of '.
-		collector allImplementorsTitleOn: aStream ].
-
-	MethodSetWindow
-		openMessageList: collector messageList
-		label: title
-		types: aReceiverTypes
-		selector: aSentSelector ! !
+	self openActualSendersCollectedBy: collector! !
 
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 19/Feb/2019, 5:03:55 pm (UTC)'!
 browseAllActualmplementorsOf: aMethod
 
 	self browseAllActualImplementorsOf: aMethod selector for: aMethod methodClass
 ! !
+
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+openActualSendersCollectedBy: aSendersCollector
+
+	aSendersCollector messageListSize = 0 ifTrue: [
+		^PopUpMenu inform: ('There are no actual senders of ', aSendersCollector sentSelector, ' implemented at\', aSendersCollector sentImplementorsClasses asCommaStringAnd) withNewLines ].
+
+	MethodSetWindow
+		openMessageList: aSendersCollector messageList
+		label: aSendersCollector label
+		types: aSendersCollector sentImplementorsClasses
+		selector: aSendersCollector sentSelector! !
+
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+shouldContinueWhen: aSentSelector isNotImplementedIn: notImplementedClassNames
+
+	^self confirm: aSentSelector, ' is not implemented in: ', notImplementedClassNames asCommaStringAnd, '. Continue?'! !
 
 !AdditionalMethodState methodsFor: '*LiveTyping' stamp: 'HAW 27/Feb/2019, 10:31:04 pm (UTC)'!
 add: variableRawTypes to: anArrayOfRawTypes mapping: variableName to: variableTypeIndex in: variableNameToIndex
