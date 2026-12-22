@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:06 pm'!
-'Description Leave nil out of the actual senders when it does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:16 pm'!
+'Description Add failing test for nil not being left out of the actual senders when it is the only type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11804,6 +11804,19 @@ test28NilIsLeftOutOfTheActualSendersWhenItDoesNotUnderstandTheMessage
 	self
 		assert: collector sentImplementors asSet
 		equals: (Set with: TypeInfoRootTestClass >> #implementedOnRootOnly:)! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:14:16 am (UTC)'!
+test29NilIsNotLeftOutOfTheActualSendersWhenItIsTheOnlyType
+
+	| collector |
+
+	collector := MultiImplementorsActualMessageSendsCollector
+		of: #implementedOnRootOnly:
+		sentTo: (LiveType for: { UndefinedObject }).
+
+	self
+		assert: collector sentImplementors asSet
+		equals: (Set with: (NotImplementedMethod class: UndefinedObject selector: #implementedOnRootOnly:))! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
