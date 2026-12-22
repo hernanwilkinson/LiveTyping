@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:11:00 am'!
-'Description Add test for choosing the superclass as receiver type being for the actual senders of the method it implements'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:11:22 am'!
+'Description Browse the actual senders of a method not saved yet for the receiver type chosen from a menu'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2499,10 +2499,32 @@ finder
 		ifTrue: [ super finder ]
 		ifFalse: [ Smalltalk allActualLocalImplementorsOf: sentSelector sentTo: receiverLiveType ]! !
 
-!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 22/Dec/2026, 1:11:21 pm (UTC)'!
+browseActualOfChosenReceiverType
+
+	| options menu selectionIndex |
+
+	options := self receiverTypeOptions.
+	menu := PopUpMenu labelArray: (options collect: [ :anOption | anOption key ]).
+	selectionIndex := menu startUpWithCaption: self receiverTypeQuestion.
+
+	selectionIndex = 0 ifFalse: [ self browseActualSendersOf: (options at: selectionIndex) value ]! !
+
+!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 22/Dec/2026, 1:11:21 pm (UTC)'!
+browseActualSendersOf: aSentImplementor
+
+	| collector |
+
+	collector := MultiImplementorsActualMessageSendsCollector for: { aSentImplementor }.
+
+	Smalltalk openActualSendersCollectedBy: collector value! !
+
+!BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 22/Dec/2026, 1:11:21 pm (UTC)'!
 browseActualWithTypeInfoNoMatterIncompleteTypeInfo
 
-	Smalltalk browseActualSendersCollector: self collector! !
+	self shouldAskForReceiverType
+		ifTrue: [ self browseActualOfChosenReceiverType ]
+		ifFalse: [ Smalltalk browseActualSendersCollector: self collector ]! !
 
 !BrowseActualSenders methodsFor: 'browsing-private' stamp: 'HAW 1/Dec/2018, 1:56:12 pm (UTC)'!
 browseAll
