@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:36:41 pm'!
-'Description Collect the implementors and senders to refactor on a message send from the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:37:22 pm'!
+'Description Add test for nil not being a receiver type missing among the implementors when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11715,6 +11715,18 @@ test07ARefactoringOnAMessageSendCollectsTheImplementorsForTheLiveTypeOfItsReceiv
 	applier actualImplementorsAndSenders.
 
 	self assert: applier implementors asSet equals: (Set with: TypeInfoRootTestClass >> #implementedOnRootOnly:)! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:37:21 pm (UTC)'!
+test08NilIsNotAReceiverTypeMissingAmongTheImplementorsWhenItDoesNotUnderstandTheMessage
+
+	| receiverTypesConform |
+
+	self parameterOfSendToHasHeld: { TypeInfoRootTestClass. UndefinedObject }.
+	receiverTypesConform := ReceiverTypesOfMessageSendsConform
+		from: { self class >> #sendTo: }
+		to: { TypeInfoRootTestClass >> #implementedOnRootOnly: }.
+
+	self assert: receiverTypesConform value isEmpty! !
 
 !ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
 sendTo: anObject
