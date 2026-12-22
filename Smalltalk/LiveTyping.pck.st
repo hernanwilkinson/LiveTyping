@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:11:22 am'!
-'Description Browse the actual senders of a method not saved yet for the receiver type chosen from a menu'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:12:51 am'!
+'Description Add failing test for the ranges of the sends of a method not implemented in a class being the ones of the sends to that class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11871,6 +11871,17 @@ test29NilIsNotLeftOutOfTheActualSendersWhenItIsTheOnlyType
 		assert: collector sentImplementors asSet
 		equals: (Set with: (NotImplementedMethod class: UndefinedObject selector: #implementedOnRootOnly:))! !
 
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:12:51 pm (UTC)'!
+test30TheRangesOfTheSendsOfAMethodNotImplementedInAClassAreTheOnesOfTheSendsToThatClass
+
+	| sender ranges |
+
+	sender := self class >> #sendToSibling2AndRoot.
+
+	ranges := sender asMethodReference rangesOfSendsOfAll: { NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly: }.
+
+	self assert: ranges asArray equals: { self rangeOf: 'implementedOnRootOnly: 1' in: sender }! !
+
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
 
@@ -11906,6 +11917,21 @@ m3: anObject
 	"
 
 	^anObject + 2! !
+
+!ActualSendersTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 1:12:51 pm (UTC)'!
+rangeOf: aSourceCodeFragment in: aCompiledMethod
+
+	| start |
+
+	start := aCompiledMethod sourceCode asString findString: aSourceCodeFragment.
+
+	^start to: start + aSourceCodeFragment size - 1! !
+
+!ActualSendersTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 1:12:51 pm (UTC)'!
+sendToSibling2AndRoot
+
+	TypeInfoSibling2TestClass new implementedOnRootOnly: 1.
+	TypeInfoRootTestClass new implementedOnRootOnly: 2! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 14/Mar/2019, 7:19:27 pm (UTC)'!
 setUp
