@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:10:12 am'!
-'Description Share the description of where a message is not implemented between the two questions of the actual senders'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:10:30 am'!
+'Description Add failing test for the receiver type being the class of the method or the superclass that implements it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12481,6 +12481,19 @@ test15TheQuestionForTheReceiverTypeTellsWhereTheMethodIsNotImplemented
 		assert: browser receiverTypeQuestion
 		equals: 'implementedOnRootOnly: is not implemented in: TypeInfoSibling2TestClass.
 Browse the senders when the receiver''s type is:'! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:10:30 pm (UTC)'!
+test16TheReceiverTypeCanBeTheClassOfTheMethodOrTheSuperclassThatImplementsIt
+
+	| browser |
+
+	browser := self sendersBrowserOnTheSelectorOf: 'implementedOnRootOnly: p1' notSavedIn: TypeInfoSibling2TestClass.
+
+	self
+		assert: (browser receiverTypeOptions collect: [ :anOption | anOption key ])
+		equals: {
+			'TypeInfoSibling2TestClass, where it is not implemented yet'.
+			'TypeInfoRootTestClass, the superclass that implements it' }! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
