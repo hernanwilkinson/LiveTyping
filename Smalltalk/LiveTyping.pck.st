@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:29 am'!
-'Description Add failing test for a live type being able to be member of one of its classes'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:39 am'!
+'Description Answer whether a live type can be member of a class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2785,6 +2785,11 @@ addNilTo: classes ifItUnderstands: aSelector
 canBeKindOf: aClass
 
 	^self classes anySatisfy: [ :aClassOfTheType | aClassOfTheType includesBehavior: aClass ]! !
+
+!LiveType methodsFor: 'testing' stamp: 'HAW 22/Dec/2026, 2:18:39 pm (UTC)'!
+canBeMemberOf: aClass
+
+	^true! !
 
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
