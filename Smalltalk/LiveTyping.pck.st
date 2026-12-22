@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:35:02 pm'!
-'Description Add failing test for nil being left out of the implementors to refactor when it does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:35:15 pm'!
+'Description Leave nil out of the implementors to refactor when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2801,6 +2801,11 @@ canBeMemberOf: aClass
 
 	^self classes includes: aClass! !
 
+!LiveType methodsFor: 'refactoring' stamp: 'HAW 22/Dec/2026, 3:35:15 pm (UTC)'!
+classesToRefactorImplementorsOf: aSelector
+
+	^self classes! !
+
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
 
@@ -3240,6 +3245,11 @@ classesToFindImplementorsOf: aSelector
 classesToFindSendersOf: aSelector
 
 	^type addNilTo: (type classesToFindSendersOf: aSelector) ifItUnderstands: aSelector! !
+
+!NilableLiveType methodsFor: 'refactoring' stamp: 'HAW 22/Dec/2026, 3:35:15 pm (UTC)'!
+classesToRefactorImplementorsOf: aSelector
+
+	^type addNilTo: (type classesToRefactorImplementorsOf: aSelector) ifItUnderstands: aSelector! !
 
 !NilableLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 11:06:18 pm (UTC)'!
 of: aLiveType
@@ -18870,12 +18880,12 @@ addActualImplementorsOf: anOldSelector in: aPotentialClassToRefactor to: impleme
 		andActualSendersTo: senders
 		inSystem: aSystem ! !
 
-!ScopedRefactoring class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 3:34:27 pm (UTC)'!
+!ScopedRefactoring class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 3:35:15 pm (UTC)'!
 addActualImplementorsOf: anOldSelector sentTo: aLiveType to: implementors andActualSendersTo: senders inSystem: aSystem
 
 	self
 		addActualImplementorsOf: anOldSelector
-		forTypes: aLiveType classes
+		forTypes: (aLiveType classesToRefactorImplementorsOf: anOldSelector)
 		to: implementors
 		andActualSendersTo: senders
 		inSystem: aSystem! !
