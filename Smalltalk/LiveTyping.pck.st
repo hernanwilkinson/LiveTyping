@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:11:12 pm'!
-'Description Rename BrowseActualImplementorsTest to BrowseActualSelectorsTest to test the actual senders in it too'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:11:29 pm'!
+'Description Add failing test for the actual senders with the cursor on the selector of a method not saved yet being the ones of that method in its class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12218,6 +12218,23 @@ test07ActualLocalImplementorsWithTheCursorOnTheSelectorOfTheMethodAreItsActualIm
 	self
 		assert: browser finder label
 		equals: 'Actual Implementors of sendTo: in <', self class name, '>'! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:11:29 am (UTC)'!
+test08ActualSendersWithTheCursorOnTheSelectorOfAMethodNotSavedYetAreTheOnesOfThatMethodInItsClass
+
+	| browser |
+
+	browser := BrowseActualSenders
+		of: (TypeInfoSibling2TestClass methodNodeFor: 'implementedOnRootOnly: p1' noPattern: false)
+		definedIn: TypeInfoSibling2TestClass
+		withCursorAt: 1
+		in: Morph new.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser collector sentImplementors asSet
+		equals: (Set with: (NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly:))! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
