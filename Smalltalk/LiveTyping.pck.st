@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:12:20 pm'!
-'Description Collect the actual senders of a send under the cursor from the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:12:37 pm'!
+'Description Add test for a send to an instance of a class being a sure send of a method not implemented in that class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11709,6 +11709,13 @@ test22ActualSendersDoesNotHangWhenReceiverIsTempVarInMethodWithoutTypes
 
 
 	! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:12:37 am (UTC)'!
+test23ASendToAnInstanceOfAClassIsASureSendOfAMethodNotImplementedInThatClass
+
+	TypeInfoSibling2TestClass new implementedOnRootOnly: 1.
+
+	self assert: (self class>>thisContext selector doesOnlySurelySend: (NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly:))! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
