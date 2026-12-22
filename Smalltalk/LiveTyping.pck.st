@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:12:47 pm'!
-'Description Add test for a send to an instance of the superclass not being a sure send of a method not implemented in a class'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:06 pm'!
+'Description Add failing test for the actual senders of a message sent to related classes being the ones of the method their common superclass runs'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11727,6 +11727,19 @@ test24ASendToAnInstanceOfTheSuperclassIsNotASureSendOfAMethodNotImplementedInACl
 	sendersCollector := self class>>thisContext selector actualSendersOf: (NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly:).
 
 	self deny: sendersCollector hasSureMessageSends! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:13:06 am (UTC)'!
+test25ActualSendersOfAMessageSentToRelatedClassesAreTheOnesOfTheMethodTheirCommonSuperclassRuns
+
+	| collector |
+
+	collector := MultiImplementorsActualMessageSendsCollector
+		of: #implementedOnAll:
+		sentTo: (LiveType for: { TypeInfoSibling1TestClass. TypeInfoSibling2TestClass }).
+
+	self
+		assert: collector sentImplementors asSet
+		equals: (Set with: TypeInfoRootTestClass >> #implementedOnAll:)! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
