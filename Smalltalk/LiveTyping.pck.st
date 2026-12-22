@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:17:49 am'!
-'Description Answer whether a live type can be kind of a class'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:00 am'!
+'Description Add failing test for a live type not being able to be kind of a class none of its classes inherits from'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13121,6 +13121,11 @@ test36LiveTypeOfTheInstanceTypeIsTheInstanceType
 test37ALiveTypeCanBeKindOfASuperclassOfOneOfItsClasses
 
 	self assert: ((LiveType for: { SmallInteger. String }) canBeKindOf: Integer)! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 2:18:00 pm (UTC)'!
+test38ALiveTypeCanNotBeKindOfAClassNoneOfItsClassesInheritsFrom
+
+	self deny: ((LiveType for: { SmallInteger. String }) canBeKindOf: Date)! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
