@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:51 pm'!
-'Description Add test for the implementors to refactor for a message sent to a class and nil being also the ones of nil when it understands it'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:35:02 pm'!
+'Description Add failing test for nil being left out of the implementors to refactor when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11635,6 +11635,15 @@ test03ImplementorsToRefactorForAMessageSentToAClassAndNilAreAlsoTheOnesOfNilWhen
 	self
 		assert: implementors
 		equals: (Set with: Array >> #addType:ifFull: with: UndefinedObject >> #addType:ifFull:)! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:35:02 pm (UTC)'!
+test04NilIsLeftOutOfTheImplementorsToRefactorWhenItDoesNotUnderstandTheMessage
+
+	| implementors |
+
+	implementors := self implementorsToRefactorOf: #implementedOnRootOnly: sentTo: { TypeInfoRootTestClass. UndefinedObject }.
+
+	self assert: implementors equals: (Set with: TypeInfoRootTestClass >> #implementedOnRootOnly:)! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
