@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:36:10 pm'!
-'Description Add failing test for a refactoring on a message send collecting the implementors for the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:36:41 pm'!
+'Description Collect the implementors and senders to refactor on a message send from the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19051,24 +19051,24 @@ actualImplementorsAndSendersWhenNotOnMessageSend
 		andActualSendersTo: senders
 		inSystem: Smalltalk! !
 
-!ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 2/Jan/2020, 10:10:53 am (UTC)'!
+!ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 3:36:27 pm (UTC)'!
 actualImplementorsAndSendersWhenOnMessageSend
 
-	| incompleteTypeInfo receiverTypes |
+	| incompleteTypeInfo receiverLiveType |
 
 	incompleteTypeInfo := Set new.
-	receiverTypes := self messageNode receiverOrCascadeReceiver
-		typesIn: selectedClass>>self selectedSelector addingIncompleteTypeInfoTo: incompleteTypeInfo.
+	receiverLiveType := self messageNode receiverOrCascadeReceiver
+		liveTypeIn: selectedClass>>self selectedSelector addingIncompleteTypeInfoTo: incompleteTypeInfo.
 
-	receiverTypes isEmpty ifTrue: [ self canNotRefactorWithoutTypeInfo ].
+	receiverLiveType classes isEmpty ifTrue: [ self canNotRefactorWithoutTypeInfo ].
 	incompleteTypeInfo notEmpty ifTrue: [ self canNotRefactorWithIncompleteTypeInfo ].
 
 	self refactoringClass
 		addActualImplementorsOf: oldSelector
-		forTypes: receiverTypes
+		sentTo: receiverLiveType
 		to: implementors
 		andActualSendersTo: senders
-		inSystem: Smalltalk ! !
+		inSystem: Smalltalk! !
 
 !ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2019, 5:42:40 pm (UTC)'!
 filterSenders
