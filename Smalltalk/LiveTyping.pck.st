@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:12:51 am'!
-'Description Add failing test for the ranges of the sends of a method not implemented in a class being the ones of the sends to that class'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:13:03 am'!
+'Description Answer the ranges of the sends of the methods that were sent, implemented or not'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17493,6 +17493,22 @@ sureMessageSendsRangesOf: aSentSelector whenSendTo: aReceiverTypes
 
 	^ranges ! !
 
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:13:03 pm (UTC)'!
+sureMessageSendsRangesOfAll: sentImplementors
+
+	| methodNode ranges |
+
+	methodNode := self methodNode.
+	ranges := Set new.
+
+	sentImplementors do: [ :anImplementor | | collector |
+		collector := ActualMessageSendsCollector in: self of: anImplementor.
+		methodNode accept: collector.
+		collector sureMessageSends do: [ :aMessageSend |
+			ranges add: (methodNode rangeForNode: aMessageSend ifAbsent: [ self error: 'Should not happen' ]) ] ].
+
+	^ranges! !
+
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 27/Mar/2019, 2:03:42 pm (UTC)'!
 typeAnnotationsHolder
 
@@ -18640,6 +18656,15 @@ rangesOf: aSentSelector whenSendTo: aReceiverTypes
 	compiledMethod := self compiledMethodIfAbsent: [ ^#() ].
 	^compiledMethod sureMessageSendsRangesOf: aSentSelector whenSendTo: aReceiverTypes
 ! !
+
+!MethodReference methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:13:03 pm (UTC)'!
+rangesOfSendsOfAll: sentImplementors
+
+	| compiledMethod |
+
+	compiledMethod := self compiledMethodIfAbsent: [ ^#() ].
+
+	^compiledMethod sureMessageSendsRangesOfAll: sentImplementors! !
 
 !MethodReference methodsFor: '*LiveTyping' stamp: 'HAW 18/Jul/2019, 8:10:59 pm (UTC)'!
 sourceCodeRange
