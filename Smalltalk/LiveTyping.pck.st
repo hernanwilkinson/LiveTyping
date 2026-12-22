@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:14:39 am'!
-'Description Highlight in an actual sender the sends of the methods that were sent, instead of looking them up from types'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:14:58 am'!
+'Description Extract the methods a collection of classes runs for a selector'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17174,6 +17174,13 @@ commonSuperclass
 		inject: aClass
 		into: [ :commonSuperclass :anotherClass | commonSuperclass commonSuperclassWith: anotherClass ]! !
 
+!Collection methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:14:56 pm (UTC)'!
+implementorsLookedUpFor: aSelector
+
+	^self
+		select: [ :aClass | aClass canUnderstand: aSelector ]
+		thenCollect: [ :aClass | aClass lookupSelector: aSelector ]! !
+
 !Collection methodsFor: '*LiveTyping' stamp: 'HAW 12/Sep/2026, 11:06:58 pm (UTC)'!
 includesNil
 
@@ -17499,16 +17506,10 @@ returnTypes
 
 	^self returnTypeInfo types! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:13:18 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:14:56 pm (UTC)'!
 sureMessageSendsRangesOf: aSentSelector whenSendTo: aReceiverTypes
 
-	| sentImplementors |
-
-	sentImplementors := aReceiverTypes
-		select: [ :aReceiverType | aReceiverType canUnderstand: aSentSelector ]
-		thenCollect: [ :aReceiverType | aReceiverType lookupSelector: aSentSelector ].
-
-	^self sureMessageSendsRangesOfAll: sentImplementors! !
+	^self sureMessageSendsRangesOfAll: (aReceiverTypes implementorsLookedUpFor: aSentSelector)! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:13:03 pm (UTC)'!
 sureMessageSendsRangesOfAll: sentImplementors
@@ -18395,19 +18396,13 @@ openMessageList: messageList label: labelString sentImplementors: sentImplemento
 
 	^self open: messageSet label: labelString! !
 
-!MethodSetWindow class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:14:20 pm (UTC)'!
+!MethodSetWindow class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:14:56 pm (UTC)'!
 openMessageList: messageList label: labelString types: aReceiverTypes selector: aSentSelector
-
-	| sentImplementors |
-
-	sentImplementors := aReceiverTypes
-		select: [ :aReceiverType | aReceiverType canUnderstand: aSentSelector ]
-		thenCollect: [ :aReceiverType | aReceiverType lookupSelector: aSentSelector ].
 
 	^self
 		openMessageList: messageList
 		label: labelString
-		sentImplementors: sentImplementors
+		sentImplementors: (aReceiverTypes implementorsLookedUpFor: aSentSelector)
 		selector: aSentSelector! !
 
 !ChangeSelectorSendersStepWindow methodsFor: '*LiveTyping' stamp: 'HAW 28/Mar/2019, 9:48:53 pm (UTC)'!
