@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:20:34 am'!
-'Description Tell the sure message sends from the possible ones with the live type of the receiver'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:16 pm'!
+'Description Add failing test for the implementors to refactor for a message sent to a class being its actual implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1070,6 +1070,16 @@ TestCase subclass: #ActualImplementorsTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'ActualImplementorsTest class' category: #'LiveTyping-Tests'!
 ActualImplementorsTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #ActualScopeRefactoringTest category: #'LiveTyping-Tests'!
+TestCase subclass: #ActualScopeRefactoringTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-Tests'!
+!classDefinition: 'ActualScopeRefactoringTest class' category: #'LiveTyping-Tests'!
+ActualScopeRefactoringTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #ActualSendersTest category: #'LiveTyping-Tests'!
@@ -11575,6 +11585,30 @@ assertImplementorsOf: anImplementorsFinder are: expectedImplementors
 
 !ActualImplementorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 7:02:15 pm (UTC)'!
 implementedOnRootAndActualImplementorsTest! !
+
+!ActualScopeRefactoringTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 3:34:16 pm (UTC)'!
+implementorsToRefactorOf: aSelector sentTo: aCollectionOfClasses
+
+	| implementors |
+
+	implementors := Set new.
+	RenameSelectorWithActualScope
+		addActualImplementorsOf: aSelector
+		sentTo: (LiveType for: aCollectionOfClasses)
+		to: implementors
+		andActualSendersTo: OrderedCollection new
+		inSystem: Smalltalk.
+
+	^implementors! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:34:16 pm (UTC)'!
+test01ImplementorsToRefactorForAMessageSentToAClassAreItsActualImplementors
+
+	| implementors |
+
+	implementors := self implementorsToRefactorOf: #implementedOnRootOnly: sentTo: { TypeInfoSibling1TestClass }.
+
+	self assert: implementors equals: (Set with: TypeInfoRootTestClass >> #implementedOnRootOnly:)! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
