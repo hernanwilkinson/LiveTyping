@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:39:28 pm'!
-'Description Look for the implementors to inline from a message send in the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:42:02 pm'!
+'Description Choose the send to self in the test of the implementors to inline, which now depend on the receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10295,13 +10295,12 @@ applierInActualScopeInlining: aSelector of: aClass
 
 	^applier! !
 
-!InlineMethodWithActualScopeApplierTest methodsFor: 'test support' stamp: 'HAW 25/Sep/2026, 7:44:03 pm (UTC)'!
-applierInActualScopeInliningTheSendOf: aSelector in: aSendingSelector of: aClass
+!InlineMethodWithActualScopeApplierTest methodsFor: 'test support' stamp: 'HAW 22/Dec/2026, 3:41:35 pm (UTC)'!
+applierInActualScopeInliningTheSend: aSendReference
 
-	| applier sendReference |
+	| applier |
 
-	sendReference := (InlineMethod findReferencesToSelector: aSelector in: (MethodReference class: aClass selector: aSendingSelector)) anyOne.
-	applier := InlineMethodWithActualScopeApplier on: nil forMessageSend: sendReference.
+	applier := InlineMethodWithActualScopeApplier on: nil forMessageSend: aSendReference.
 	applier instVarNamed: 'scopeChoice' put: (applier scopeOptionLabels indexOf: 'Actual Scope').
 	applier instVarNamed: 'shouldInlineTriggeringMessageSendOnly' put: false.
 	applier
@@ -10334,14 +10333,20 @@ compileClassesSendingTheSelectorToInline
 
 	^classToRefactor! !
 
-!InlineMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 25/Sep/2026, 7:43:37 pm (UTC)'!
+!InlineMethodWithActualScopeApplierTest methodsFor: 'test support' stamp: 'HAW 22/Dec/2026, 3:41:35 pm (UTC)'!
+sendsOf: aSelector in: aSendingSelector of: aClass
+
+	^InlineMethod findReferencesToSelector: aSelector in: (MethodReference class: aClass selector: aSendingSelector)! !
+
+!InlineMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:41:35 pm (UTC)'!
 test01TheImplementorsInTheActualScopeAreTheOnesTheSendsReallyReached
 
-	| classToRefactor applier |
+	| classToRefactor sendToSelf applier |
 
 	classToRefactor := self compileClassesSendingTheSelectorToInline.
+	sendToSelf := (self sendsOf: #m1 in: #m2 of: classToRefactor) detect: [ :aSend | aSend messageNode receiver referencesSelf ].
 
-	applier := self applierInActualScopeInliningTheSendOf: #m1 in: #m2 of: classToRefactor.
+	applier := self applierInActualScopeInliningTheSend: sendToSelf.
 
 	self assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass ]) asArray equals: { classToRefactor }! !
 
@@ -10357,7 +10362,7 @@ test02TheSendsInTheActualScopeAreTheOnesThatReallyReachedTheClass
 	self assert: applier messageSendsToInline size equals: 1.
 	self assert: applier messageSendsToInline anyOne messageNode receiver referencesSelf! !
 
-!InlineMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:38:51 pm (UTC)'!
+!InlineMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:41:35 pm (UTC)'!
 test03TheImplementorsWhenInliningASendAreTheOnesOfTheLiveTypeOfItsReceiver
 
 	| classToRefactor applier |
@@ -10365,7 +10370,7 @@ test03TheImplementorsWhenInliningASendAreTheOnesOfTheLiveTypeOfItsReceiver
 	classToRefactor := self compileClassesSendingTheSelectorToInline.
 	classToRefactor compile: 'm3 ^', self classOfOtherImplementorName, ' new m1'.
 
-	applier := self applierInActualScopeInliningTheSendOf: #m1 in: #m3 of: classToRefactor.
+	applier := self applierInActualScopeInliningTheSend: (self sendsOf: #m1 in: #m3 of: classToRefactor) anyOne.
 
 	self
 		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass name ]) asArray
