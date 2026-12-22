@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:16 pm'!
-'Description Collect the actual senders of a message sent to related classes from the method their common superclass runs'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:28 pm'!
+'Description Add failing test for the actual senders of a message the common superclass does not understand being the ones of the method each class runs'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11750,6 +11750,21 @@ test25ActualSendersOfAMessageSentToRelatedClassesAreTheOnesOfTheMethodTheirCommo
 	self
 		assert: collector sentImplementors asSet
 		equals: (Set with: TypeInfoRootTestClass >> #implementedOnAll:)! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:13:28 am (UTC)'!
+test26ActualSendersOfAMessageTheCommonSuperclassDoesNotUnderstandAreTheOnesOfTheMethodEachClassRuns
+
+	| collector |
+
+	collector := MultiImplementorsActualMessageSendsCollector
+		of: #implementedOnSibling1AndSibling2:
+		sentTo: (LiveType for: { TypeInfoSibling1TestClass. TypeInfoSibling2TestClass }).
+
+	self
+		assert: collector sentImplementors asSet
+		equals: (Set
+			with: TypeInfoSibling1TestClass >> #implementedOnSibling1AndSibling2:
+			with: TypeInfoSibling2TestClass >> #implementedOnSibling1AndSibling2:)! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
