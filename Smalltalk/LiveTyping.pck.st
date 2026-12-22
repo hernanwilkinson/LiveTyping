@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:46 pm'!
-'Description Add test for the actual senders of a message sent to a class and nil being also the ones of the method nil runs when it understands it'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:56 pm'!
+'Description Add failing test for nil being left out of the actual senders when it does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11780,6 +11780,19 @@ test27ActualSendersOfAMessageSentToAClassAndNilAreAlsoTheOnesOfTheMethodNilRunsW
 	self
 		assert: collector sentImplementors asSet
 		equals: (Set with: Array >> #addType:ifFull: with: UndefinedObject >> #addType:ifFull:)! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:13:56 am (UTC)'!
+test28NilIsLeftOutOfTheActualSendersWhenItDoesNotUnderstandTheMessage
+
+	| collector |
+
+	collector := MultiImplementorsActualMessageSendsCollector
+		of: #implementedOnRootOnly:
+		sentTo: (LiveType for: { TypeInfoRootTestClass. UndefinedObject }).
+
+	self
+		assert: collector sentImplementors asSet
+		equals: (Set with: TypeInfoRootTestClass >> #implementedOnRootOnly:)! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
