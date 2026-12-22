@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:31 pm'!
-'Description Collect the actual senders from nil when it is the only type, even if it does not understand the message'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:14:44 pm'!
+'Description Share between the actual implementors and senders when nil is one more class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2707,17 +2707,6 @@ classesToFindImplementorsOf: aSelector
 
 	^self classes! !
 
-!LiveType methodsFor: 'implementors - private' stamp: 'HAW 21/Dec/2026, 7:03:37 pm (UTC)'!
-nilableClassesToFindImplementorsOf: aSelector
-
-	| classes |
-
-	classes := self classesToFindImplementorsOf: aSelector.
-
-	^(UndefinedObject canUnderstand: aSelector)
-		ifTrue: [ classes copyWith: UndefinedObject ]
-		ifFalse: [ classes ]! !
-
 !LiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:13:16 am (UTC)'!
 classesToFindSendersOf: aSelector
 
@@ -2932,11 +2921,6 @@ withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anU
 withNilableCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
 
 	^aCommonSuperclassBlock value: UndefinedObject value: { UndefinedObject }! !
-
-!EmptyLiveType methodsFor: 'implementors - private' stamp: 'HAW 21/Dec/2026, 7:03:37 pm (UTC)'!
-nilableClassesToFindImplementorsOf: aSelector
-
-	^{ UndefinedObject }! !
 
 !EmptyLiveType methodsFor: 'nil - private' stamp: 'HAW 22/Dec/2026, 12:14:31 am (UTC)'!
 addNilTo: classes ifItUnderstands: aSelector
@@ -3165,10 +3149,10 @@ withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anU
 		ifNone: aNoneBlock
 		ifUnknown: anUnknownBlock! !
 
-!NilableLiveType methodsFor: 'implementors' stamp: 'HAW 21/Dec/2026, 7:03:37 pm (UTC)'!
+!NilableLiveType methodsFor: 'implementors' stamp: 'HAW 22/Dec/2026, 12:14:44 am (UTC)'!
 classesToFindImplementorsOf: aSelector
 
-	^type nilableClassesToFindImplementorsOf: aSelector! !
+	^type addNilTo: (type classesToFindImplementorsOf: aSelector) ifItUnderstands: aSelector! !
 
 !NilableLiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:14:31 am (UTC)'!
 classesToFindSendersOf: aSelector
