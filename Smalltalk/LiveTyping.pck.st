@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:49 am'!
-'Description Add failing test for a live type not being able to be member of a superclass of its classes'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:59 am'!
+'Description Answer that a live type can be member of a class only when it is one of its classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2786,10 +2786,10 @@ canBeKindOf: aClass
 
 	^self classes anySatisfy: [ :aClassOfTheType | aClassOfTheType includesBehavior: aClass ]! !
 
-!LiveType methodsFor: 'testing' stamp: 'HAW 22/Dec/2026, 2:18:39 pm (UTC)'!
+!LiveType methodsFor: 'testing' stamp: 'HAW 22/Dec/2026, 2:18:59 pm (UTC)'!
 canBeMemberOf: aClass
 
-	^true! !
+	^self classes includes: aClass! !
 
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
