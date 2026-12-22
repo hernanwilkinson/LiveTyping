@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:06 pm'!
-'Description Add failing test for the actual senders of a message sent to related classes being the ones of the method their common superclass runs'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:16 pm'!
+'Description Collect the actual senders of a message sent to related classes from the method their common superclass runs'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1597,12 +1597,12 @@ for: sentImplementors
 
 	^self new initializeFor: sentImplementors ! !
 
-!MultiImplementorsActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 22/Dec/2026, 12:12:18 am (UTC)'!
+!MultiImplementorsActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 22/Dec/2026, 12:13:16 am (UTC)'!
 of: aSentSelector sentTo: aLiveType
 
 	| sentImplementors |
 
-	sentImplementors := aLiveType classes collect: [ :aClass |
+	sentImplementors := (aLiveType classesToFindSendersOf: aSentSelector) collect: [ :aClass |
 		aClass
 			lookupSelector: aSentSelector
 			ifAbsent: [ NotImplementedMethod class: aClass selector: aSentSelector ] ].
@@ -2718,6 +2718,11 @@ nilableClassesToFindImplementorsOf: aSelector
 		ifTrue: [ classes copyWith: UndefinedObject ]
 		ifFalse: [ classes ]! !
 
+!LiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:13:16 am (UTC)'!
+classesToFindSendersOf: aSelector
+
+	^self classes! !
+
 !LiveType class methodsFor: 'instance creation' stamp: 'HAW 18/Dec/2026, 7:22:49 pm (UTC)'!
 for: aCollectionOfTypes
 
@@ -3002,6 +3007,11 @@ withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anU
 
 !CommonSuperclassLiveType methodsFor: 'implementors' stamp: 'HAW 21/Dec/2026, 7:01:57 pm (UTC)'!
 classesToFindImplementorsOf: aSelector
+
+	^{ commonSuperclass }! !
+
+!CommonSuperclassLiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:13:16 am (UTC)'!
+classesToFindSendersOf: aSelector
 
 	^{ commonSuperclass }! !
 
