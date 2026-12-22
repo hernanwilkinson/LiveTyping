@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:57 am'!
-'Description Tell where the method is not implemented when asking for the receiver type'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:10:12 am'!
+'Description Share the description of where a message is not implemented between the two questions of the actual senders'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1658,6 +1658,11 @@ on: sentSelector forAll: types whenSomeAreNotImplemented: notImplementedBlock wh
 
 	^self for: sentImplementors ! !
 
+!MultiImplementorsActualMessageSendsCollector class methodsFor: 'descriptions' stamp: 'HAW 22/Dec/2026, 1:10:12 pm (UTC)'!
+descriptionOf: aSentSelector notImplementedIn: classNames
+
+	^aSentSelector, ' is not implemented in: ', classNames asCommaStringAnd, '.'! !
+
 !ReceiverTypesOfMessageSendsConform methodsFor: 'initialization' stamp: 'HAW 14/Mar/2019, 1:06:46 pm (UTC)'!
 initializeFrom: aCollectionOfSenders to: aCollectionOfImplementors
 
@@ -2521,10 +2526,16 @@ collector
 		ifTrue: [ MultiImplementorsActualMessageSendsCollector for: { methodToLookUp } ]
 		ifFalse: [ MultiImplementorsActualMessageSendsCollector of: sentSelector sentTo: receiverLiveType ]! !
 
-!BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:09:57 pm (UTC)'!
+!BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:10:12 pm (UTC)'!
 receiverTypeQuestion
 
-	^sentSelector, ' is not implemented in: ', class name, '.
+	| description |
+
+	description := MultiImplementorsActualMessageSendsCollector
+		descriptionOf: sentSelector
+		notImplementedIn: { class name }.
+
+	^description, '
 Browse the senders when the receiver''s type is:'! !
 
 !BrowseActualSenders methodsFor: 'receiver type' stamp: 'HAW 22/Dec/2026, 1:09:34 pm (UTC)'!
@@ -17608,10 +17619,16 @@ openActualSendersCollectedBy: aSendersCollector
 		types: aSendersCollector sentImplementorsClasses
 		selector: aSendersCollector sentSelector! !
 
-!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:10:12 pm (UTC)'!
 shouldContinueWhen: aSentSelector isNotImplementedIn: notImplementedClassNames
 
-	^self confirm: aSentSelector, ' is not implemented in: ', notImplementedClassNames asCommaStringAnd, '. Continue?'! !
+	| description |
+
+	description := MultiImplementorsActualMessageSendsCollector
+		descriptionOf: aSentSelector
+		notImplementedIn: notImplementedClassNames.
+
+	^self confirm: description, ' Continue?'! !
 
 !AdditionalMethodState methodsFor: '*LiveTyping' stamp: 'HAW 27/Feb/2019, 10:31:04 pm (UTC)'!
 add: variableRawTypes to: anArrayOfRawTypes mapping: variableName to: variableTypeIndex in: variableNameToIndex
