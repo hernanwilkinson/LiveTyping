@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:38:02 pm'!
-'Description Check the receiver types of the message sends to refactor with the live type of each receiver'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:38:34 pm'!
+'Description Highlight the senders to refactor from the implementors being changed'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -18616,7 +18616,7 @@ remove
 	selected := model selection.
 	selected ifNotNil: [ selected isValid ifTrue: [ super remove ]]! !
 
-!ChangeSelectorSendersStepWindow class methodsFor: '*LiveTyping' stamp: 'HAW 17/Aug/2019, 2:19:04 pm (UTC)'!
+!ChangeSelectorSendersStepWindow class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 3:38:20 pm (UTC)'!
 openForActualScopeFrom: aChangeSelectorWithActualScopeApplier
 
 	| window label |
@@ -18626,7 +18626,7 @@ openForActualScopeFrom: aChangeSelectorWithActualScopeApplier
 	window := self
 		openMessageList: (self methodReferencesOf: aChangeSelectorWithActualScopeApplier senders)
 		label: label
-		types: aChangeSelectorWithActualScopeApplier receiverTypes
+		sentImplementors: aChangeSelectorWithActualScopeApplier implementors
 		selector: aChangeSelectorWithActualScopeApplier oldSelector.
 
 	window initializeFrom: aChangeSelectorWithActualScopeApplier.
@@ -19120,11 +19120,6 @@ isWithPossibleMessageSends
 messageNode
 
 	self subclassResponsibility ! !
-
-!ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 18/Aug/2019, 1:15:54 am (UTC)'!
-receiverTypes
-
-	^implementors collect: [ :anImplementor | anImplementor methodClass ]! !
 
 !ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 17/Aug/2019, 11:39:15 pm (UTC)'!
 selectedSelector
