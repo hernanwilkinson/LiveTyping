@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:38:53 pm'!
-'Description Add failing test for the implementors when inlining a send being the ones of the live type of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:39:28 pm'!
+'Description Look for the implementors to inline from a message send in the live type of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -8463,6 +8463,17 @@ addActualImplementorsOf: aSelectorToInline in: aPotentialClassToRefactor to: imp
 		andActualMessageSendsTo: messageSends
 		inSystem: aSystem ! !
 
+!InlineMethodWithActualScope class methodsFor: 'implementors and senders' stamp: 'HAW 22/Dec/2026, 3:39:23 pm (UTC)'!
+addActualImplementorsOf: aSelectorToInline sentTo: aLiveType to: implementors
+	andActualMessageSendsTo: messageSends inSystem: aSystem
+
+	self
+		addActualImplementorsOf: aSelectorToInline
+		forTypes: (aLiveType classesToRefactorImplementorsOf: aSelectorToInline)
+		to: implementors
+		andActualMessageSendsTo: messageSends
+		inSystem: aSystem! !
+
 !InlineMethodWithActualScope class methodsFor: 'implementors and senders' stamp: 'HAW 27/Jul/2023, 7:47:26 pm (UTC)'!
 findReferencesToSelector: aSelectorToInline in: aMethodReference whenSentTo: receiverTypes
 
@@ -9026,16 +9037,43 @@ valueHandlingRefactoringExceptions: aBlock
 			on: CanNotChangeSelectorWithNotIncludedTypes
 			do: [ :anError | self handleCanNotChangeSelectorWithNotIncludedTypes: anError ]]! !
 
-!InlineMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 25/Sep/2026, 7:43:37 pm (UTC)'!
+!InlineMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 22/Dec/2026, 3:39:23 pm (UTC)'!
 actualImplementorsAndMessageSends
+
+	self isOnMessageSend
+		ifTrue: [ self actualImplementorsAndMessageSendsWhenOnMessageSend ]
+		ifFalse: [ self actualImplementorsAndMessageSendsWhenNotOnMessageSend ].
+	self filterSenders! !
+
+!InlineMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 22/Dec/2026, 3:39:23 pm (UTC)'!
+actualImplementorsAndMessageSendsWhenNotOnMessageSend
 
 	self refactoringClass
 		addActualImplementorsOf: selectorToInline
 		in: selectedClass
 		to: self collectionToAddimplementorsTo
 		andActualMessageSendsTo: self collectionToAddSendersTo
-		inSystem: Smalltalk.
-	self filterSenders! !
+		inSystem: Smalltalk! !
+
+!InlineMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 22/Dec/2026, 3:39:23 pm (UTC)'!
+actualImplementorsAndMessageSendsWhenOnMessageSend
+
+	| incompleteTypeInfo receiverLiveType |
+
+	incompleteTypeInfo := Set new.
+	receiverLiveType := triggeringMessageSend messageNode receiverOrCascadeReceiver
+		liveTypeIn: triggeringMessageSend compiledMethod
+		addingIncompleteTypeInfoTo: incompleteTypeInfo.
+
+	receiverLiveType classes isEmpty ifTrue: [ self canNotRefactorWithoutTypeInfo ].
+	incompleteTypeInfo notEmpty ifTrue: [ self canNotRefactorWithIncompleteTypeInfo ].
+
+	self refactoringClass
+		addActualImplementorsOf: selectorToInline
+		sentTo: receiverLiveType
+		to: self collectionToAddimplementorsTo
+		andActualMessageSendsTo: self collectionToAddSendersTo
+		inSystem: Smalltalk! !
 
 !InlineMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 25/Sep/2026, 7:42:49 pm (UTC)'!
 calculateImplementorsAndSenders
