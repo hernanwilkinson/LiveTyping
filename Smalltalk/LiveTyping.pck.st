@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:13:03 am'!
-'Description Answer the ranges of the sends of the methods that were sent, implemented or not'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:13:23 am'!
+'Description Answer the ranges of the sends to some types from the ones of the methods those types run'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17475,23 +17475,16 @@ returnTypes
 
 	^self returnTypeInfo types! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 4/Jun/2019, 12:29:06 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:13:18 pm (UTC)'!
 sureMessageSendsRangesOf: aSentSelector whenSendTo: aReceiverTypes
 
-	| methodNode collector implementor ranges |
+	| sentImplementors |
 
-	methodNode := self methodNode.
-	ranges := Set new.
+	sentImplementors := aReceiverTypes
+		select: [ :aReceiverType | aReceiverType canUnderstand: aSentSelector ]
+		thenCollect: [ :aReceiverType | aReceiverType lookupSelector: aSentSelector ].
 
-	aReceiverTypes do: [ :aReceiverType |
-		implementor := aReceiverType lookupSelector: aSentSelector.
-		implementor ifNotNil: [
-			collector := ActualMessageSendsCollector in: self of: implementor.
-			methodNode accept: collector.
-			collector sureMessageSends do: [ :aMessageSend | ranges add: (
-				methodNode rangeForNode: aMessageSend ifAbsent: [self error: 'Should not happen'])]]].
-
-	^ranges ! !
+	^self sureMessageSendsRangesOfAll: sentImplementors! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:13:03 pm (UTC)'!
 sureMessageSendsRangesOfAll: sentImplementors
