@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:28 pm'!
-'Description Add failing test for the actual senders of a message the common superclass does not understand being the ones of the method each class runs'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:13:37 pm'!
+'Description Collect the actual senders from the method each class runs when their common superclass does not understand the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3010,10 +3010,12 @@ classesToFindImplementorsOf: aSelector
 
 	^{ commonSuperclass }! !
 
-!CommonSuperclassLiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:13:16 am (UTC)'!
+!CommonSuperclassLiveType methodsFor: 'senders' stamp: 'HAW 22/Dec/2026, 12:13:37 am (UTC)'!
 classesToFindSendersOf: aSelector
 
-	^{ commonSuperclass }! !
+	^(commonSuperclass canUnderstand: aSelector)
+		ifTrue: [ { commonSuperclass } ]
+		ifFalse: [ classes ]! !
 
 !CommonSuperclassLiveType class methodsFor: 'instance creation' stamp: 'HAW 12/Sep/2026, 10:57:17 pm (UTC)'!
 of: aCollectionOfClasses inheritingFrom: aCommonSuperclass
