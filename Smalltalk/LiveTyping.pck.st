@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:16 pm'!
-'Description Add failing test for the implementors to refactor for a message sent to a class being its actual implementors'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:34:27 pm'!
+'Description Add the actual implementors and senders to refactor for a message sent to a live type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -18834,6 +18834,16 @@ addActualImplementorsOf: anOldSelector in: aPotentialClassToRefactor to: impleme
 		to: implementors
 		andActualSendersTo: senders
 		inSystem: aSystem ! !
+
+!ScopedRefactoring class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 3:34:27 pm (UTC)'!
+addActualImplementorsOf: anOldSelector sentTo: aLiveType to: implementors andActualSendersTo: senders inSystem: aSystem
+
+	self
+		addActualImplementorsOf: anOldSelector
+		forTypes: aLiveType classes
+		to: implementors
+		andActualSendersTo: senders
+		inSystem: aSystem! !
 
 !ChangeSelector class methodsFor: '*LiveTyping-pre-conditions' stamp: 'HAW 2/Jan/2020, 9:52:20 am (UTC)'!
 assertReceiverTypesOfAll: aCollectionOfSenders areIncludedInAllTypesOf: aCollectionOfImplementors
