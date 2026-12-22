@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:13:42 am'!
-'Description Add failing test for the sends highlighted in an actual sender being the ones of the methods that were sent'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:14:39 am'!
+'Description Highlight in an actual sender the sends of the methods that were sent, instead of looking them up from types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -74,7 +74,7 @@ CanNotChangeSelectorWithNotIncludedTypes class
 
 !classDefinition: #ActualSendersMessageSet category: #LiveTyping!
 MethodSet subclass: #ActualSendersMessageSet
-	instanceVariableNames: 'types'
+	instanceVariableNames: 'sentImplementors'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping'!
@@ -2142,27 +2142,26 @@ with: messageSendsWithInvalidReceiverTypes
 
 	^self new initializeWith: messageSendsWithInvalidReceiverTypes! !
 
-!ActualSendersMessageSet methodsFor: 'message sends ranges' stamp: 'HAW 30/Apr/2019, 9:07:03 pm (UTC)'!
+!ActualSendersMessageSet methodsFor: 'message sends ranges' stamp: 'HAW 22/Dec/2026, 1:14:20 pm (UTC)'!
 messageSendsRangesOf: aSelector
 
 	^ selectedMessage
 		ifNil: [ #() ]
-		ifNotNil: [selectedMessage rangesOf: aSelector whenSendTo: types ]
+		ifNotNil: [selectedMessage rangesOfSendsOfAll: sentImplementors ]
 ! !
 
-!ActualSendersMessageSet methodsFor: 'initialization' stamp: 'HAW 30/Apr/2019, 9:10:18 pm (UTC)'!
-initializeTypes: aReceiverTypes
+!ActualSendersMessageSet methodsFor: 'initialization' stamp: 'HAW 22/Dec/2026, 1:14:20 pm (UTC)'!
+initializeSentImplementors: aSentImplementors
 
-	types := aReceiverTypes.
-! !
+	sentImplementors := aSentImplementors! !
 
-!ActualSendersMessageSet class methodsFor: 'instance creation' stamp: 'HAW 10/Aug/2019, 3:00:20 pm (UTC)'!
-messageList: messageList types: aReceiverTypes
+!ActualSendersMessageSet class methodsFor: 'instance creation' stamp: 'HAW 22/Dec/2026, 1:14:20 pm (UTC)'!
+messageList: messageList sentImplementors: sentImplementors
 
 	| newInstance |
 
 	newInstance := self messageList: messageList.
-	^newInstance initializeTypes: aReceiverTypes ! !
+	^newInstance initializeSentImplementors: sentImplementors! !
 
 !TypeCheckingResultSet methodsFor: 'list' stamp: 'HAW 9/Aug/2019, 1:36:26 pm (UTC)'!
 calculateList
@@ -7996,8 +7995,8 @@ withPossibleMessageSendsDo: aBlock
 
 	possibleMessageSends do: aBlock! !
 
-!PossibleSender methodsFor: 'message sends ranges' stamp: 'HAW 27/Jul/2023, 7:47:35 pm (UTC)'!
-rangesOf: aSentSelector whenSendTo: aReceiverTypes
+!PossibleSender methodsFor: 'message sends ranges' stamp: 'HAW 22/Dec/2026, 1:14:35 pm (UTC)'!
+possibleMessageSendsRanges
 
 	| compiledMethod possibleMessageSendsAsStrings ranges |
 
@@ -8015,6 +8014,16 @@ rangesOf: aSentSelector whenSendTo: aReceiverTypes
 		(possibleMessageSendsAsStrings includes: parseNode printString) ifTrue: [ ranges add: range ]].
 
 	^ranges! !
+
+!PossibleSender methodsFor: 'message sends ranges' stamp: 'HAW 22/Dec/2026, 1:14:35 pm (UTC)'!
+rangesOf: aSentSelector whenSendTo: aReceiverTypes
+
+	^self possibleMessageSendsRanges! !
+
+!PossibleSender methodsFor: 'message sends ranges' stamp: 'HAW 22/Dec/2026, 1:14:35 pm (UTC)'!
+rangesOfSendsOfAll: sentImplementors
+
+	^self possibleMessageSendsRanges! !
 
 !PossibleSender methodsFor: 'testing' stamp: 'HAW 21/Aug/2019, 2:28:46 am (UTC)'!
 isPossibleSender
@@ -17725,7 +17734,7 @@ browseAllActualmplementorsOf: aMethod
 	self browseAllActualImplementorsOf: aMethod selector for: aMethod methodClass
 ! !
 
-!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 12:16:00 am (UTC)'!
+!SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:14:20 pm (UTC)'!
 openActualSendersCollectedBy: aSendersCollector
 
 	aSendersCollector messageListSize = 0 ifTrue: [
@@ -17734,7 +17743,7 @@ openActualSendersCollectedBy: aSendersCollector
 	MethodSetWindow
 		openMessageList: aSendersCollector messageList
 		label: aSendersCollector label
-		types: aSendersCollector sentImplementorsClasses
+		sentImplementors: aSendersCollector sentImplementors
 		selector: aSendersCollector sentSelector! !
 
 !SystemDictionary methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:10:12 pm (UTC)'!
@@ -18376,16 +18385,30 @@ browseActualSendersOfSelectedMethod
 	self model currentCompiledMethod ifNotNil: [ :aSentCompileMethod |
 		Smalltalk browseAllActualSendersOn: aSentCompileMethod ]! !
 
-!MethodSetWindow class methodsFor: '*LiveTyping' stamp: 'HAW 16/Apr/2024, 3:55:39 pm (UTC)'!
-openMessageList: messageList label: labelString types: aReceiverTypes selector: aSentSelector
+!MethodSetWindow class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:14:20 pm (UTC)'!
+openMessageList: messageList label: labelString sentImplementors: sentImplementors selector: aSentSelector
 
 	| messageSet |
 
-	messageSet := ActualSendersMessageSet messageList: messageList types: aReceiverTypes.
+	messageSet := ActualSendersMessageSet messageList: messageList sentImplementors: sentImplementors.
 	messageSet autoHighlightString: aSentSelector allOccurrences: false.
 
-	^self open: messageSet label: labelString
-! !
+	^self open: messageSet label: labelString! !
+
+!MethodSetWindow class methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 1:14:20 pm (UTC)'!
+openMessageList: messageList label: labelString types: aReceiverTypes selector: aSentSelector
+
+	| sentImplementors |
+
+	sentImplementors := aReceiverTypes
+		select: [ :aReceiverType | aReceiverType canUnderstand: aSentSelector ]
+		thenCollect: [ :aReceiverType | aReceiverType lookupSelector: aSentSelector ].
+
+	^self
+		openMessageList: messageList
+		label: labelString
+		sentImplementors: sentImplementors
+		selector: aSentSelector! !
 
 !ChangeSelectorSendersStepWindow methodsFor: '*LiveTyping' stamp: 'HAW 28/Mar/2019, 9:48:53 pm (UTC)'!
 codePane
