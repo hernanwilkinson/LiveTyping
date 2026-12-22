@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:34 am'!
-'Description Ask for the receiver type only when the cursor is on the selector of the method'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:09:46 am'!
+'Description Add failing test for the question for the receiver type telling where the method is not implemented'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12452,6 +12452,18 @@ test14TheReceiverTypeIsNotAskedForTheActualSendersOfASendInAMethodNotSavedYet
 		notSavedIn: TypeInfoSibling2TestClass.
 
 	self deny: browser shouldAskForReceiverType! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 1:09:46 pm (UTC)'!
+test15TheQuestionForTheReceiverTypeTellsWhereTheMethodIsNotImplemented
+
+	| browser |
+
+	browser := self sendersBrowserOnTheSelectorOf: 'implementedOnRootOnly: p1' notSavedIn: TypeInfoSibling2TestClass.
+
+	self
+		assert: browser receiverTypeQuestion
+		equals: 'implementedOnRootOnly: is not implemented in: TypeInfoSibling2TestClass.
+Browse the senders when the receiver''s type is:'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
