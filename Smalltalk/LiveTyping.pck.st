@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:18:59 am'!
-'Description Answer that a live type can be member of a class only when it is one of its classes'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:19:17 am'!
+'Description Add test for a send to a receiver that can be nil being a sure send of the method nil runs'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11915,6 +11915,17 @@ test31TheSendsHighlightedInAnActualSenderAreTheOnesOfTheMethodsThatWereSent
 	self
 		assert: (messageSet messageSendsRangesOf: #implementedOnRootOnly:) asArray
 		equals: { self rangeOf: 'implementedOnRootOnly: 1' in: sender }! !
+
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 2:19:17 pm (UTC)'!
+test32ASendToAReceiverThatCanBeNilIsASureSendOfTheMethodNilRuns
+
+	| receiver |
+
+	receiver := nil.
+	receiver := Array new.
+	receiver isEmptyOrNil.
+
+	self assert: (self class>>thisContext selector doesOnlySurelySend: UndefinedObject >> #isEmptyOrNil)! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
