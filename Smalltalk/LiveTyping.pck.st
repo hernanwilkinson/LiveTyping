@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:11:39 pm'!
-'Description Collect the actual senders of the method under the cursor in its class, even when it is not saved yet'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 9:11:52 pm'!
+'Description Add test for the actual senders with the cursor on the selector of a saved method being the ones of that method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12245,6 +12245,19 @@ test08ActualSendersWithTheCursorOnTheSelectorOfAMethodNotSavedYetAreTheOnesOfTha
 	self
 		assert: browser collector sentImplementors asSet
 		equals: (Set with: (NotImplementedMethod class: TypeInfoSibling2TestClass selector: #implementedOnRootOnly:))! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 12:11:52 am (UTC)'!
+test09ActualSendersWithTheCursorOnTheSelectorOfASavedMethodAreTheOnesOfThatMethod
+
+	| browser |
+
+	browser := self browserOf: BrowseActualSenders withCursorAt: 'sendTo:' in: #sendTo:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser collector sentImplementors asSet
+		equals: (Set with: self class >> #sendTo:)! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
