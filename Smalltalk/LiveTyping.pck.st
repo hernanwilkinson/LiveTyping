@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 10:14:58 am'!
-'Description Extract the methods a collection of classes runs for a selector'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:17:37 am'!
+'Description Add failing test for a live type being able to be kind of a superclass of one of its classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13111,6 +13111,11 @@ test35LiveTypeOfTheClassTypeIsTheClassType
 test36LiveTypeOfTheInstanceTypeIsTheInstanceType
 
 	self assert: (LiveType for: {InstanceType new}) equals: InstanceType new! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 2:17:37 pm (UTC)'!
+test37ALiveTypeCanBeKindOfASuperclassOfOneOfItsClasses
+
+	self assert: ((LiveType for: { SmallInteger. String }) canBeKindOf: Integer)! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
