@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:19:17 am'!
-'Description Add test for a send to a receiver that can be nil being a sure send of the method nil runs'!
+'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 11:20:34 am'!
+'Description Tell the sure message sends from the possible ones with the live type of the receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1326,30 +1326,30 @@ hasSureMessageSends
 
 	^sureMessageSends notEmpty! !
 
-!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 22/Jun/2020, 10:42:22 pm (UTC)'!
+!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 22/Dec/2026, 2:19:41 pm (UTC)'!
 analizeMessageSend: aMessageNode
 
-	 | receiverTypes incompleteTypeInfoReasons |
+	 | receiverLiveType incompleteTypeInfoReasons |
 
 	incompleteTypeInfoReasons := Set new.
-	receiverTypes := [ aMessageNode receiverOrCascadeReceiver
-		typesIn: toAnalize
+	receiverLiveType := [ aMessageNode receiverOrCascadeReceiver
+		liveTypeIn: toAnalize
 		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons ]
 			on: MethodNotAnnotatingTypes
-			do: [ :anError | #() ].
+			do: [ :anError | EmptyLiveType new ].
 
-	receiverTypes isEmpty
+	receiverLiveType classes isEmpty
 		ifTrue: [ possibleMessageSends add: aMessageNode->(Array with: 'Could not get receiver''s type info') ]
 		ifFalse: [
 			"A method can have sure message sends and possible message sends!! - Hernan"
-			(self isSureMessageSendFor: receiverTypes) ifTrue: [ sureMessageSends add: aMessageNode ].
+			(self isSureMessageSendFor: receiverLiveType) ifTrue: [ sureMessageSends add: aMessageNode ].
 			incompleteTypeInfoReasons notEmpty ifTrue: [ possibleMessageSends add: aMessageNode->incompleteTypeInfoReasons ]]! !
 
-!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 14/Mar/2019, 7:39:09 pm (UTC)'!
-isSureMessageSendFor: receiverTypes
+!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 22/Dec/2026, 2:19:41 pm (UTC)'!
+isSureMessageSendFor: aReceiverLiveType
 
-	^receiverTypes anySatisfy: [ :aReceiverType |
-		(aReceiverType includesBehavior: sentMethodClass) or: [ isToAnalizeInSuperclass and: [ aReceiverType = toAnalizeMethodClass ]]]! !
+	^(aReceiverLiveType canBeKindOf: sentMethodClass) or: [
+		isToAnalizeInSuperclass and: [ aReceiverLiveType canBeMemberOf: toAnalizeMethodClass ] ]! !
 
 !ActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 21/Oct/2018, 3:00:50 am (UTC)'!
 in: toAnalizeCompiledMethod of: aSentCompiledMethod
