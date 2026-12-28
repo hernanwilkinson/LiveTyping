@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 6:41:12 pm'!
-'Description Add failing test for the type info of an instance variable including nil when a subclass held it'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 6:41:32 pm'!
+'Description Answer whether a type info includes nil from its types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -4712,10 +4712,10 @@ doesStoreTypes
 
 	^rawTypes doesStoreTypes ! !
 
-!VariableTypeInfo methodsFor: 'testing' stamp: 'HAW 16/Jul/2019, 8:54:11 pm (UTC)'!
+!VariableTypeInfo methodsFor: 'testing' stamp: 'HAW 28/Dec/2026, 9:41:32 pm (UTC)'!
 includesNil
 
-	^ rawTypes includesNil ! !
+	^self types includesNil! !
 
 !VariableTypeInfo methodsFor: 'testing' stamp: 'HAW 16/Jul/2019, 8:55:39 pm (UTC)'!
 isMegamorphic
