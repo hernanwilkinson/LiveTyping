@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:29:36 pm'!
-'Description Answer the common superclass of unrelated classes'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:29:47 pm'!
+'Description Add failing test for there being no common superclass when nothing was held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13407,6 +13407,13 @@ test44CommonSuperclassOfUnrelatedClassesIsObject
 	self
 		assert: ((LiveType for: { SmallInteger. String }) commonSuperclassIfNone: [ self fail ])
 		equals: Object! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:29:47 pm (UTC)'!
+test45ThereIsNoCommonSuperclassWhenNothingWasHeld
+
+	self
+		assert: ((LiveType for: #()) commonSuperclassIfNone: [ #none ])
+		equals: #none! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
