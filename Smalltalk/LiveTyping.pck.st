@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:28:59 pm'!
-'Description Answer the common superclass of related classes'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:29:08 pm'!
+'Description Add failing test for the common superclass of one class being that class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13383,6 +13383,13 @@ test42CommonSuperclassOfRelatedClassesIsTheClassTheyAllInheritFrom
 	self
 		assert: ((LiveType for: { SmallInteger. Fraction }) commonSuperclassIfNone: [ self fail ])
 		equals: Number! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:29:08 pm (UTC)'!
+test43CommonSuperclassOfOneClassIsThatClass
+
+	self
+		assert: ((LiveType for: { SmallInteger }) commonSuperclassIfNone: [ self fail ])
+		equals: SmallInteger! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
