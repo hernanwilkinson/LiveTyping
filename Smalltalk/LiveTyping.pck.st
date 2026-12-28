@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:34 pm'!
-'Description Add failing test for a type that depends on the receiver having no common superclass'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:43 pm'!
+'Description Answer no common superclass for a type that depends on the receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2928,6 +2928,11 @@ classes
 addTo: aTypesDisplay
 
 	aTypesDisplay addType: self! !
+
+!DynamicType methodsFor: 'common superclass' stamp: 'HAW 28/Dec/2026, 6:30:43 pm (UTC)'!
+commonSuperclassIfNone: aNoneBlock
+
+	^aNoneBlock value! !
 
 !ClassType methodsFor: 'type convertion' stamp: 'HAW 28/Jun/2020, 8:27:55 pm (UTC)'!
 asTypeFor: aReceiverType
