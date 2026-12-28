@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 22 December 2026 at 12:42:02 pm'!
-'Description Choose the send to self in the test of the implementors to inline, which now depend on the receiver'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:28:43 pm'!
+'Description Add failing test for the common superclass of related classes being the class they all inherit from'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13366,6 +13366,13 @@ test40ALiveTypeCanBeMemberOfOneOfItsClasses
 test41ALiveTypeCanNotBeMemberOfASuperclassOfItsClasses
 
 	self deny: ((LiveType for: { SmallInteger. String }) canBeMemberOf: Integer)! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:28:43 pm (UTC)'!
+test42CommonSuperclassOfRelatedClassesIsTheClassTheyAllInheritFrom
+
+	self
+		assert: ((LiveType for: { SmallInteger. Fraction }) commonSuperclassIfNone: [ self fail ])
+		equals: Number! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
