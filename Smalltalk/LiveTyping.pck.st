@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:43 pm'!
-'Description Answer no common superclass for a type that depends on the receiver'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 6:41:12 pm'!
+'Description Add failing test for the type info of an instance variable including nil when a subclass held it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9433,6 +9433,20 @@ test17LiveTypeOfAnInstanceVariableOfAMethodIsTheOneOfItsClass
 	method := self class >> #test17LiveTypeOfAnInstanceVariableOfAMethodIsTheOneOfItsClass.
 
 	self assert: (method liveTypeOfInstanceVariableNamed: 'iv1') printString equals: '<SmallInteger>'! !
+
+!InstanceVariableTypeInfoTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 9:41:11 pm (UTC)'!
+test18IncludesNilOfNonLocalTypeInfoTakesCareOfHierarchy
+
+	| sibling rootTypeInfo |
+
+	self initializeHierarchyForTestingInstanceVariablesTypes.
+	rootTypeInfo := TypeInfoRootTestClass instanceVariablesTypes typeInfoOf: 'ivroot'.
+
+	sibling := TypeInfoSibling1TestClass new.
+
+	sibling ivroot: nil.
+
+	self assert: rootTypeInfo includesNil! !
 
 !InstanceVariableTypeInfoTest methodsFor: 'set up' stamp: 'HAW 27/Nov/2018, 6:04:54 pm (UTC)'!
 initializeHierarchyForTestingInstanceVariablesTypes
