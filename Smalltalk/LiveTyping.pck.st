@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:29:08 pm'!
-'Description Add failing test for the common superclass of one class being that class'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:29:17 pm'!
+'Description Answer a class as its own common superclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2872,6 +2872,11 @@ selectors
 addTo: aTypesDisplay
 
 	aTypesDisplay addType: class! !
+
+!ClassLiveType methodsFor: 'common superclass' stamp: 'HAW 28/Dec/2026, 6:29:17 pm (UTC)'!
+commonSuperclassIfNone: aNoneBlock
+
+	^class! !
 
 !ClassLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
