@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 6:41:32 pm'!
-'Description Answer whether a type info includes nil from its types'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 6:41:50 pm'!
+'Description Add test for the local type info of an instance variable not including the nil a subclass held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9447,6 +9447,20 @@ test18IncludesNilOfNonLocalTypeInfoTakesCareOfHierarchy
 	sibling ivroot: nil.
 
 	self assert: rootTypeInfo includesNil! !
+
+!InstanceVariableTypeInfoTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 9:41:49 pm (UTC)'!
+test19IncludesNilForLocalTypeInfoOnlyChecksOnLocalRawTypes
+
+	| sibling localRootTypeInfo |
+
+	self initializeHierarchyForTestingInstanceVariablesTypes.
+	localRootTypeInfo := TypeInfoRootTestClass instanceVariablesTypes localTypeInfoOf: 'ivroot'.
+
+	sibling := TypeInfoSibling1TestClass new.
+
+	sibling ivroot: nil.
+
+	self deny: localRootTypeInfo includesNil! !
 
 !InstanceVariableTypeInfoTest methodsFor: 'set up' stamp: 'HAW 27/Nov/2018, 6:04:54 pm (UTC)'!
 initializeHierarchyForTestingInstanceVariablesTypes
