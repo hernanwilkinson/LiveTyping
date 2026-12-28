@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:15 pm'!
-'Description Ignore nil when answering the common superclass'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:25 pm'!
+'Description Add test for there being no common superclass when only nil was held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13431,6 +13431,13 @@ test46CommonSuperclassIgnoresNil
 	self
 		assert: ((LiveType for: { SmallInteger. Fraction. UndefinedObject }) commonSuperclassIfNone: [ self fail ])
 		equals: Number! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:30:25 pm (UTC)'!
+test47ThereIsNoCommonSuperclassWhenOnlyNilWasHeld
+
+	self
+		assert: ((LiveType for: { UndefinedObject }) commonSuperclassIfNone: [ #none ])
+		equals: #none! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
 test01KeepTypesOfLocalTemporariesI
