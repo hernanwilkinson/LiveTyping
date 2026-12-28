@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:29:47 pm'!
-'Description Add failing test for there being no common superclass when nothing was held'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:29:57 pm'!
+'Description Answer no common superclass when nothing was held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3003,6 +3003,11 @@ addNilableTo: aTypesDisplay
 addTo: aTypesDisplay
 
 	aTypesDisplay addNoTypeInfo! !
+
+!EmptyLiveType methodsFor: 'common superclass' stamp: 'HAW 28/Dec/2026, 6:29:57 pm (UTC)'!
+commonSuperclassIfNone: aNoneBlock
+
+	^aNoneBlock value! !
 
 !EmptyLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
