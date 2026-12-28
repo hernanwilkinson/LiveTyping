@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:25 pm'!
-'Description Add test for there being no common superclass when only nil was held'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:34 pm'!
+'Description Add failing test for a type that depends on the receiver having no common superclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13437,6 +13437,13 @@ test47ThereIsNoCommonSuperclassWhenOnlyNilWasHeld
 
 	self
 		assert: ((LiveType for: { UndefinedObject }) commonSuperclassIfNone: [ #none ])
+		equals: #none! !
+
+!LiveTypeTest methodsFor: 'tests' stamp: 'HAW 28/Dec/2026, 6:30:34 pm (UTC)'!
+test48ATypeThatDependsOnTheReceiverHasNoCommonSuperclass
+
+	self
+		assert: ((LiveType for: { SelfType new }) commonSuperclassIfNone: [ #none ])
 		equals: #none! !
 
 !LiveTypingCodeSimulationTest methodsFor: 'tests' stamp: 'HAW 16/Jul/2019, 9:42:27 pm (UTC)'!
