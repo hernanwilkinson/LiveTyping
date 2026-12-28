@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:06 pm'!
-'Description Add failing test for the common superclass ignoring nil'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:30:15 pm'!
+'Description Ignore nil when answering the common superclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -3247,6 +3247,11 @@ hash
 addTo: aTypesDisplay
 
 	type addNilableTo: aTypesDisplay! !
+
+!NilableLiveType methodsFor: 'common superclass' stamp: 'HAW 28/Dec/2026, 6:30:15 pm (UTC)'!
+commonSuperclassIfNone: aNoneBlock
+
+	^type commonSuperclassIfNone: aNoneBlock! !
 
 !NilableLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
