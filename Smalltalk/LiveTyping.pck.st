@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:28:43 pm'!
-'Description Add failing test for the common superclass of related classes being the class they all inherit from'!
+'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 3:28:59 pm'!
+'Description Answer the common superclass of related classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2748,6 +2748,11 @@ addTo: aTypesDisplay
 
 	self subclassResponsibility! !
 
+!LiveType methodsFor: 'common superclass' stamp: 'HAW 28/Dec/2026, 6:28:59 pm (UTC)'!
+commonSuperclassIfNone: aNoneBlock
+
+	self subclassResponsibility! !
+
 !LiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
 
@@ -3077,6 +3082,11 @@ addTo: aTypesDisplay
 	aTypesDisplay
 		addCommonSuperclass: commonSuperclass;
 		addTypes: classes! !
+
+!CommonSuperclassLiveType methodsFor: 'common superclass' stamp: 'HAW 28/Dec/2026, 6:28:59 pm (UTC)'!
+commonSuperclassIfNone: aNoneBlock
+
+	^commonSuperclass! !
 
 !CommonSuperclassLiveType methodsFor: 'common superclass' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 withCommonSuperclassDo: aCommonSuperclassBlock ifNone: aNoneBlock ifUnknown: anUnknownBlock
