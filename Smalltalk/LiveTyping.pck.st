@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:08:20 pm'!
-'Description Take the name of the class of a variable as compared with a class name only when a class is asked its name'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:08:29 pm'!
+'Description Add failing test for the name of an object compared with the name of the class of a variable applying no context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6022,6 +6022,17 @@ typeCastManyNegations
 	v1 := 5.
 
 	(v1 class == SmallInteger) not not not ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
+typeCastNameOfAnObjectEqualsObjectClassName
+
+	| v1 v2 |
+
+	v1 := 'true'.
+	v1 := 5.
+	v2 := 5.
+
+	v2 name = v1 class name ifTrue: [ v1 isEmpty ] ifFalse: [ v1 factorial ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:50:59 pm (UTC)'!
 typeCastNegatedIfFalse
@@ -12375,6 +12386,19 @@ test16_8TypeCastObjectClassNameToTheNameOfAnObjectDoesNotApplyContext
 	#('[ v1 isEmpty. ]' '[ v1 factorial. ]') do: [ :aBlockSourceCode |
 		self
 			withMessageName: #typeCastObjectClassNameEqualsNameOfAnObject
+			calculateTypesOfNode: 'v1'
+			withinBlockWithCode: aBlockSourceCode
+			asserting: [ :types |
+				self assert: types size equals: 2.
+				self assert: types includes: SmallInteger.
+				self assert: types includes: String ] ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
+test16_9TypeCastTheNameOfAnObjectToObjectClassNameDoesNotApplyContext
+
+	#('[ v1 isEmpty. ]' '[ v1 factorial. ]') do: [ :aBlockSourceCode |
+		self
+			withMessageName: #typeCastNameOfAnObjectEqualsObjectClassName
 			calculateTypesOfNode: 'v1'
 			withinBlockWithCode: aBlockSourceCode
 			asserting: [ :types |
