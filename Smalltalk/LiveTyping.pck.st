@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:51:03 pm'!
-'Description Add test for a class compared with ~~ in an ifTrue: answering every type but the rejected one'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:51:12 pm'!
+'Description Add test for a class compared with ~= applying when the condition begins with the class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5806,6 +5806,14 @@ typeCastDistinctIfTrue
 	v1 := 'true'.
 
 	v1 class ~~ SmallInteger ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:50:59 pm (UTC)'!
+typeCastDistinctLiteralFirstThenObject
+
+	instance1 := OrderedCollection new.
+	instance1 := 'test'.
+
+	String ~= instance1 class ifTrue: [ instance1 isEmpty ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastForParseNodeClass
@@ -12062,6 +12070,17 @@ test10TypeCastDistinctIfTrueReturnsAllTypesButRejected
 			self assert: types size equals: 2.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:50:59 pm (UTC)'!
+test11TypeCastDistinctAppliesCorrectlyWhenItBeginsWithClassInCondition
+
+	self
+		withMessageName: #typeCastDistinctLiteralFirstThenObject
+		calculateTypesOfNode: 'instance1'
+		withinBlockWithCode: '[ instance1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: OrderedCollection ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 blockNodeWithSourceCode: aBlockSourceCode on: aMethodNode
