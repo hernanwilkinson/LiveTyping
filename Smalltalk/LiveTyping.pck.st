@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:30:58 pm'!
-'Description Add test for a type cast in an ifFalse: answering every type when its block is a variable'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:07 pm'!
+'Description Add test for nested type casts in ifFalse: rejecting the type of each level'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5760,6 +5760,23 @@ typeCastIfFalse
 	v1:= OrderedCollection new.
 	v1 := 'true'.
 	v1 class = SmallInteger ifFalse:[v1 isEmpty.]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+typeCastIfFalseNested
+
+	|v1|
+	v1:= OrderedCollection new.
+	v1 := Date today.
+	v1 := 5.
+	v1 := true.
+	
+	v1 class = SmallInteger ifFalse: [
+		v1 class = OrderedCollection ifFalse: 		[
+				v1 class = Date ifFalse:[
+					v1 not.
+				].
+			].
+		].! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 10/Oct/2024, 10:02:02 pm (UTC)'!
 typeCastIfFalseWithBlockVariable
@@ -11838,6 +11855,21 @@ test02TypeCastIfFalseReturnsAllTypesButRejected
 
 
 	! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test03TypeCastIfFalseNestedReturnsAllTypesButRejected
+
+	| blockToTestString |
+
+	blockToTestString:= '[ v1 not. ]'.
+	
+	self withMessageName: #typeCastIfFalseNested 
+	calculateTypesOfNode: 'v1' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 1.
+		self assert: types includes: True.
+	].! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
 blockNodeWithSourceCode: blockNodeCodeString on: aMethodNode
