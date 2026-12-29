@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:52:21 pm'!
-'Description Add test for a class comparison negated many times casting correctly'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:53:19 pm'!
+'Description Add failing test for the comparison of the name of the class of a variable with the name of a class casting it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5971,6 +5971,17 @@ typeCastNegatedLiteralFirstThenObject
 	instance1 := 'true'.
 
 	(String = instance1 class) not ifTrue: [ instance1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:53:19 pm (UTC)'!
+typeCastObjectClassNameEqualsClassName
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	v1 class name = SmallInteger name ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12177,6 +12188,25 @@ test15TypeCastDistinctNegatedAppliesCorrectlyWhenItBeginsWithClassInCondition
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:53:19 pm (UTC)'!
+test16_1TypeCastObjectClassNameCastCorrectly
+
+	self
+		withMessageName: #typeCastObjectClassNameEqualsClassName
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: String.
+			self assert: types includes: OrderedCollection ].
+	self
+		withMessageName: #typeCastObjectClassNameEqualsClassName
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:51:50 pm (UTC)'!
 test16TypeCastManyNegationsCastCorrectly
