@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:32:08 pm'!
-'Description Add test for the types of a message sent to a casted variable'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:32:24 pm'!
+'Description Add test for a type cast applying when the condition begins with the class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5837,6 +5837,14 @@ typeCastIfTrueIfFalseNestedManyVariables
 	v1 class = SmallInteger ifTrue: [
 		v2 class = SmallInteger ifFalse: [v2 month.	v1 asFloat.]
 	].! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+typeCastLiteralFirstThenObject
+	
+	instance1:= OrderedCollection new.
+	instance1 := 'true'.
+	
+	String = instance1 class ifTrue: [instance1 isEmpty].! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12014,6 +12022,21 @@ test08TypeCastAppliesCorrectlyToMessageNodeSelector
 		self assert:types size equals: 2.
 		self assert: types includes: False.
 		self assert: types includes: True.
+	].! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test09TypeCastAppliesCorrectlyWhenItBeginsWithClassInCondition
+
+	| blockToTestString |
+
+	blockToTestString:= '[ instance1 isEmpty. ]'.
+	
+	self withMessageName: #typeCastLiteralFirstThenObject 
+	calculateTypesOfNode: 'instance1' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 1.
+		self assert: types includes: String.
 	].! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
