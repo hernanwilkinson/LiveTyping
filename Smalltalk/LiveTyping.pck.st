@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:31 pm'!
-'Description Add failing test for a block after a condition that is not casting inside a type cast preserving the casted type'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:41 pm'!
+'Description Go back to the previous context only after a block that changed it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5622,12 +5622,18 @@ previous
 
 	self subclassResponsibility! !
 
-!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
 shouldUpdateFor: aMessageNode visiting: aBlockNode ifUpdated: anUpdatedBlock ifNotUpdated: aNotUpdatedBlock
 
-	^aMessageNode isIfWithMessageNodeAsCondition
-		ifTrue: [ anUpdatedBlock value: (self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode) ]
-		ifFalse: [ aNotUpdatedBlock value ]! !
+	| context |
+
+	aMessageNode isIfWithMessageNodeAsCondition ifFalse: [ ^aNotUpdatedBlock value ].
+
+	context := self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode.
+
+	^context = self
+		ifTrue: [ aNotUpdatedBlock value ]
+		ifFalse: [ anUpdatedBlock value: context ]! !
 
 !TypeContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 shouldApplyTo: aParseNode
