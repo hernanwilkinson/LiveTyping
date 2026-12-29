@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:29 pm'!
-'Description Add test for a type cast answering every type of a variable the condition does not affect'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:42 pm'!
+'Description Add test for nested type casts over different variables giving each one its context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5812,6 +5812,21 @@ typeCastIfTrueIfFalseManyVariables
 	v2 := 5.
 	v2 := Date today.
 	v1 class = SmallInteger ifTrue: [v2 month] ifFalse: [v2 year].! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+typeCastIfTrueIfFalseNestedManyVariables
+	|v1 v2 |
+	
+	v1:= OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+	
+	v2 := 5.
+	v2 := Date today.
+	
+	v1 class = SmallInteger ifTrue: [
+		v2 class = SmallInteger ifFalse: [v2 month.	v1 asFloat.]
+	].! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -11932,6 +11947,32 @@ test05TypeCastIfTrueIfFalseReturnsAllTypesWhenVariableIsNotAffectedByCondition
 		self assert:types size equals: 2.
 		self assert: types includes: Date.
 		self assert: types includes: SmallInteger.
+	].! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test06TypeCastIfTrueIfFalseOverDifferentNodesGivesRightContextToEach
+
+	| blockToTestString selector |
+
+	blockToTestString:= '[
+	v2 month.
+	v1 asFloat. ]'.
+
+	selector:=#typeCastIfTrueIfFalseNestedManyVariables.
+	
+	self withMessageName: selector
+	calculateTypesOfNode: 'v1' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert: types size equals: 1.
+		self assert: types includes: SmallInteger.
+	].
+	self withMessageName: selector
+	calculateTypesOfNode: 'v2' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert: types size equals: 1.	
+		self assert: types includes: Date.
 	].! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
