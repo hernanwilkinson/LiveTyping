@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:09:54 pm'!
-'Description Add test for the branches of an if that is the receiver of a message being casted'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:10:04 pm'!
+'Description Add test for the branches of an if that is the argument of a message being casted'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6155,6 +6155,20 @@ branchWithNoEffectOverVariablesInsideATypeCast
 
 !TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
 someMessage! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
+someMessageWithArgument: anArgument! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
+typeCastWithBranchAsMessageArgument
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	self someMessageWithArgument: (v1 class = SmallInteger ifTrue: [ v1 factorial ])! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
 typeCastWithBranchAsMessageReceiver
@@ -12602,6 +12616,17 @@ test17BranchesAsMessageReceiverAreCorrectlyCasted
 		withMessageName: #typeCastWithBranchAsMessageReceiver
 		calculateTypesOfNode: 'v1'
 		withinBlockWithCode: blockSourceCode
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'general cases' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
+test18BranchesAsMessageArgumentAreCorrectlyCasted
+
+	self
+		withMessageName: #typeCastWithBranchAsMessageArgument
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
