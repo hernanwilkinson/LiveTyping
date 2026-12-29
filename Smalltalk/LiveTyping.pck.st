@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:51:20 pm'!
-'Description Add failing test for a negated class comparison in an ifFalse: applying the casted type'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:51:34 pm'!
+'Description Swap casting and rejecting when the condition of an if is negated'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5660,10 +5660,13 @@ contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlo
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:51:34 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^GeneralContextApplier new ].
+
+	aCondition isNegated ifTrue: [
+		^self contextFor: aCondition receiver withBlockRejecting: aBlockIsRejecting not ].
 
 	aCondition isComparingEqualityForClassWithObjectClass ifTrue: [
 		^self contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlockIsRejecting ].
@@ -17579,6 +17582,11 @@ isIsKindOfWithLiteralBehavior
 isIsNil
 
 	^self selectorSymbol = #isNil! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:51:34 pm (UTC)'!
+isNegated
+
+	^self selectorSymbol = #not! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:23:21 pm (UTC)'!
 isNilEqualOrIdenticalTo
