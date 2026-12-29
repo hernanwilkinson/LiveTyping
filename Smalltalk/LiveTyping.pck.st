@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:32:24 pm'!
-'Description Add test for a type cast applying when the condition begins with the class'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:45:48 pm'!
+'Description Rename TypeContextAppliers and CastingRejectingContextAppliers to the singular'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -474,28 +474,28 @@ VariablesTypes subclass: #MethodVariablesTypes
 MethodVariablesTypes class
 	instanceVariableNames: ''!
 
-!classDefinition: #TypeContextAppliers category: #'LiveTyping-ContextAppliers'!
-Object subclass: #TypeContextAppliers
+!classDefinition: #TypeContextApplier category: #'LiveTyping-ContextAppliers'!
+Object subclass: #TypeContextApplier
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-ContextAppliers'!
-!classDefinition: 'TypeContextAppliers class' category: #'LiveTyping-ContextAppliers'!
-TypeContextAppliers class
+!classDefinition: 'TypeContextApplier class' category: #'LiveTyping-ContextAppliers'!
+TypeContextApplier class
 	instanceVariableNames: ''!
 
-!classDefinition: #CastingRejectingContextAppliers category: #'LiveTyping-ContextAppliers'!
-TypeContextAppliers subclass: #CastingRejectingContextAppliers
+!classDefinition: #CastingRejectingContextApplier category: #'LiveTyping-ContextAppliers'!
+TypeContextApplier subclass: #CastingRejectingContextApplier
 	instanceVariableNames: 'type objectToApply blockToCastType typeShouldFilter previousContext'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-ContextAppliers'!
-!classDefinition: 'CastingRejectingContextAppliers class' category: #'LiveTyping-ContextAppliers'!
-CastingRejectingContextAppliers class
+!classDefinition: 'CastingRejectingContextApplier class' category: #'LiveTyping-ContextAppliers'!
+CastingRejectingContextApplier class
 	instanceVariableNames: ''!
 
 !classDefinition: #EqualsClassTypeContextApplier category: #'LiveTyping-ContextAppliers'!
-CastingRejectingContextAppliers subclass: #EqualsClassTypeContextApplier
+CastingRejectingContextApplier subclass: #EqualsClassTypeContextApplier
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
@@ -505,7 +505,7 @@ EqualsClassTypeContextApplier class
 	instanceVariableNames: ''!
 
 !classDefinition: #GeneralContextApplier category: #'LiveTyping-ContextAppliers'!
-TypeContextAppliers subclass: #GeneralContextApplier
+TypeContextApplier subclass: #GeneralContextApplier
 	instanceVariableNames: 'blockNode'
 	classVariableNames: ''
 	poolDictionaries: ''
@@ -5570,15 +5570,15 @@ printTypesInfoHeaderOn: aStream
 		newLine.
 		! !
 
-!TypeContextAppliers methodsFor: 'LiveTyping' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!TypeContextApplier methodsFor: 'LiveTyping' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
 	self subclassResponsibility .! !
 
-!TypeContextAppliers methodsFor: 'updating / restoration' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 previous
 	self subclassResponsibility .! !
 
-!TypeContextAppliers methodsFor: 'updating / restoration' stamp: 'JFGO 25/Sep/2024, 8:54:28 pm (UTC)'!
+!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'JFGO 25/Sep/2024, 8:54:28 pm (UTC)'!
 shouldUpdateFor: aMessageNode visiting: aBlockNode ifUpdated: aBlockWhenContextUpdated ifNotUpdated: aBlockWhenContextNotUpdated
 	
 	| newContext |
@@ -5591,11 +5591,11 @@ shouldUpdateFor: aMessageNode visiting: aBlockNode ifUpdated: aBlockWhenContextU
 	].
 	aBlockWhenContextNotUpdated value.! !
 
-!TypeContextAppliers methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:34 pm (UTC)'!
+!TypeContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:34 pm (UTC)'!
 shouldApplyTo:aParseNode
 	self subclassResponsibility .! !
 
-!TypeContextAppliers methodsFor: 'contexts building' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 
 	| blockIsRejectingCondition condition |
@@ -5606,7 +5606,7 @@ buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 	
 	^self contextFor: condition withBlockRejecting: blockIsRejectingCondition .! !
 
-!TypeContextAppliers methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:11:13 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:11:13 pm (UTC)'!
 contextFor: condition whenComparingClassWithObjectClassWithBlockRejecting: blockIsOnRejectingCondition
 	
 	| typeToApplyOnCast objectToCast |
@@ -5628,7 +5628,7 @@ contextFor: condition whenComparingClassWithObjectClassWithBlockRejecting: block
 	
 	! !
 
-!TypeContextAppliers methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:42:30 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:42:30 pm (UTC)'!
 contextFor: condition withBlockRejecting: blockIsOnRejectingCondition
 	condition isMessageNode ifFalse:[
 		^GeneralContextApplier new.
@@ -5640,7 +5640,7 @@ contextFor: condition withBlockRejecting: blockIsOnRejectingCondition
 	
 	^GeneralContextApplier new.! !
 
-!TypeContextAppliers methodsFor: 'contexts building' stamp: 'JFGO 10/Oct/2024, 10:16:42 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 10/Oct/2024, 10:16:42 pm (UTC)'!
 falseArgumentInIfFalseMessageFrom: aMessageNode
 	"Sometimes for #ifFalse: message, smalltalk creates 2 arguments, first one empty. Other times not. It has to do with whether is written with a block variable or the block explicit"
 	aMessageNode arguments size = 2 ifTrue: [
@@ -5649,7 +5649,7 @@ falseArgumentInIfFalseMessageFrom: aMessageNode
 	^aMessageNode arguments first.
 	! !
 
-!TypeContextAppliers methodsFor: 'contexts building' stamp: 'JFGO 10/Oct/2024, 10:16:24 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 10/Oct/2024, 10:16:24 pm (UTC)'!
 is: aBlockNode asRejectingArgumentIn: aMessageNode
 
 	| blockIsRejectingCondition |
@@ -5660,26 +5660,26 @@ is: aBlockNode asRejectingArgumentIn: aMessageNode
 	
 	! !
 
-!TypeContextAppliers methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:08:45 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:08:45 pm (UTC)'!
 shouldFilterTypeFor: condition knowing:blockIsOnRejectingCondition
 
 	^blockIsOnRejectingCondition eqv: condition isEqualOrIdentical.	
 		
 		! !
 
-!CastingRejectingContextAppliers methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 previous
 	^previousContext.! !
 
-!CastingRejectingContextAppliers methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 shouldApplyTo:aParseNode
 	self subclassResponsibility .! !
 
-!CastingRejectingContextAppliers methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 shouldFilter
 	^typeShouldFilter .! !
 
-!CastingRejectingContextAppliers methodsFor: 'instance creation' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'instance creation' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 initializeToApply: aType on: anObjectToApply shouldFilterType: shouldFilter withPreviousContext: anotherContextApplier
 	type := aType.
 	objectToApply := anObjectToApply.
@@ -5687,7 +5687,7 @@ initializeToApply: aType on: anObjectToApply shouldFilterType: shouldFilter with
 	previousContext := anotherContextApplier .
 	! !
 
-!CastingRejectingContextAppliers methodsFor: 'LiveTyping' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'LiveTyping' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
 	
 	(self shouldApplyTo:aParseNode) ifTrue:[
@@ -5698,13 +5698,13 @@ liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompl
 		^previousContext liveTypesFor: aParseNode in: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo.
 	]! !
 
-!CastingRejectingContextAppliers methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 liveTypesCastingObjectFor: aParseNode in:  compiledMethoda addingIncompleteTypeInfoTo: incompleteTypeInfo
 	
 	self subclassResponsibility .
 	! !
 
-!CastingRejectingContextAppliers methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
 liveTypesRejectingObjectFor: aParseNode in: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
 	
 	self subclassResponsibility .
