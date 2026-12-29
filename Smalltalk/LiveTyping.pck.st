@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:54:51 pm'!
-'Description Add test for the comparison with a symbol that names no class applying no context'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:06:03 pm'!
+'Description Add failing test for a type cast in an ifTrue: casting the class of the variable to the metaclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5896,6 +5896,16 @@ typeCastForParseNodeClass
 	v1 := 5.
 
 	v1 class = SmallInteger ifFalse: [ v1 class ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 10:06:03 pm (UTC)'!
+typeCastForParseNodeClassIfTrue
+
+	| v1 |
+
+	v1 := Date today.
+	v1 := 5.
+
+	v1 class = SmallInteger ifTrue: [ v1 class ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfFalse
@@ -12159,6 +12169,17 @@ test06TypeCastIfTrueIfFalseOverDifferentNodesGivesRightContextToEach
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: Date ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 10:06:03 pm (UTC)'!
+test07_1TypeCastInIfTrueCastsTheClassOfTheVariableToTheMetaclass
+
+	self
+		withMessageName: #typeCastForParseNodeClassIfTrue
+		calculateTypesOfNode: '{v1 class}'
+		withinBlockWithCode: '[ v1 class. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger class ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test07TypeCastAppliesCorrectlyToParseNodeClass
