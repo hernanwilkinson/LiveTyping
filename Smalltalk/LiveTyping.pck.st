@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:54:32 pm'!
-'Description Add failing test for the comparison of the name of the class of a variable with the symbol of a class casting it'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:54:41 pm'!
+'Description Cast a variable when the name of its class is compared with the symbol of a class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5660,6 +5660,25 @@ contextFor: aCondition whenComparingClassNameWithObjectClassNameWithBlockRejecti
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+contextFor: aCondition whenComparingClassSymbolWithObjectClassNameWithBlockRejecting: aBlockIsRejecting
+
+	| typeToApplyOnCast objectToCast |
+
+	aCondition isObjectClassNameComparedToClassSymbol
+		ifTrue: [
+			typeToApplyOnCast := Smalltalk classNamed: aCondition arguments first key.
+			objectToCast := aCondition receiver receiver receiver ]
+		ifFalse: [
+			typeToApplyOnCast := Smalltalk classNamed: aCondition receiver key.
+			objectToCast := aCondition arguments first receiver receiver ].
+
+	^EqualsClassTypeContextApplier
+		to: typeToApplyOnCast
+		on: objectToCast
+		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
+		withPreviousContext: self! !
+
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlockIsRejecting
 
@@ -5679,7 +5698,7 @@ contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlo
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:53:50 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^GeneralContextApplier new ].
@@ -5696,6 +5715,11 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 		^self
 			contextFor: aCondition
 			whenComparingClassNameWithObjectClassNameWithBlockRejecting: aBlockIsRejecting ].
+
+	aCondition isComparingEqualityForClassSymbolWithObjectClassName ifTrue: [
+		^self
+			contextFor: aCondition
+			whenComparingClassSymbolWithObjectClassNameWithBlockRejecting: aBlockIsRejecting ].
 
 	^GeneralContextApplier new! !
 
@@ -17701,11 +17725,22 @@ isClassNotEqualOrNotIdenticalToObjectClass
 
 	^self isNotEqualOrNotIdentical and: [ self isReceiverLiteralBehavior and: [ self isFirstArgumentClassMessageSend ]]! !
 
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+isClassSymbolComparedToObjectClassName
+
+	^self isFirstArgumentClassNameMessageSend and: [ self isReceiverAClassNameSymbol ]! !
+
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:53:50 pm (UTC)'!
 isComparingEqualityForClassNameWithObjectClassName
 
 	^self isAnyEqualityComparison
 		and: [ self isObjectClassNameComparedToClassName or: [ self isClassNameComparedToObjectClassName ] ]! !
+
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+isComparingEqualityForClassSymbolWithObjectClassName
+
+	^self isAnyEqualityComparison
+		and: [ self isObjectClassNameComparedToClassSymbol or: [ self isClassSymbolComparedToObjectClassName ] ]! !
 
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isComparingEqualityForClassWithObjectClass
@@ -17722,6 +17757,11 @@ isEqualOrIdentical
 isEqualOrIdenticalToNil
 
 	^self isEqualOrIdentical and: [ self isFirstArgumentNil ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+isFirstArgumentAClassNameSymbol
+
+	^self isFirstArgumentSymbol and: [ (Smalltalk classNamed: arguments first key) notNil ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:33:56 pm (UTC)'!
 isFirstArgumentClassMessageSend
@@ -17749,6 +17789,11 @@ isFirstArgumentNameMessageSend
 isFirstArgumentNil
 
 	^ arguments first isNilPseudoVariable ! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+isFirstArgumentSymbol
+
+	^arguments first isLiteralNode and: [ arguments first key isSymbol ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:11:43 pm (UTC)'!
 isIfNil
@@ -17828,6 +17873,11 @@ isObjectClassNameComparedToClassName
 
 	^self isReceiverClassNameMessageSend and: [ self isFirstArgumentNameMessageSend ]! !
 
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+isObjectClassNameComparedToClassSymbol
+
+	^self isReceiverClassNameMessageSend and: [ self isFirstArgumentAClassNameSymbol ]! !
+
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:42:04 pm (UTC)'!
 isObjectClassNotEqualOrNotIdenticalToClass
 
@@ -17839,6 +17889,11 @@ isObjectClassNotEqualOrNotIdenticalToClass
 isOr
 
 	^self selectorSymbol = #or:! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+isReceiverAClassNameSymbol
+
+	^self isReceiverSymbol and: [ (Smalltalk classNamed: receiver key) notNil ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:27:15 pm (UTC)'!
 isReceiverClassMessageSend
@@ -17868,6 +17923,11 @@ isReceiverNil
 
 	^receiver isNilPseudoVariable
 ! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+isReceiverSymbol
+
+	^receiver isLiteralNode and: [ receiver key isSymbol ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:40:34 am (UTC)'!
 nodeTypePrintString
