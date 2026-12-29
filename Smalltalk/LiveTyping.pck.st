@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:08:08 pm'!
-'Description Add failing test for the name of the class of a variable compared with the name of an object applying no context'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:08:20 pm'!
+'Description Take the name of the class of a variable as compared with a class name only when a class is asked its name'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17901,6 +17901,11 @@ isFirstArgumentNameMessageSend
 
 	^arguments first isMessageNode and: [ arguments first isNameMessageSend ]! !
 
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
+isFirstArgumentNameOfLiteralBehavior
+
+	^self isFirstArgumentNameMessageSend and: [ arguments first isReceiverLiteralBehavior ]! !
+
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:46 pm (UTC)'!
 isFirstArgumentNil
 
@@ -17984,10 +17989,10 @@ isObjectClassEqualOrIdenticalToClass
 
 	! !
 
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:53:50 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
 isObjectClassNameComparedToClassName
 
-	^self isReceiverClassNameMessageSend and: [ self isFirstArgumentNameMessageSend ]! !
+	^self isReceiverClassNameMessageSend and: [ self isFirstArgumentNameOfLiteralBehavior ]! !
 
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
 isObjectClassNameComparedToClassSymbol
