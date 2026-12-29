@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:41 pm'!
-'Description Go back to the previous context only after a block that changed it'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:08:08 pm'!
+'Description Add failing test for the name of the class of a variable compared with the name of an object applying no context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6063,6 +6063,17 @@ typeCastObjectClassNameEqualsClassSymbol
 	v1 := 5.
 
 	v1 class name = #SmallInteger ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
+typeCastObjectClassNameEqualsNameOfAnObject
+
+	| v1 v2 |
+
+	v1 := 'true'.
+	v1 := 5.
+	v2 := 5.
+
+	v1 class name = v2 name ifTrue: [ v1 isEmpty ] ifFalse: [ v1 factorial ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
 typeCastObjectClassNameEqualsNonexistentClassSymbol
@@ -12357,6 +12368,19 @@ test16_3TypeCastObjectClassToNonexistentSymbolDoesNotApplyContext
 				self assert: types includes: SmallInteger.
 				self assert: types includes: String.
 				self assert: types includes: OrderedCollection ] ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
+test16_8TypeCastObjectClassNameToTheNameOfAnObjectDoesNotApplyContext
+
+	#('[ v1 isEmpty. ]' '[ v1 factorial. ]') do: [ :aBlockSourceCode |
+		self
+			withMessageName: #typeCastObjectClassNameEqualsNameOfAnObject
+			calculateTypesOfNode: 'v1'
+			withinBlockWithCode: aBlockSourceCode
+			asserting: [ :types |
+				self assert: types size equals: 2.
+				self assert: types includes: SmallInteger.
+				self assert: types includes: String ] ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:51:50 pm (UTC)'!
 test16TypeCastManyNegationsCastCorrectly
