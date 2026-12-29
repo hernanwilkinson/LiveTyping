@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:30:45 pm'!
-'Description Reject the class a variable is compared to inside the ifFalse: block'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:30:58 pm'!
+'Description Add test for a type cast in an ifFalse: answering every type when its block is a variable'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5760,6 +5760,15 @@ typeCastIfFalse
 	v1:= OrderedCollection new.
 	v1 := 'true'.
 	v1 class = SmallInteger ifFalse:[v1 isEmpty.]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 10/Oct/2024, 10:02:02 pm (UTC)'!
+typeCastIfFalseWithBlockVariable
+	|v1 block |
+	v1 := 5.
+	v1:= OrderedCollection new.
+	v1 := 'true'.
+	block:=[v1 isEmpty.].
+	v1 class = SmallInteger ifFalse:block! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
 typeCastIfTrue
@@ -11789,6 +11798,26 @@ test01TypeCastIfTrueCorrectlyAppliesCastedType
 		self assert:types size equals: 1.
 		self assert: types first equals: SmallInteger.
 	].
+
+	! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 10/Oct/2024, 10:07:10 pm (UTC)'!
+test02_1TypeCastIfFalseReturnsAllTypesWhenBlockIsVariable
+	"This happens because when the visitor pass through the block node there's no context yet and it's not possible to tell that is going to be actually used inside an IF"
+	| blockToTestString |
+	
+	blockToTestString:= '[ v1 isEmpty. ]'.
+	
+	self withMessageName: #typeCastIfFalseWithBlockVariable 
+	calculateTypesOfNode: 'v1' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 3.
+		self assert: types includes: OrderedCollection.
+		self assert: types includes: String.
+		self assert: types includes: SmallInteger.
+	].
+
 
 	! !
 
