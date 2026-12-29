@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:54:41 pm'!
-'Description Cast a variable when the name of its class is compared with the symbol of a class'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:54:51 pm'!
+'Description Add test for the comparison with a symbol that names no class applying no context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6043,6 +6043,17 @@ typeCastObjectClassNameEqualsClassSymbol
 	v1 := 5.
 
 	v1 class name = #SmallInteger ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+typeCastObjectClassNameEqualsNonexistentClassSymbol
+
+	| v1 |
+
+	v1 := 5.
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+
+	v1 class name = #DONTCREATETHISCLASSPLEASE ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12287,6 +12298,22 @@ test16_2TypeCastObjectClassSymbolCastCorrectly
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+test16_3TypeCastObjectClassToNonexistentSymbolDoesNotApplyContext
+
+	self deny: (Smalltalk includesKey: #DONTCREATETHISCLASSPLEASE).
+
+	#('[ v1 isEmpty. ]' '[ v1 factorial. ]') do: [ :aBlockSourceCode |
+		self
+			withMessageName: #typeCastObjectClassNameEqualsNonexistentClassSymbol
+			calculateTypesOfNode: 'v1'
+			withinBlockWithCode: aBlockSourceCode
+			asserting: [ :types |
+				self assert: types size equals: 3.
+				self assert: types includes: SmallInteger.
+				self assert: types includes: String.
+				self assert: types includes: OrderedCollection ] ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:51:50 pm (UTC)'!
 test16TypeCastManyNegationsCastCorrectly
