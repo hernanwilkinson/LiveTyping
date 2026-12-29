@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:06:23 pm'!
-'Description Reject the same type that is cast in a class comparison'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:11 pm'!
+'Description Add failing test for a condition that is not casting inside a type cast preserving the casted type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6068,6 +6068,18 @@ typeCastObjectClassNameEqualsNonexistentClassSymbol
 	v1 := 'true'.
 
 	v1 class name = #DONTCREATETHISCLASSPLEASE ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
+branchWithNoEffectOverVariablesInsideATypeCast
+
+	| v1 |
+
+	v1 := 'true'.
+	v1 := 5.
+
+	v1 class = SmallInteger ifTrue: [
+		v1 > 3 ifTrue: [ v1 factorial ].
+		v1 even ifTrue: [ v1 sqrt ] ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12384,6 +12396,17 @@ withPerformingCompiledMethodName: aMethodSelector
 	TypesWithContextAppliersTestMethods new perform: aMethodSelector.
 
 	^TypesWithContextAppliersTestMethods >> aMethodSelector! !
+
+!TypesWithContextAppliersTest methodsFor: 'general cases' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
+test24_1ConditionThatIsNotCastingInsideATypeCastPreservesTheCastedType
+
+	self
+		withMessageName: #branchWithNoEffectOverVariablesInsideATypeCast
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
