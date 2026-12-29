@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:09:26 pm'!
-'Description Add test for the name of the class of a variable compared with ~~ with the symbol of a class casting it'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:09:54 pm'!
+'Description Add test for the branches of an if that is the receiver of a message being casted'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6152,6 +6152,24 @@ branchWithNoEffectOverVariablesInsideATypeCast
 	v1 class = SmallInteger ifTrue: [
 		v1 > 3 ifTrue: [ v1 factorial ].
 		v1 even ifTrue: [ v1 sqrt ] ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
+someMessage! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
+typeCastWithBranchAsMessageReceiver
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	(v1 class = SmallInteger
+		ifTrue: [
+			v1 factorial.
+			self ]
+		ifFalse: [ self ]) someMessage! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12570,6 +12588,23 @@ withPerformingCompiledMethodName: aMethodSelector
 	TypesWithContextAppliersTestMethods new perform: aMethodSelector.
 
 	^TypesWithContextAppliersTestMethods >> aMethodSelector! !
+
+!TypesWithContextAppliersTest methodsFor: 'general cases' stamp: 'HAW 29/Dec/2026, 10:09:54 pm (UTC)'!
+test17BranchesAsMessageReceiverAreCorrectlyCasted
+
+	| blockSourceCode |
+
+	blockSourceCode := '[
+	v1 factorial.
+	self. ]'.
+
+	self
+		withMessageName: #typeCastWithBranchAsMessageReceiver
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: blockSourceCode
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'general cases' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
 test24_1ConditionThatIsNotCastingInsideATypeCastPreservesTheCastedType
