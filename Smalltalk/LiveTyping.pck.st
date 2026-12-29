@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:11 pm'!
-'Description Add failing test for a condition that is not casting inside a type cast preserving the casted type'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:21 pm'!
+'Description Keep the context when the condition of an if says nothing about types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5698,10 +5698,10 @@ contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlo
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
-	aCondition isMessageNode ifFalse: [ ^GeneralContextApplier new ].
+	aCondition isMessageNode ifFalse: [ ^self ].
 
 	aCondition isNegated ifTrue: [
 		^self contextFor: aCondition receiver withBlockRejecting: aBlockIsRejecting not ].
@@ -5721,7 +5721,7 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 			contextFor: aCondition
 			whenComparingClassSymbolWithObjectClassNameWithBlockRejecting: aBlockIsRejecting ].
 
-	^GeneralContextApplier new! !
+	^self! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 falseArgumentInIfFalseMessageFrom: aMessageNode
