@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:51:54 pm'!
-'Description Add test for a negated class comparison applying when the condition begins with the class'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:52:04 pm'!
+'Description Add test for a negated ~~ class comparison in an ifTrue: answering the casted type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5817,6 +5817,17 @@ typeCastDistinctLiteralFirstThenObject
 	instance1 := 'test'.
 
 	String ~= instance1 class ifTrue: [ instance1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:51:50 pm (UTC)'!
+typeCastDistinctNegatedIfTrue
+
+	| v1 |
+
+	v1 := 5.
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+
+	(v1 class ~~ SmallInteger) not ifTrue: [ v1 factorial ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastForParseNodeClass
@@ -12125,6 +12136,17 @@ test13TypeCastNegatedAppliesCorrectlyWhenItBeginsWithClassInCondition
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: OrderedCollection ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:51:50 pm (UTC)'!
+test14TypeCastDistinctNegatedIfTrueReturnsCastedType
+
+	self
+		withMessageName: #typeCastDistinctNegatedIfTrue
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 blockNodeWithSourceCode: aBlockSourceCode on: aMethodNode
