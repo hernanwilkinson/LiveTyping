@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:29:57 pm'!
-'Description Cast a variable to the class it is compared to inside the ifTrue: block'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:30:33 pm'!
+'Description Add failing test for a type cast in an ifFalse: answering every type but the rejected one'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5739,6 +5739,14 @@ liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompl
 previous
 	"There's no more general context than this. Nothing to restore"
 	^self.! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:02 pm (UTC)'!
+typeCastIfFalse
+	|v1|
+	v1 := 5.
+	v1:= OrderedCollection new.
+	v1 := 'true'.
+	v1 class = SmallInteger ifFalse:[v1 isEmpty.]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
 typeCastIfTrue
@@ -11768,6 +11776,24 @@ test01TypeCastIfTrueCorrectlyAppliesCastedType
 		self assert:types size equals: 1.
 		self assert: types first equals: SmallInteger.
 	].
+
+	! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test02TypeCastIfFalseReturnsAllTypesButRejected
+	| blockToTestString |
+	
+	blockToTestString:= '[ v1 isEmpty. ]'.
+	
+	self withMessageName: #typeCastIfFalse 
+	calculateTypesOfNode: 'v1' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 2.
+		self assert: types includes: OrderedCollection.
+		self assert: types includes: String.
+	].
+
 
 	! !
 
