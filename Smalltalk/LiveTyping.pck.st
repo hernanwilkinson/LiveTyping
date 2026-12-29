@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:42 pm'!
-'Description Add test for nested type casts over different variables giving each one its context'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:55 pm'!
+'Description Add test for a type cast applying to the class of the variable too'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5752,6 +5752,16 @@ liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompl
 previous
 	"There's no more general context than this. Nothing to restore"
 	^self.! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+typeCastForParseNodeClass
+
+	|v1|
+	v1 := Date today.
+	v1 := 5.
+	
+	v1 class = SmallInteger ifFalse: [v1 class.].
+			! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:02 pm (UTC)'!
 typeCastIfFalse
@@ -11973,6 +11983,21 @@ test06TypeCastIfTrueIfFalseOverDifferentNodesGivesRightContextToEach
 	asserting: [:types | 
 		self assert: types size equals: 1.	
 		self assert: types includes: Date.
+	].! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test07TypeCastAppliesCorrectlyToParseNodeClass
+
+	| blockToTestString |
+
+	blockToTestString:= '[ v1 class. ]'.
+	
+	self withMessageName: #typeCastForParseNodeClass 
+	calculateTypesOfNode: '{v1 class}' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 1.
+		self assert: types includes: Date class.
 	].! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
