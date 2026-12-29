@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:09:17 pm'!
-'Description Add test for the name of a class compared with ~= with the name of the class of a variable casting it'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:09:26 pm'!
+'Description Add test for the name of the class of a variable compared with ~~ with the symbol of a class casting it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6085,6 +6085,17 @@ typeCastNegatedLiteralFirstThenObject
 	instance1 := 'true'.
 
 	(String = instance1 class) not ifTrue: [ instance1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 10:08:53 pm (UTC)'!
+typeCastObjectClassNameDistinctClassSymbol
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	v1 class name ~~ #SmallInteger ifFalse: [ v1 factorial ] ifTrue: [ v1 isEmpty ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:53:19 pm (UTC)'!
 typeCastObjectClassNameEqualsClassName
@@ -12464,6 +12475,25 @@ test16_6TypeCastClassNameDistinctToObjectClassNameCastCorrectly
 			self assert: types includes: OrderedCollection ].
 	self
 		withMessageName: #typeCastClassNameDistinctObjectClassName
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 10:08:53 pm (UTC)'!
+test16_7TypeCastObjectClassDistinctSymbolCastCorrectly
+
+	self
+		withMessageName: #typeCastObjectClassNameDistinctClassSymbol
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: String.
+			self assert: types includes: OrderedCollection ].
+	self
+		withMessageName: #typeCastObjectClassNameDistinctClassSymbol
 		calculateTypesOfNode: 'v1'
 		withinBlockWithCode: '[ v1 factorial. ]'
 		asserting: [ :types |
