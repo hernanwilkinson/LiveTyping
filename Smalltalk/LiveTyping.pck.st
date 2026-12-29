@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:55 pm'!
-'Description Add test for a type cast applying to the class of the variable too'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:32:08 pm'!
+'Description Add test for the types of a message sent to a casted variable'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11998,6 +11998,22 @@ test07TypeCastAppliesCorrectlyToParseNodeClass
 	asserting: [:types | 
 		self assert:types size equals: 1.
 		self assert: types includes: Date class.
+	].! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test08TypeCastAppliesCorrectlyToMessageNodeSelector
+
+	| blockToTestString |
+
+	blockToTestString:= '[ v1 isEmpty. ]'.
+	
+	self withMessageName: #typeCastIfFalse 
+	calculateTypesOfNode: '{v1 isEmpty}' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 2.
+		self assert: types includes: False.
+		self assert: types includes: True.
 	].! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
