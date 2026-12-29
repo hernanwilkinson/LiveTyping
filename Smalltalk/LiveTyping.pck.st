@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:16 pm'!
-'Description Add test for a type cast in an ifFalse:ifTrue: answering the right types in the ifFalse: block'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:31:29 pm'!
+'Description Add test for a type cast answering every type of a variable the condition does not affect'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5802,6 +5802,16 @@ typeCastIfTrue
 	v1 := 'true'.
 	
 	v1 class = SmallInteger ifTrue: [v1 factorial].! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+typeCastIfTrueIfFalseManyVariables
+	|v1 v2 |
+	v1:= OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+	v2 := 5.
+	v2 := Date today.
+	v1 class = SmallInteger ifTrue: [v2 month] ifFalse: [v2 year].! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -11893,6 +11903,35 @@ test04TypeCastIfFalseIfTrueReturnsTypesCorrectlyForEachBlock
 		self assert:types size equals: 2.
 		self assert: types includes: OrderedCollection.
 		self assert: types includes: String.
+	].! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test05TypeCastIfTrueIfFalseReturnsAllTypesWhenVariableIsNotAffectedByCondition
+
+	| blockToTestString selector |
+	
+	selector:=#typeCastIfTrueIfFalseManyVariables .
+	
+	"ifFalse branch"
+	blockToTestString:= '[ v2 year. ]'.
+	self withMessageName: selector
+	calculateTypesOfNode: 'v2' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 2.
+		self assert: types includes: Date.
+		self assert: types includes: SmallInteger.
+	].
+	
+	"ifTrue branch"
+	blockToTestString:= '[ v2 month. ]'.
+	self withMessageName: selector
+	calculateTypesOfNode: 'v2' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 2.
+		self assert: types includes: Date.
+		self assert: types includes: SmallInteger.
 	].! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
