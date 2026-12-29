@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:45:48 pm'!
-'Description Rename TypeContextAppliers and CastingRejectingContextAppliers to the singular'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:50:16 pm'!
+'Description Make the code imported from TypeCheckerDragon follow the heuristics'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -486,7 +486,7 @@ TypeContextApplier class
 
 !classDefinition: #CastingRejectingContextApplier category: #'LiveTyping-ContextAppliers'!
 TypeContextApplier subclass: #CastingRejectingContextApplier
-	instanceVariableNames: 'type objectToApply blockToCastType typeShouldFilter previousContext'
+	instanceVariableNames: 'type objectToApply shouldFilter previousContext'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-ContextAppliers'!
@@ -506,7 +506,7 @@ EqualsClassTypeContextApplier class
 
 !classDefinition: #GeneralContextApplier category: #'LiveTyping-ContextAppliers'!
 TypeContextApplier subclass: #GeneralContextApplier
-	instanceVariableNames: 'blockNode'
+	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-ContextAppliers'!
@@ -1355,6 +1355,41 @@ LiveTypingSmalltalkCompleterTest class
 	instanceVariableNames: ''!
 
 
+!ParseNodeContextAdaptedVisitor commentStamp: '<historical>'!
+I visit the nodes of a method keeping up to date the context applier of the block being visited.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ContextAppliersMethodVisitor commentStamp: '<historical>'!
+I answer the types a node of a method has inside one of the blocks of the method, as the conditions that guard that block leave them.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!TypeContextApplier commentStamp: '<historical>'!
+I know how a condition narrows the types of the objects it is about, inside the block that the condition guards. Context appliers are chained: each one knows the previous one, and the chain ends in a GeneralContextApplier.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!CastingRejectingContextApplier commentStamp: '<historical>'!
+I am a context that either casts the object of my condition to a type or rejects that type from the ones it had, depending on the branch of the condition I am the context of.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!EqualsClassTypeContextApplier commentStamp: '<historical>'!
+I am the context of a block guarded by the comparison of the class of an object with a class, as in: anObject class = String ifTrue: [ ... ]
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!GeneralContextApplier commentStamp: '<historical>'!
+I am the context of the code no condition guards: the live type of a node is the one LiveTyping collected for it.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!TypesWithContextAppliersTestMethods commentStamp: '<historical>'!
+I hold the example methods TypesWithContextAppliersTest asks the types of.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
 !TypeCheckingResultWindow commentStamp: '<historical>'!
 Morphic view for MessageSet models. See category 'GUI building'.!
 
@@ -1363,6 +1398,11 @@ I add the scopes LiveTyping saw to the ones MoveToInstanceOrClassMethodApplier a
 
 !MoveToInstanceOrClassMethodInActualScopeTest commentStamp: '<historical>'!
 I am the tests of moving a method between sides over the senders LiveTyping saw.!
+
+!TypesWithContextAppliersTest commentStamp: '<historical>'!
+I test the types the nodes of a method have inside the blocks its conditions guard.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !ActualMessageSendsCollector methodsFor: 'accessing' stamp: 'HAW 14/Mar/2019, 12:54:19 pm (UTC)'!
 possibleMessageSends
@@ -1755,70 +1795,77 @@ descriptionOf: aSentSelector notImplementedIn: classNames
 
 	^aSentSelector, ' is not implemented in: ', classNames asCommaStringAnd, '.'! !
 
-!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'JFGO 12/Oct/2024, 7:21:08 pm (UTC)'!
-visitBlockNode: aBlockNode
-	super visitBlockNode: aBlockNode.! !
-
-!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'JFGO 12/Oct/2024, 7:17:23 pm (UTC)'!
+!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 visitMessageNode: aMessageNode
-	self subclassResponsibility .! !
 
-!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'JFGO 12/Oct/2024, 7:17:42 pm (UTC)'!
-visitMessageNodeArguments:aMessageNode.
-	aMessageNode argumentsInEvaluationOrder do: [:argumentBlock |  
-		contextApplier shouldUpdateFor: aMessageNode visiting: argumentBlock 
-			ifUpdated: 	[:newContext | 
-				contextApplier:= newContext. 
-				argumentBlock accept: self.
-				self restorePreviousContext .
-				] 
-			ifNotUpdated:[ argumentBlock accept: self.				].
-	].! !
+	self subclassResponsibility! !
 
-!ParseNodeContextAdaptedVisitor methodsFor: 'context' stamp: 'JFGO 12/Oct/2024, 7:17:59 pm (UTC)'!
+!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+visitMessageNodeArguments: aMessageNode
+
+	aMessageNode argumentsInEvaluationOrder do: [ :anArgument |
+		contextApplier
+			shouldUpdateFor: aMessageNode
+			visiting: anArgument
+			ifUpdated: [ :aNewContextApplier |
+				contextApplier := aNewContextApplier.
+				anArgument accept: self.
+				self restorePreviousContext ]
+			ifNotUpdated: [ anArgument accept: self ] ]! !
+
+!ParseNodeContextAdaptedVisitor methodsFor: 'context' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 restorePreviousContext
-	contextApplier := contextApplier previous.! !
 
-!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'JFGO 23/Sep/2024, 6:33:59 pm (UTC)'!
+	contextApplier := contextApplier previous! !
+
+!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 visitBlockNode: aBlockNode
-	
-	(aBlockNode = contextBlockNode) ifTrue:[ | liveTypes |
-		
-		liveTypes:= contextApplier liveTypesFor: parseNode in: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons .
-		liveTypes classes do: [:aClass | types add:aClass].
-		types:= types asArray .
-		^self.
-	].
-	super visitBlockNode: aBlockNode.
-	
-	! !
 
-!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+	aBlockNode = contextBlockNode
+		ifTrue: [ types := self liveTypeInContext classes asArray ]
+		ifFalse: [ super visitBlockNode: aBlockNode ]! !
+
+!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 visitMessageNode: aMessageNode
-	aMessageNode receiver accept:self.
-	aMessageNode arguments  size > 0 ifTrue:[
-		self visitMessageNodeArguments:aMessageNode.
-	].
-	! !
 
-!ContextAppliersMethodVisitor methodsFor: 'initialization' stamp: 'JFGO 23/Sep/2024, 6:34:32 pm (UTC)'!
-initializeFor: aCompiledMethod with: aMethodNode on: aParseNode within: aBlockNode addingIncompleteTypeInfoTo: anIncompleteTypeInfoReasonsList
+	aMessageNode receiver accept: self.
+	self visitMessageNodeArguments: aMessageNode! !
+
+!ContextAppliersMethodVisitor methodsFor: 'initialization' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+initializeFor: aCompiledMethod with: aMethodNode on: aParseNode within: aBlockNode addingIncompleteTypeInfoTo: aCollectionOfReasons
+
 	compiledMethod := aCompiledMethod.
+	methodNode := aMethodNode.
 	parseNode := aParseNode.
 	contextBlockNode := aBlockNode.
-	methodNode := aMethodNode.
-	types:=OrderedCollection new.
+	incompleteTypeInfoReasons := aCollectionOfReasons.
 	contextApplier := GeneralContextApplier new.
-	incompleteTypeInfoReasons := anIncompleteTypeInfoReasonsList.! !
+	types := #()! !
 
-!ContextAppliersMethodVisitor methodsFor: 'evaluating' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!ContextAppliersMethodVisitor methodsFor: 'evaluating' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 types
-	self visitMethodNode: methodNode .
-	^types.! !
 
-!ContextAppliersMethodVisitor class methodsFor: 'instance creation' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-for: aCompiledMethod with: aMethodNode on: aVariableName within: aBlockNode addingIncompleteTypeInfoTo: incompleteTypeInfoReasons   
-	^self new initializeFor: aCompiledMethod with: aMethodNode on: aVariableName within: aBlockNode addingIncompleteTypeInfoTo: incompleteTypeInfoReasons ! !
+	self visitMethodNode: methodNode.
+
+	^types! !
+
+!ContextAppliersMethodVisitor methodsFor: 'evaluating - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeInContext
+
+	^contextApplier
+		liveTypeFor: parseNode
+		in: compiledMethod
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
+
+!ContextAppliersMethodVisitor class methodsFor: 'instance creation' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+for: aCompiledMethod with: aMethodNode on: aParseNode within: aBlockNode addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^self new
+		initializeFor: aCompiledMethod
+		with: aMethodNode
+		on: aParseNode
+		within: aBlockNode
+		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
 
 !ReceiverTypesOfMessageSendsConform methodsFor: 'initialization' stamp: 'HAW 14/Mar/2019, 1:06:46 pm (UTC)'!
 initializeFrom: aCollectionOfSenders to: aCollectionOfImplementors
@@ -5570,281 +5617,289 @@ printTypesInfoHeaderOn: aStream
 		newLine.
 		! !
 
-!TypeContextApplier methodsFor: 'LiveTyping' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
-	self subclassResponsibility .! !
-
-!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 previous
-	self subclassResponsibility .! !
 
-!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'JFGO 25/Sep/2024, 8:54:28 pm (UTC)'!
-shouldUpdateFor: aMessageNode visiting: aBlockNode ifUpdated: aBlockWhenContextUpdated ifNotUpdated: aBlockWhenContextNotUpdated
-	
-	| newContext |
-	
-	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [ 
-		newContext := self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode.
-		aBlockWhenContextUpdated value: newContext.
-		^self.
-				
-	].
-	aBlockWhenContextNotUpdated value.! !
+	self subclassResponsibility! !
 
-!TypeContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:34 pm (UTC)'!
-shouldApplyTo:aParseNode
-	self subclassResponsibility .! !
+!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+shouldUpdateFor: aMessageNode visiting: aBlockNode ifUpdated: anUpdatedBlock ifNotUpdated: aNotUpdatedBlock
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+	^aMessageNode isIfWithMessageNodeAsCondition
+		ifTrue: [ anUpdatedBlock value: (self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode) ]
+		ifFalse: [ aNotUpdatedBlock value ]! !
+
+!TypeContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+shouldApplyTo: aParseNode
+
+	self subclassResponsibility! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 
-	| blockIsRejectingCondition condition |
-	
-	blockIsRejectingCondition := self is: aBlockNode asRejectingArgumentIn: aMessageNode .
-	
-	condition := aMessageNode receiverOrCascadeReceiver.
-	
-	^self contextFor: condition withBlockRejecting: blockIsRejectingCondition .! !
+	^self
+		contextFor: aMessageNode receiverOrCascadeReceiver
+		withBlockRejecting: (self is: aBlockNode asRejectingArgumentIn: aMessageNode)! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:11:13 pm (UTC)'!
-contextFor: condition whenComparingClassWithObjectClassWithBlockRejecting: blockIsOnRejectingCondition
-	
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlockIsRejecting
+
 	| typeToApplyOnCast objectToCast |
-		
-	condition isObjectClassComparedToClass ifTrue: [
-		typeToApplyOnCast:= condition arguments first key value.
-		objectToCast:= condition receiver receiver.
-	] ifFalse:[
-		typeToApplyOnCast:= condition receiver key value.
-		objectToCast:= condition arguments first receiver.
-	].
-	
-		
-	^EqualsClassTypeContextApplier 
+
+	aCondition isObjectClassComparedToClass
+		ifTrue: [
+			typeToApplyOnCast := aCondition arguments first key value.
+			objectToCast := aCondition receiver receiver ]
+		ifFalse: [
+			typeToApplyOnCast := aCondition receiver key value.
+			objectToCast := aCondition arguments first receiver ].
+
+	^EqualsClassTypeContextApplier
 		to: typeToApplyOnCast
 		on: objectToCast
-		shouldFilterType: (self shouldFilterTypeFor: condition knowing: blockIsOnRejectingCondition )
-		withPreviousContext: self.
-	
-	! !
+		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
+		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:42:30 pm (UTC)'!
-contextFor: condition withBlockRejecting: blockIsOnRejectingCondition
-	condition isMessageNode ifFalse:[
-		^GeneralContextApplier new.
-	].
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
-	condition isComparingEqualityForClassWithObjectClass ifTrue:[
-		^self contextFor: condition whenComparingClassWithObjectClassWithBlockRejecting: blockIsOnRejectingCondition.
-	].
-	
-	^GeneralContextApplier new.! !
+	aCondition isMessageNode ifFalse: [ ^GeneralContextApplier new ].
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 10/Oct/2024, 10:16:42 pm (UTC)'!
+	aCondition isComparingEqualityForClassWithObjectClass ifTrue: [
+		^self contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlockIsRejecting ].
+
+	^GeneralContextApplier new! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 falseArgumentInIfFalseMessageFrom: aMessageNode
-	"Sometimes for #ifFalse: message, smalltalk creates 2 arguments, first one empty. Other times not. It has to do with whether is written with a block variable or the block explicit"
-	aMessageNode arguments size = 2 ifTrue: [
-		^aMessageNode arguments second.
-	].
-	^aMessageNode arguments first.
-	! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 10/Oct/2024, 10:16:24 pm (UTC)'!
+	"The compiler gives #ifFalse: two arguments, the first one empty, when its block is written in place, and only one when the block comes in a variable."
+
+	^aMessageNode arguments last! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 is: aBlockNode asRejectingArgumentIn: aMessageNode
 
-	| blockIsRejectingCondition |
-	"self halt."
-	blockIsRejectingCondition := aMessageNode selectorSymbol = #ifFalse: and: [aBlockNode = (self falseArgumentInIfFalseMessageFrom: aMessageNode)].
-	blockIsRejectingCondition := blockIsRejectingCondition or: [aMessageNode selectorSymbol = #ifTrue:ifFalse: and: [aBlockNode = aMessageNode arguments second]].
-	^blockIsRejectingCondition .
-	
-	! !
+	^(aMessageNode selectorSymbol = #ifFalse: and: [ aBlockNode = (self falseArgumentInIfFalseMessageFrom: aMessageNode) ])
+		or: [ aMessageNode selectorSymbol = #ifTrue:ifFalse: and: [ aBlockNode = aMessageNode arguments second ] ]! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'JFGO 26/Sep/2024, 9:08:45 pm (UTC)'!
-shouldFilterTypeFor: condition knowing:blockIsOnRejectingCondition
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting
 
-	^blockIsOnRejectingCondition eqv: condition isEqualOrIdentical.	
-		
-		! !
+	^aBlockIsRejecting eqv: aCondition isEqualOrIdentical! !
 
-!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!TypeContextApplier methodsFor: 'live type' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	self subclassResponsibility! !
+
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 previous
-	^previousContext.! !
 
-!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-shouldApplyTo:aParseNode
-	self subclassResponsibility .! !
+	^previousContext! !
 
-!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 shouldFilter
-	^typeShouldFilter .! !
 
-!CastingRejectingContextApplier methodsFor: 'instance creation' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-initializeToApply: aType on: anObjectToApply shouldFilterType: shouldFilter withPreviousContext: anotherContextApplier
+	^shouldFilter! !
+
+!CastingRejectingContextApplier methodsFor: 'initialization' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
 	type := aType.
 	objectToApply := anObjectToApply.
-	typeShouldFilter:= shouldFilter.
-	previousContext := anotherContextApplier .
-	! !
+	shouldFilter := aTypeShouldBeFiltered.
+	previousContext := aContextApplier! !
 
-!CastingRejectingContextApplier methodsFor: 'LiveTyping' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
-	
-	(self shouldApplyTo:aParseNode) ifTrue:[
-		self shouldFilter 
-			ifTrue: [^self liveTypesRejectingObjectFor: aParseNode in: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo ]
-			ifFalse: [  ^self liveTypesCastingObjectFor: aParseNode in: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo ].
-	] ifFalse: [
-		^previousContext liveTypesFor: aParseNode in: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo.
-	]! !
+!CastingRejectingContextApplier methodsFor: 'live type' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
-!CastingRejectingContextApplier methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-liveTypesCastingObjectFor: aParseNode in:  compiledMethoda addingIncompleteTypeInfoTo: incompleteTypeInfo
-	
-	self subclassResponsibility .
-	! !
+	(self shouldApplyTo: aParseNode) ifFalse: [
+		^previousContext
+			liveTypeFor: aParseNode
+			in: aCompiledMethod
+			addingIncompleteTypeInfoTo: aCollectionOfReasons ].
 
-!CastingRejectingContextApplier methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-liveTypesRejectingObjectFor: aParseNode in: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
-	
-	self subclassResponsibility .
-	! !
+	^self shouldFilter
+		ifTrue: [
+			self
+				liveTypeRejectingObjectFor: aParseNode
+				in: aCompiledMethod
+				addingIncompleteTypeInfoTo: aCollectionOfReasons ]
+		ifFalse: [
+			self
+				liveTypeCastingObjectFor: aParseNode
+				in: aCompiledMethod
+				addingIncompleteTypeInfoTo: aCollectionOfReasons ]! !
 
-!EqualsClassTypeContextApplier methodsFor: 'LiveTyping-private' stamp: 'JFGO 27/Sep/2024, 10:23:16 pm (UTC)'!
-liveTypesCastingObjectFor: aParseNode in:  compiledMethoda addingIncompleteTypeInfoTo: incompleteTypeInfo
+!CastingRejectingContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
-	^LiveType for: { type }.
-	! !
+	self subclassResponsibility! !
 
-!EqualsClassTypeContextApplier methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-liveTypesRejectingObjectFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
-	
+!CastingRejectingContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
+	self subclassResponsibility! !
 
-	| originalTypes filteredLiveTypes liveType |
-	originalTypes := previousContext liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo.
-	(self isParseNodeClassMessageSend: aParseNode) ifTrue: [liveType := type class.] ifFalse:[liveType := type.].
-	
-	filteredLiveTypes := originalTypes classes reject: [:aLiveType | aLiveType typeName = liveType typeName].
-	^LiveType for: filteredLiveTypes .
-	! !
-
-!EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isParseNodeClassMessageSend: aParseNode
-	^aParseNode isMessageNode and: [ aParseNode isClassMessageSend ] and: [self shouldApplyTo: aParseNode receiver] .! !
 
-!EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-shouldApplyTo:aParseNode
-		
-	^(aParseNode isVariableNode and: [(objectToApply = aParseNode)]) 
-	or: [	self isParseNodeClassMessageSend: aParseNode].! !
+	^aParseNode isMessageNode
+		and: [ aParseNode isClassMessageSend ]
+		and: [ self shouldApplyTo: aParseNode receiver ]! !
 
-!EqualsClassTypeContextApplier class methodsFor: 'instance creation' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-to: aType on: anObjectToCast shouldFilterType: shouldFilter withPreviousContext: anotherContextApplier 
-	^self new initializeToApply: aType on: anObjectToCast shouldFilterType: shouldFilter withPreviousContext: anotherContextApplier.! !
+!EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+shouldApplyTo: aParseNode
 
-!GeneralContextApplier methodsFor: 'LiveTyping' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
-liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
-	
-	^ aParseNode liveTypeIn: compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo.! !
+	^(aParseNode isVariableNode and: [ objectToApply = aParseNode ])
+		or: [ self isParseNodeClassMessageSend: aParseNode ]! !
 
-!GeneralContextApplier methodsFor: 'restoration' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^LiveType for: { type }! !
+
+!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| originalLiveType rejectedClass |
+
+	originalLiveType := previousContext
+		liveTypeFor: aParseNode
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons.
+	rejectedClass := (self isParseNodeClassMessageSend: aParseNode)
+		ifTrue: [ type class ]
+		ifFalse: [ type ].
+
+	^LiveType for: (originalLiveType classes copyWithout: rejectedClass)! !
+
+!EqualsClassTypeContextApplier class methodsFor: 'instance creation' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	^self new
+		initializeToApply: aType
+		on: anObjectToCast
+		shouldFilterType: aTypeShouldBeFiltered
+		withPreviousContext: aContextApplier! !
+
+!GeneralContextApplier methodsFor: 'restoration' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 previous
-	"There's no more general context than this. Nothing to restore"
-	^self.! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+	"There is no context more general than this one, so there is nothing to go back to."
+
+	^self! !
+
+!GeneralContextApplier methodsFor: 'live type' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^aParseNode liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastForParseNodeClass
 
-	|v1|
+	| v1 |
+
 	v1 := Date today.
 	v1 := 5.
-	
-	v1 class = SmallInteger ifFalse: [v1 class.].
-			! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:02 pm (UTC)'!
+	v1 class = SmallInteger ifFalse: [ v1 class ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfFalse
-	|v1|
-	v1 := 5.
-	v1:= OrderedCollection new.
-	v1 := 'true'.
-	v1 class = SmallInteger ifFalse:[v1 isEmpty.]! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+	| v1 |
+
+	v1 := 5.
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+
+	v1 class = SmallInteger ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfFalseIfTrue
-	|v1|
-	v1:= OrderedCollection new.
+
+	| v1 |
+
+	v1 := OrderedCollection new.
 	v1 := 'true'.
 	v1 := 5.
-	v1 class = SmallInteger ifFalse: [v1 isEmpty] ifTrue: [v1 factorial] .! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+	v1 class = SmallInteger ifFalse: [ v1 isEmpty ] ifTrue: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfFalseNested
 
-	|v1|
-	v1:= OrderedCollection new.
+	| v1 |
+
+	v1 := OrderedCollection new.
 	v1 := Date today.
 	v1 := 5.
 	v1 := true.
-	
+
 	v1 class = SmallInteger ifFalse: [
-		v1 class = OrderedCollection ifFalse: 		[
-				v1 class = Date ifFalse:[
-					v1 not.
-				].
-			].
-		].! !
+		v1 class = OrderedCollection ifFalse: [
+			v1 class = Date ifFalse: [ v1 not ] ] ]! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 10/Oct/2024, 10:02:02 pm (UTC)'!
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfFalseWithBlockVariable
-	|v1 block |
-	v1 := 5.
-	v1:= OrderedCollection new.
-	v1 := 'true'.
-	block:=[v1 isEmpty.].
-	v1 class = SmallInteger ifFalse:block! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+	| v1 block |
+
+	v1 := 5.
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	block := [ v1 isEmpty ].
+
+	v1 class = SmallInteger ifFalse: block! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfTrue
-	|v1|
-	v1:= OrderedCollection new.
-	v1 := 'true'.
-	
-	v1 class = SmallInteger ifTrue: [v1 factorial].! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+
+	v1 class = SmallInteger ifTrue: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfTrueIfFalseManyVariables
-	|v1 v2 |
-	v1:= OrderedCollection new.
+
+	| v1 v2 |
+
+	v1 := OrderedCollection new.
 	v1 := 'true'.
 	v1 := 5.
 	v2 := 5.
 	v2 := Date today.
-	v1 class = SmallInteger ifTrue: [v2 month] ifFalse: [v2 year].! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+	v1 class = SmallInteger ifTrue: [ v2 month ] ifFalse: [ v2 year ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfTrueIfFalseNestedManyVariables
-	|v1 v2 |
-	
-	v1:= OrderedCollection new.
+
+	| v1 v2 |
+
+	v1 := OrderedCollection new.
 	v1 := 'true'.
 	v1 := 5.
-	
 	v2 := 5.
 	v2 := Date today.
-	
-	v1 class = SmallInteger ifTrue: [
-		v2 class = SmallInteger ifFalse: [v2 month.	v1 asFloat.]
-	].! !
 
-!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+	v1 class = SmallInteger ifTrue: [
+		v2 class = SmallInteger ifFalse: [
+			v2 month.
+			v1 asFloat ] ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastLiteralFirstThenObject
-	
-	instance1:= OrderedCollection new.
+
+	instance1 := OrderedCollection new.
 	instance1 := 'true'.
-	
-	String = instance1 class ifTrue: [instance1 isEmpty].! !
+
+	String = instance1 class ifTrue: [ instance1 isEmpty ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -11853,232 +11908,170 @@ classToRefactorName
 
 	^#ClassToRenameSelector! !
 
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test01TypeCastIfTrueCorrectlyAppliesCastedType
-	| blockToTestString |
-	
-	blockToTestString:= '[ v1 factorial. ]'.
-	
-	self withMessageName: #typeCastIfTrue 
-	calculateTypesOfNode: 'v1' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 1.
-		self assert: types first equals: SmallInteger.
-	].
 
-	! !
+	self
+		withMessageName: #typeCastIfTrue
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types first equals: SmallInteger ]! !
 
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 10/Oct/2024, 10:07:10 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test02_1TypeCastIfFalseReturnsAllTypesWhenBlockIsVariable
-	"This happens because when the visitor pass through the block node there's no context yet and it's not possible to tell that is going to be actually used inside an IF"
-	| blockToTestString |
-	
-	blockToTestString:= '[ v1 isEmpty. ]'.
-	
-	self withMessageName: #typeCastIfFalseWithBlockVariable 
-	calculateTypesOfNode: 'v1' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 3.
-		self assert: types includes: OrderedCollection.
-		self assert: types includes: String.
-		self assert: types includes: SmallInteger.
-	].
 
+	"When the visitor goes through the block there is no context yet: nothing tells that the if will evaluate that block."
 
-	! !
+	self
+		withMessageName: #typeCastIfFalseWithBlockVariable
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 3.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String.
+			self assert: types includes: SmallInteger ]! !
 
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test02TypeCastIfFalseReturnsAllTypesButRejected
-	| blockToTestString |
-	
-	blockToTestString:= '[ v1 isEmpty. ]'.
-	
-	self withMessageName: #typeCastIfFalse 
-	calculateTypesOfNode: 'v1' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 2.
-		self assert: types includes: OrderedCollection.
-		self assert: types includes: String.
-	].
 
+	self
+		withMessageName: #typeCastIfFalse
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String ]! !
 
-	! !
-
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test03TypeCastIfFalseNestedReturnsAllTypesButRejected
 
-	| blockToTestString |
+	self
+		withMessageName: #typeCastIfFalseNested
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 not. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: True ]! !
 
-	blockToTestString:= '[ v1 not. ]'.
-	
-	self withMessageName: #typeCastIfFalseNested 
-	calculateTypesOfNode: 'v1' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 1.
-		self assert: types includes: True.
-	].! !
-
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test04TypeCastIfFalseIfTrueReturnsTypesCorrectlyForEachBlock
 
-	| blockToTestString |
+	self
+		withMessageName: #typeCastIfFalseIfTrue
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String ]! !
 
-	blockToTestString:= '[ v1 isEmpty. ]'.
-	
-	self withMessageName: #typeCastIfFalseIfTrue 
-	calculateTypesOfNode: 'v1' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 2.
-		self assert: types includes: OrderedCollection.
-		self assert: types includes: String.
-	].! !
-
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test05TypeCastIfTrueIfFalseReturnsAllTypesWhenVariableIsNotAffectedByCondition
 
-	| blockToTestString selector |
-	
-	selector:=#typeCastIfTrueIfFalseManyVariables .
-	
-	"ifFalse branch"
-	blockToTestString:= '[ v2 year. ]'.
-	self withMessageName: selector
-	calculateTypesOfNode: 'v2' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 2.
-		self assert: types includes: Date.
-		self assert: types includes: SmallInteger.
-	].
-	
-	"ifTrue branch"
-	blockToTestString:= '[ v2 month. ]'.
-	self withMessageName: selector
-	calculateTypesOfNode: 'v2' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 2.
-		self assert: types includes: Date.
-		self assert: types includes: SmallInteger.
-	].! !
+	#('[ v2 year. ]' '[ v2 month. ]') do: [ :aBlockSourceCode |
+		self
+			withMessageName: #typeCastIfTrueIfFalseManyVariables
+			calculateTypesOfNode: 'v2'
+			withinBlockWithCode: aBlockSourceCode
+			asserting: [ :types |
+				self assert: types size equals: 2.
+				self assert: types includes: Date.
+				self assert: types includes: SmallInteger ] ]! !
 
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test06TypeCastIfTrueIfFalseOverDifferentNodesGivesRightContextToEach
 
-	| blockToTestString selector |
+	| blockSourceCode |
 
-	blockToTestString:= '[
+	blockSourceCode := '[
 	v2 month.
 	v1 asFloat. ]'.
 
-	selector:=#typeCastIfTrueIfFalseNestedManyVariables.
-	
-	self withMessageName: selector
-	calculateTypesOfNode: 'v1' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert: types size equals: 1.
-		self assert: types includes: SmallInteger.
-	].
-	self withMessageName: selector
-	calculateTypesOfNode: 'v2' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert: types size equals: 1.	
-		self assert: types includes: Date.
-	].! !
+	self
+		withMessageName: #typeCastIfTrueIfFalseNestedManyVariables
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: blockSourceCode
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ].
+	self
+		withMessageName: #typeCastIfTrueIfFalseNestedManyVariables
+		calculateTypesOfNode: 'v2'
+		withinBlockWithCode: blockSourceCode
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Date ]! !
 
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test07TypeCastAppliesCorrectlyToParseNodeClass
 
-	| blockToTestString |
+	self
+		withMessageName: #typeCastForParseNodeClass
+		calculateTypesOfNode: '{v1 class}'
+		withinBlockWithCode: '[ v1 class. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Date class ]! !
 
-	blockToTestString:= '[ v1 class. ]'.
-	
-	self withMessageName: #typeCastForParseNodeClass 
-	calculateTypesOfNode: '{v1 class}' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 1.
-		self assert: types includes: Date class.
-	].! !
-
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test08TypeCastAppliesCorrectlyToMessageNodeSelector
 
-	| blockToTestString |
+	self
+		withMessageName: #typeCastIfFalse
+		calculateTypesOfNode: '{v1 isEmpty}'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: False.
+			self assert: types includes: True ]! !
 
-	blockToTestString:= '[ v1 isEmpty. ]'.
-	
-	self withMessageName: #typeCastIfFalse 
-	calculateTypesOfNode: '{v1 isEmpty}' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 2.
-		self assert: types includes: False.
-		self assert: types includes: True.
-	].! !
-
-!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test09TypeCastAppliesCorrectlyWhenItBeginsWithClassInCondition
 
-	| blockToTestString |
+	self
+		withMessageName: #typeCastLiteralFirstThenObject
+		calculateTypesOfNode: 'instance1'
+		withinBlockWithCode: '[ instance1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String ]! !
 
-	blockToTestString:= '[ instance1 isEmpty. ]'.
-	
-	self withMessageName: #typeCastLiteralFirstThenObject 
-	calculateTypesOfNode: 'instance1' 
-	withinBlockWithCode: blockToTestString 
-	asserting: [:types | 
-		self assert:types size equals: 1.
-		self assert: types includes: String.
-	].! !
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
+blockNodeWithSourceCode: aBlockSourceCode on: aMethodNode
 
-!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
-blockNodeWithSourceCode: blockNodeCodeString on: aMethodNode
+	| sourceRanges |
 
-	|  nodeEncoder sourceRanges blockToTest  |
+	sourceRanges := aMethodNode encoder completeSourceRangesBasedOn: aMethodNode sourceText.
 
-	blockToTest:=nil.
-	
-	nodeEncoder := aMethodNode encoder.
-	sourceRanges := nodeEncoder completeSourceRangesBasedOn: aMethodNode sourceText.
-	sourceRanges associationsDo: [ :nodeAtRange |
-			(nodeAtRange key class = BlockNode and: [nodeAtRange key printSourceCode = blockNodeCodeString])ifTrue: [
-					blockToTest:= nodeAtRange key.
-				]
-			].
+	^sourceRanges keys
+		detect: [ :aNode | aNode isBlockNode and: [ aNode printSourceCode = aBlockSourceCode ] ]
+		ifNone: [ self failWith: 'Block node not found' ]! !
 
-	blockToTest notNil ifTrue: [^blockToTest].
-	self failWith: 'Block node not found'.! !
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
+withMessageName: aMethodSelector calculateTypesOfNode: aNodeName withinBlockWithCode: aBlockSourceCode asserting: anAssertionBlock
 
-!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
-withMessageName: aMethodSelector calculateTypesOfNode: aVariableNodeName withinBlockWithCode: aStringBlockNode asserting: anAssertionBlock
-	| compiledMethod blockToTest types variableNode methodNode |
+	| compiledMethod methodNode types |
 
 	compiledMethod := self withPerformingCompiledMethodName: aMethodSelector.
 	methodNode := compiledMethod methodNode.
-	
-	blockToTest := self blockNodeWithSourceCode: aStringBlockNode on: methodNode.
-	variableNode := methodNode variableNodeNamed: aVariableNodeName.
+	types := compiledMethod
+		typesOf: (methodNode variableNodeNamed: aNodeName)
+		withNode: methodNode
+		withinBlockNode: (self blockNodeWithSourceCode: aBlockSourceCode on: methodNode)
+		addingIncompleteTypeInfoTo: OrderedCollection new.
 
-	types := compiledMethod typesOfVariableNamed: variableNode withNode: methodNode withinBlockNode: blockToTest addingIncompleteTypeInfoTo: OrderedCollection new.
+	anAssertionBlock value: types! !
 
-	anAssertionBlock value: types.! !
-
-!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 withPerformingCompiledMethodName: aMethodSelector
 
-	| compiledMethod |
-
-	compiledMethod := TypesWithContextAppliersTestMethods >> aMethodSelector.
 	TypesWithContextAppliersTestMethods new perform: aMethodSelector.
-	^compiledMethod.! !
+
+	^TypesWithContextAppliersTestMethods >> aMethodSelector! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
@@ -17301,21 +17294,10 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 	"I assume that if somebody wants the types of a method it is looking for the return types - Hernan"
 	^aCompiledMethod returnTypes ! !
 
-!MethodNode methodsFor: '*LiveTyping' stamp: 'JFGO 26/Sep/2024, 10:29:53 pm (UTC)'!
+!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 variableNodeNamed: aVariableName
 
-	|  variableNode  sourceRanges |
-
-	variableNode:=nil.
-	sourceRanges := self completeSourceRanges.
-	sourceRanges associationsDo: [ :nodeAtRange |
-			nodeAtRange key name = aVariableName ifTrue: [
-					variableNode:= nodeAtRange key.
-				]
-			].
-
-	^variableNode.
-	! !
+	^self completeSourceRanges keys detect: [ :aNode | aNode name = aVariableName ]! !
 
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 4/May/2020, 7:14:44 pm (UTC)'!
 withTopParseNodeIncluding: aPosition do: aBlock ifAbsent: anAbsentBlock
@@ -17440,8 +17422,9 @@ isAnd
 
 	^self selectorSymbol = #and:! !
 
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'JFGO 26/Sep/2024, 10:29:53 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isAnyEqualityComparison
+
 	^#(#== #= #~= #~~) includes: self selectorSymbol! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:14:38 pm (UTC)'!
@@ -17457,10 +17440,10 @@ isAnyKindOfIf
 		or: [ selectorSymbol = #ifFalse:ifTrue ]]]
 		! !
 
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'JFGO 26/Sep/2024, 10:29:53 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isClassComparedToObjectClass
 
-	^ self isFirstArgumentClassMessageSend and: [self isReceiverLiteralBehavior ]! !
+	^self isFirstArgumentClassMessageSend and: [ self isReceiverLiteralBehavior ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:30:58 pm (UTC)'!
 isClassEqualOrIdenticalToObjectClass
@@ -17477,9 +17460,11 @@ isClassNotEqualOrNotIdenticalToObjectClass
 
 	^self isNotEqualOrNotIdentical and: [ self isReceiverLiteralBehavior and: [ self isFirstArgumentClassMessageSend ]]! !
 
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'JFGO 26/Sep/2024, 10:29:53 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isComparingEqualityForClassWithObjectClass
-	^self isAnyEqualityComparison and: [ self isObjectClassComparedToClass or: [self isClassComparedToObjectClass]].! !
+
+	^self isAnyEqualityComparison
+		and: [ self isObjectClassComparedToClass or: [ self isClassComparedToObjectClass ] ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:22 pm (UTC)'!
 isEqualOrIdentical
@@ -17557,10 +17542,10 @@ isNotNil
 
 	^self selectorSymbol = #notNil! !
 
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'JFGO 26/Sep/2024, 10:29:53 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isObjectClassComparedToClass
 
-	^ self isReceiverClassMessageSend and: [self isFirstArgumentLiteralBehavior ]! !
+	^self isReceiverClassMessageSend and: [ self isFirstArgumentLiteralBehavior ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:30:24 pm (UTC)'!
 isObjectClassEqualOrIdenticalToClass
@@ -18602,6 +18587,16 @@ typeInfoOfVariableNamed: aVarName ifAbsent: aBlock
 
 	^self methodVariablesTypes typeInfoOf: aVarName ifAbsent: aBlock! !
 
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+typesOf: aParseNode withNode: aMethodNode withinBlockNode: aBlockNode addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^(ContextAppliersMethodVisitor
+		for: self
+		with: aMethodNode
+		on: aParseNode
+		within: aBlockNode
+		addingIncompleteTypeInfoTo: aCollectionOfReasons) types! !
+
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 21/Oct/2018, 3:08:07 am (UTC)'!
 typesOfInstanceVariableNamed: anInstVarName
 
@@ -18621,10 +18616,6 @@ typesOfVariableNamed: aVarName
 typesOfVariableNamed: aVarName ifAbsent: aBlock
 
 	^self methodVariablesTypes typesOf: aVarName ifAbsent: aBlock! !
-
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'JFGO 22/Apr/2024, 11:17:41 pm (UTC)'!
-typesOfVariableNamed: aVariableName withNode: aMethodNode withinBlockNode: blockToTest addingIncompleteTypeInfoTo: incompleteTypeInfoReasons  
-	^ (ContextAppliersMethodVisitor for: self with: aMethodNode on: aVariableName within: blockToTest addingIncompleteTypeInfoTo: incompleteTypeInfoReasons) types.! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 6/Mar/2019, 11:18:17 pm (UTC)'!
 variablesRawTypes
