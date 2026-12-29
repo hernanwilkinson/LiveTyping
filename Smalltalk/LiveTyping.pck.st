@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:06:13 pm'!
-'Description Cast the class of a variable to the metaclass of the class it is compared to'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:06:23 pm'!
+'Description Reject the same type that is cast in a class comparison'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5813,20 +5813,17 @@ liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInf
 
 	^LiveType for: { self typeFor: aParseNode }! !
 
-!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 10:06:03 pm (UTC)'!
 liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
-	| originalLiveType rejectedClass |
+	| originalLiveType |
 
 	originalLiveType := previousContext
 		liveTypeFor: aParseNode
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
-	rejectedClass := (self isParseNodeClassMessageSend: aParseNode)
-		ifTrue: [ type class ]
-		ifFalse: [ type ].
 
-	^LiveType for: (originalLiveType classes copyWithout: rejectedClass)! !
+	^LiveType for: (originalLiveType classes copyWithout: (self typeFor: aParseNode))! !
 
 !EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 10:06:03 pm (UTC)'!
 typeFor: aParseNode
