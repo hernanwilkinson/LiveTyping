@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:30:33 pm'!
-'Description Add failing test for a type cast in an ifFalse: answering every type but the rejected one'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:30:45 pm'!
+'Description Reject the class a variable is compared to inside the ifFalse: block'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5714,6 +5714,19 @@ liveTypesRejectingObjectFor: aParseNode in: compiledMethod addingIncompleteTypeI
 liveTypesCastingObjectFor: aParseNode in:  compiledMethoda addingIncompleteTypeInfoTo: incompleteTypeInfo
 
 	^LiveType for: { type }.
+	! !
+
+!EqualsClassTypeContextApplier methodsFor: 'LiveTyping-private' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
+liveTypesRejectingObjectFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo
+	
+
+
+	| originalTypes filteredLiveTypes liveType |
+	originalTypes := previousContext liveTypesFor: aParseNode in:  compiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfo.
+	(self isParseNodeClassMessageSend: aParseNode) ifTrue: [liveType := type class.] ifFalse:[liveType := type.].
+	
+	filteredLiveTypes := originalTypes classes reject: [:aLiveType | aLiveType typeName = liveType typeName].
+	^LiveType for: filteredLiveTypes .
 	! !
 
 !EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'JFGO 18/Sep/2024, 9:41:33 pm (UTC)'!
