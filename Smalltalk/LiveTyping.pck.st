@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:08:29 pm'!
-'Description Add failing test for the name of an object compared with the name of the class of a variable applying no context'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:08:39 pm'!
+'Description Take a name as compared with the name of the class of a variable only when a class is asked that name'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17855,10 +17855,10 @@ isClassMessageSend
 
 	^self selectorSymbol = #class! !
 
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:53:50 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
 isClassNameComparedToObjectClassName
 
-	^self isFirstArgumentClassNameMessageSend and: [ self isReceiverNameMessageSend ]! !
+	^self isFirstArgumentClassNameMessageSend and: [ self isReceiverNameOfLiteralBehavior ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:43:43 pm (UTC)'!
 isClassNotEqualOrNotIdenticalToObjectClass
@@ -18062,6 +18062,11 @@ isReceiverLiteralBehavior
 isReceiverNameMessageSend
 
 	^receiver isMessageNode and: [ receiver isNameMessageSend ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
+isReceiverNameOfLiteralBehavior
+
+	^self isReceiverNameMessageSend and: [ receiver isReceiverLiteralBehavior ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:23:38 pm (UTC)'!
 isReceiverNil
