@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 28 December 2026 at 6:41:50 pm'!
-'Description Add test for the local type info of an instance variable not including the nil a subclass held'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 6:27:48 pm'!
+'Description Add failing test for a type cast in an ifTrue: applying the casted type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10,6 +10,7 @@ SystemOrganization addCategory: #'LiveTyping-Refactoring'!
 SystemOrganization addCategory: #'LiveTyping-Tests'!
 SystemOrganization addCategory: #'LiveTyping-TypeChecking'!
 SystemOrganization addCategory: #'LiveTyping-TypeChecking-Tests'!
+SystemOrganization addCategory: #'LiveTyping-ContextAppliers-Tests'!
 
 
 !classDefinition: #ActualMessageSendsCollector category: #LiveTyping!
@@ -450,6 +451,16 @@ VariablesTypes subclass: #MethodVariablesTypes
 	category: 'LiveTyping'!
 !classDefinition: 'MethodVariablesTypes class' category: #LiveTyping!
 MethodVariablesTypes class
+	instanceVariableNames: ''!
+
+!classDefinition: #TypesWithContextAppliersTestMethods category: #'LiveTyping-ContextAppliers-Tests'!
+Object subclass: #TypesWithContextAppliersTestMethods
+	instanceVariableNames: 'instance1 vInstance vAutcomplete'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers-Tests'!
+!classDefinition: 'TypesWithContextAppliersTestMethods class' category: #'LiveTyping-ContextAppliers-Tests'!
+TypesWithContextAppliersTestMethods class
 	instanceVariableNames: ''!
 
 !classDefinition: #ClosureTypeExamples category: #'LiveTyping-Playground'!
@@ -1060,6 +1071,16 @@ RefactoringTest subclass: #RenameSelectorWithActualScopeTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'RenameSelectorWithActualScopeTest class' category: #'LiveTyping-Tests'!
 RenameSelectorWithActualScopeTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #TypesWithContextAppliersTest category: #'LiveTyping-ContextAppliers-Tests'!
+TestCase subclass: #TypesWithContextAppliersTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers-Tests'!
+!classDefinition: 'TypesWithContextAppliersTest class' category: #'LiveTyping-ContextAppliers-Tests'!
+TypesWithContextAppliersTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #ActualImplementorsTest category: #'LiveTyping-Tests'!
@@ -5422,6 +5443,14 @@ printTypesInfoHeaderOn: aStream
 		nextPutAll: '"Type info:';
 		newLine.
 		! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+typeCastIfTrue
+	|v1|
+	v1:= OrderedCollection new.
+	v1 := 'true'.
+	
+	v1 class = SmallInteger ifTrue: [v1 factorial].! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -11429,6 +11458,63 @@ classOfOtherImplementorName
 classToRefactorName
 
 	^#ClassToRenameSelector! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+test01TypeCastIfTrueCorrectlyAppliesCastedType
+	| blockToTestString |
+	
+	blockToTestString:= '[ v1 factorial. ]'.
+	
+	self withMessageName: #typeCastIfTrue 
+	calculateTypesOfNode: 'v1' 
+	withinBlockWithCode: blockToTestString 
+	asserting: [:types | 
+		self assert:types size equals: 1.
+		self assert: types first equals: SmallInteger.
+	].
+
+	! !
+
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+blockNodeWithSourceCode: blockNodeCodeString on: aMethodNode
+
+	|  nodeEncoder sourceRanges blockToTest  |
+
+	blockToTest:=nil.
+	
+	nodeEncoder := aMethodNode encoder.
+	sourceRanges := nodeEncoder completeSourceRangesBasedOn: aMethodNode sourceText.
+	sourceRanges associationsDo: [ :nodeAtRange |
+			(nodeAtRange key class = BlockNode and: [nodeAtRange key printSourceCode = blockNodeCodeString])ifTrue: [
+					blockToTest:= nodeAtRange key.
+				]
+			].
+
+	blockToTest notNil ifTrue: [^blockToTest].
+	self failWith: 'Block node not found'.! !
+
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+withMessageName: aMethodSelector calculateTypesOfNode: aVariableNodeName withinBlockWithCode: aStringBlockNode asserting: anAssertionBlock
+	| compiledMethod blockToTest types variableNode methodNode |
+
+	compiledMethod := self withPerformingCompiledMethodName: aMethodSelector.
+	methodNode := compiledMethod methodNode.
+	
+	blockToTest := self blockNodeWithSourceCode: aStringBlockNode on: methodNode.
+	variableNode := methodNode variableNodeNamed: aVariableNodeName.
+
+	types := compiledMethod typesOfVariableNamed: variableNode withNode: methodNode withinBlockNode: blockToTest addingIncompleteTypeInfoTo: OrderedCollection new.
+
+	anAssertionBlock value: types.! !
+
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'JFGO 18/Sep/2024, 9:40:01 pm (UTC)'!
+withPerformingCompiledMethodName: aMethodSelector
+
+	| compiledMethod |
+
+	compiledMethod := TypesWithContextAppliersTestMethods >> aMethodSelector.
+	TypesWithContextAppliersTestMethods new perform: aMethodSelector.
+	^compiledMethod.! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
