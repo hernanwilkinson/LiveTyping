@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:21 pm'!
-'Description Keep the context when the condition of an if says nothing about types'!
+'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:07:31 pm'!
+'Description Add failing test for a block after a condition that is not casting inside a type cast preserving the casted type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12404,6 +12404,17 @@ test24_1ConditionThatIsNotCastingInsideATypeCastPreservesTheCastedType
 		withMessageName: #branchWithNoEffectOverVariablesInsideATypeCast
 		calculateTypesOfNode: 'v1'
 		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'general cases' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
+test24_2BlockAfterAConditionThatIsNotCastingInsideATypeCastPreservesTheCastedType
+
+	self
+		withMessageName: #branchWithNoEffectOverVariablesInsideATypeCast
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 sqrt. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
