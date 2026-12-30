@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:41:50 pm'!
-'Description Report a warning for a message sent to the result of a method with no return types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:42:02 pm'!
+'Description Add failing test for type checking a method again not repeating its issues'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19666,6 +19666,16 @@ test09MethodThatSignalsAnExceptionWhenRunDoesNotGenerateIssues
 
 	self typeCheckWithSelector: #methodInstanceNotIndexable andAssert: [ :typeChecker :methodChecked |
 		self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+test10_1TypeCheckingAgainDoesNotRepeatTheIssues
+
+	| typeChecker |
+
+	typeChecker := MethodTypeCheckerDragon for: TypeCheckerDragonTestMethods >> #methodWithMessageNotUnderstood.
+	typeChecker value; value.
+
+	self assert: typeChecker issues size equals: 1! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAWarning
