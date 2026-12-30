@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:42:17 pm'!
-'Description Start each type check of a method without issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:18 pm'!
+'Description Add test for a message sent to a block argument generating an alert'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10024,6 +10024,14 @@ methodTypedCorrectlyEnableTyping
 
 	1 + 1! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+methodWithCollectionWithNoTypeError
+
+	| collection |
+
+	collection := OrderedCollection with: 1.
+	collection do: [ :item | item factorial ]! !
+
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 methodWithManyMessageNotUnderstood
 
@@ -19554,6 +19562,21 @@ typeCheck: aSelector andAssert: assertionsBlock
 
 	! !
 
+!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
+
+	aClass new perform: aSelector.
+
+	self typeCheckOn: aClass >> aSelector andAssert: anAssertionBlock! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+performMethodWithSelector: aSelector typeCheckAndAssert: anAssertionBlock
+
+	self
+		performMethodWithClass: TypeCheckerDragonTestMethods
+		andSelector: aSelector
+		typeCheckAndAssert: anAssertionBlock! !
+
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 typeCheckOn: aCompiledMethod andAssert: anAssertionBlock
 
@@ -19687,6 +19710,18 @@ test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAWarning
 		self assert: warning compiledMethod equals: methodChecked.
 		self assert: warning receiver selector key equals: #methodSumsNumber:anotherNumber:.
 		self assert: warning selector key equals: #factorial ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
+
+	self performMethodWithSelector: #methodWithCollectionWithNoTypeError typeCheckAndAssert: [ :typeChecker :methodChecked | | alert |
+		self assert: typeChecker issues size equals: 1.
+		alert := typeChecker alerts anyOne.
+		self
+			assert: alert problemDescription
+			equals: TypeCheckingDragonIncompleteInformation problemDescription.
+		self assert: alert receiver key equals: 'item'.
+		self assert: alert selector key equals: #factorial ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
