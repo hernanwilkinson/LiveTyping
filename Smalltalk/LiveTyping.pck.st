@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:30:03 am'!
-'Description Add failing test for a literal compared with a variable in an ifTrue: giving it the type of the literal'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:30:12 am'!
+'Description Cast a variable to the type of the literal that is compared with it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5722,9 +5722,19 @@ contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlo
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 contextFor: aCondition whenComparingLiteralWithObjectWithBlockRejecting: aBlockIsRejecting
 
+	| typeToApplyOnCast objectToCast |
+
+	aCondition isObjectComparedToLiteral
+		ifTrue: [
+			typeToApplyOnCast := aCondition arguments first literalValue class.
+			objectToCast := aCondition receiver ]
+		ifFalse: [
+			typeToApplyOnCast := aCondition receiver literalValue class.
+			objectToCast := aCondition arguments first ].
+
 	^EqualsToLiteralContextApplier
-		to: aCondition arguments first literalValue class
-		on: aCondition receiver
+		to: typeToApplyOnCast
+		on: objectToCast
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
@@ -18247,7 +18257,8 @@ isComparingEqualityForClassWithObjectClass
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 isComparingEqualityForLiteralWithObject
 
-	^self isAnyEqualityComparison and: [ self isObjectComparedToLiteral ]! !
+	^self isAnyEqualityComparison
+		and: [ self isObjectComparedToLiteral or: [ self isLiteralComparedToObject ] ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:22 pm (UTC)'!
 isEqualOrIdentical
@@ -18330,6 +18341,13 @@ isIsKindOfWithLiteralBehavior
 isIsNil
 
 	^self selectorSymbol = #isNil! !
+
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+isLiteralComparedToObject
+
+	"Comparing a literal with another literal says nothing about types."
+
+	^self isReceiverLiteral and: [ self isFirstArgumentLiteral not ]! !
 
 !MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:53:50 pm (UTC)'!
 isNameMessageSend
@@ -18423,6 +18441,11 @@ isReceiverClassNameMessageSend
 	^self isReceiverNameMessageSend
 		and: [ receiver receiver isMessageNode ]
 		and: [ receiver receiver isClassMessageSend ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+isReceiverLiteral
+
+	^receiver isLiteralNode! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:31:23 pm (UTC)'!
 isReceiverLiteralBehavior
