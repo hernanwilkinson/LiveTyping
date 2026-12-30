@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:56:35 pm'!
-'Description Give the statements that follow an if with a branch that returns the context of the other branch'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:57:43 pm'!
+'Description Add test for an is message with a return in its ifFalse: casting the type in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7159,6 +7159,17 @@ ifNilMessageWithoutReturn
 	v1 ifNil: [ self someMessage ].
 	v1 + 1! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+isIsMessageWithReturnOnIfFalse
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 1.
+
+	v1 isNumber ifFalse: [ ^self ].
+	v1 + 1! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
 isIsMessageWithReturnOnIfTrue
 
@@ -14208,6 +14219,17 @@ test52IsTypeMessageWithReturnOnIfTrueRejectsTypeInNextStatements
 
 	self
 		withMessageName: #isIsMessageWithReturnOnIfTrue
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + 1'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+test53IsTypeMessageWithReturnOnIfFalseCastsTypeInNextStatements
+
+	self
+		withMessageName: #isIsMessageWithReturnOnIfFalse
 		calculateTypesOfNode: 'v1'
 		atStatementWithCode: 'v1 + 1'
 		asserting: [ :types |
