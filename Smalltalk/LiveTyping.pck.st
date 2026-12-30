@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:07:53 pm'!
-'Description Build the context of a conjunction of many conditions'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:10:27 pm'!
+'Description Add test for a conjunction with a condition that says nothing about types ignoring it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7001,6 +7001,17 @@ conjunctionNegated
 	v1 := Array new.
 
 	(v1 class = OrderedCollection and: [ v1 isString ]) not ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+conjunctionOnlyOnOneSideContext
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'some string'.
+	v1 := 1.
+
+	(true and: [ v1 class = SmallInteger ]) ifTrue: [ v1 factorial ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 disjunctionCastDifferentTypes
@@ -14011,6 +14022,17 @@ test48ManyConjunctionCollectsCommonTypesAndRejectsRemaining
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: Array.
 			self assert: types includes: Set ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+test49ConjunctionOnlyOnOneSideAffectingContextIgnoresTheOtherSide
+
+	self
+		withMessageName: #conjunctionOnlyOnOneSideContext
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
