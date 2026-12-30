@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:26 pm'!
-'Description Add test for the last block of a conjunction of many conditions being in the context of all of them'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:35 pm'!
+'Description Add test for the last block of a disjunction of many conditions being in the context of all of them rejected'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7325,6 +7325,18 @@ manyConjunctionWithNotNil
 
 	^v1 notNil and: [ v2 notNil ] and: [ v1 + v2 > 2 ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'blocks of disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+manyDisjunctionWithIsNil
+
+	| v1 v2 |
+
+	v1 := nil.
+	v1 := 1.
+	v2 := nil.
+	v2 := 2.
+
+	^v1 isNil or: [ v2 isNil ] or: [ v1 + v2 > 2 ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -14506,6 +14518,18 @@ test64LastBlockOfManyConjunctionIsInTheContextOfAllTheConditionsBeforeIt
 	#('v1' 'v2') do: [ :aVariableName |
 		self
 			withMessageName: #manyConjunctionWithNotNil
+			calculateTypesOfNode: aVariableName
+			withinBlockWithCode: '[ v1 + v2 > 2. ]'
+			asserting: [ :types |
+				self assert: types size equals: 1.
+				self assert: types includes: SmallInteger ] ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'blocks of disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+test65LastBlockOfManyDisjunctionIsInTheContextOfAllTheConditionsBeforeItRejected
+
+	#('v1' 'v2') do: [ :aVariableName |
+		self
+			withMessageName: #manyDisjunctionWithIsNil
 			calculateTypesOfNode: aVariableName
 			withinBlockWithCode: '[ v1 + v2 > 2. ]'
 			asserting: [ :types |
