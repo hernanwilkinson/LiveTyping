@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:12:34 pm'!
-'Description Add failing test for the block of a conjunction being in the context of the condition before it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:12:44 pm'!
+'Description Give the block of a conjunction the context of the conditions before it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5859,13 +5859,15 @@ contextAfterIf: aMessageNode
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: returningBlocks first asRejectingArgumentIn: aMessageNode) not! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:55:34 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
 contextFor: aMessageNode visiting: aBlockNode
 
 	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [
 		^self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode ].
 
 	aMessageNode isIfNil ifTrue: [ ^self buildContextForIfNilMessage: aMessageNode rejecting: false ].
+
+	aMessageNode isConjunction ifTrue: [ ^self contextInside: aBlockNode ofLogicalOperator: aMessageNode ].
 
 	^self! !
 
@@ -6026,6 +6028,20 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 		^self contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting ].
 
 	^self! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+contextInside: aBlockNode ofLogicalOperator: aMessageNode
+
+	"A block of and: is evaluated when the conditions before it hold."
+
+	| contextAppliers |
+
+	contextAppliers := (aMessageNode logicalOperandsBefore: aBlockNode) collect: [ :anOperand |
+		self contextFor: anOperand withBlockRejecting: false ].
+
+	^contextAppliers
+		ifEmpty: [ self ]
+		ifNotEmpty: [ ConjunctionContextApplier withAll: contextAppliers withPreviousContext: self ]! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 falseArgumentInIfFalseMessageFrom: aMessageNode
@@ -20135,6 +20151,11 @@ logicalOperands
 	"The compiler rewrites the arguments of and: and or:, so the arguments as they were written are asked for."
 
 	^{ receiver }, (self originalArguments collect: [ :anArgument | anArgument asLogicalOperand ])! !
+
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+logicalOperandsBefore: anArgument
+
+	^self logicalOperands first: (self originalArguments indexOf: anArgument)! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:40:34 am (UTC)'!
 nodeTypePrintString
