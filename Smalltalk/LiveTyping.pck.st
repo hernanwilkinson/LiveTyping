@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:44 pm'!
-'Description Add failing test for primitive methods not being type checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:54 pm'!
+'Description Do not type check primitive methods'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9737,9 +9737,7 @@ initializeFor: aCompiledMethod
 !MethodTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 value
 
-	compiledMethod isAnnotatingTypes
-		ifTrue: [ (TypeCheckerDragonMethodVisitor for: compiledMethod collectingIssuesInto: issues) value ]
-		ifFalse: [ issues add: (MethodNotAnnotatingTypesIssue for: compiledMethod) ].
+	compiledMethod isPrimitive ifFalse: [ self typeCheck ].
 
 	^self! !
 
@@ -9782,6 +9780,23 @@ methodReference
 methodSelector
 
 	^compiledMethod selector! !
+
+!MethodTypeCheckerDragon methodsFor: 'type checking - private' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+typeCheck
+
+	compiledMethod isAnnotatingTypes
+		ifTrue: [ self typeCheckWhenAnnotatingTypes ]
+		ifFalse: [ self typeCheckWhenNotAnnotatingTypes ]! !
+
+!MethodTypeCheckerDragon methodsFor: 'type checking - private' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+typeCheckWhenAnnotatingTypes
+
+	(TypeCheckerDragonMethodVisitor for: compiledMethod collectingIssuesInto: issues) value! !
+
+!MethodTypeCheckerDragon methodsFor: 'type checking - private' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+typeCheckWhenNotAnnotatingTypes
+
+	issues add: (MethodNotAnnotatingTypesIssue for: compiledMethod)! !
 
 !MethodTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 for: aCompiledMethod
