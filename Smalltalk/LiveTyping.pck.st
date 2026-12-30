@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:47 pm'!
-'Description Report an issue for a method that is not annotating types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:16 pm'!
+'Description Add failing test for a message not understood by its receiver generating an error'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9701,6 +9701,11 @@ methodTypedCorrectlyEnableTyping
 
 	1 + 1! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+methodWithMessageNotUnderstood
+
+	'false' not! !
+
 !TypeCheckingResultWindow methodsFor: 'menu building' stamp: 'HAW 18/Jul/2019, 3:41:43 am (UTC)'!
 messageListMenu
 
@@ -19234,6 +19239,18 @@ test02MethodThatDoesNotAnnotateTypesGeneratesAnIssue
 			assert: typeChecker issues anyOne problemDescription
 			equals: MethodNotAnnotatingTypesIssue problemDescription.
 		self assert: typeChecker issues anyOne compiledMethod equals: methodToCheck ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+test04MethodWithMessageNotUnderstoodByReceiverGeneratesError
+
+	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked | | error |
+		self assert: typeChecker issues size equals: 1.
+		error := typeChecker errors anyOne.
+		self assert: error problemDescription equals: '#not not implemented in String'.
+		self assert: error compiledMethod equals: methodChecked.
+		self assert: error receiver key equals: 'false'.
+		self assert: error selector key equals: #not.
+		self assert: error notImplementedTypes includes: String ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 setUp
