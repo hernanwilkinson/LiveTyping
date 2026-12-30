@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:33 pm'!
-'Description Answer whether a type checker has no errors and warnings'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:37 pm'!
+'Description Add failing test for the errors and the warnings of many methods being listed under the reference of their method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20139,6 +20139,18 @@ test17HasNoErrorsAndWarningsWhenNoTypeCheckerHasThem
 
 	self assert: (self typeCheckerForAll: #(#methodWithoutTypeErrors)) hasNoErrorsAndWarnings.
 	self deny: (self typeCheckerForAll: #(#methodWithTypeError)) hasNoErrorsAndWarnings! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+test18ErrorsAndWarningsAreListedUnderTheReferenceOfTheirMethod
+
+	| typeChecker listed |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithoutTypeErrors #methodWithTypeError).
+	listed := typeChecker errorsAndWarningsAsMethodReferencesWithAlerts: false.
+
+	self assert: listed size equals: 2.
+	self assert: listed first equals: (ManyTypeCheckerDragonTestMethods >> #methodWithTypeError) asMethodReference.
+	self assert: listed second displayStringOrText equals: '  Error: #date not implemented in SmallInteger'! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
