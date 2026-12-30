@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:58:34 pm'!
-'Description Add failing test for a conjunction keeping the classes all its conditions cast the variable to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:58:44 pm'!
+'Description Give a variable under a conjunction the classes all its conditions cast it to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5905,18 +5905,17 @@ contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejec
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:58:30 pm (UTC)'!
 contextFor: aCondition whenLogicalOperatorWithBlockRejecting: aBlockIsRejecting
 
-	| contextAppliers contextApplierClass |
+	| contextAppliers |
 
 	contextAppliers := aCondition logicalOperands collect: [ :anOperand |
 		self contextFor: anOperand withBlockRejecting: aBlockIsRejecting ].
-	contextApplierClass := aBlockIsRejecting
-		ifTrue: [ ConjunctionContextApplier ]
-		ifFalse: [ DisjunctionContextApplier ].
 
-	^contextApplierClass withAll: contextAppliers withPreviousContext: self! !
+	^(self logicalContextApplierClassFor: aCondition withBlockRejecting: aBlockIsRejecting)
+		withAll: contextAppliers
+		withPreviousContext: self! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting
@@ -5927,7 +5926,7 @@ contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejec
 		isRejecting: aBlockIsRejecting
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:58:30 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -5935,7 +5934,7 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 	aCondition isNegated ifTrue: [
 		^self contextFor: aCondition receiver withBlockRejecting: aBlockIsRejecting not ].
 
-	aCondition isOr ifTrue: [
+	(aCondition isOr or: [ aCondition isAnd ]) ifTrue: [
 		^self contextFor: aCondition whenLogicalOperatorWithBlockRejecting: aBlockIsRejecting ].
 
 	aCondition isComparingEqualityForClassWithObjectClass ifTrue: [
@@ -5985,6 +5984,15 @@ is: aBlockNode asRejectingArgumentIn: aMessageNode
 
 	^(aMessageNode selectorSymbol = #ifFalse: and: [ aBlockNode = (self falseArgumentInIfFalseMessageFrom: aMessageNode) ])
 		or: [ aMessageNode selectorSymbol = #ifTrue:ifFalse: and: [ aBlockNode = aMessageNode arguments second ] ]! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:58:30 pm (UTC)'!
+logicalContextApplierClassFor: aCondition withBlockRejecting: aBlockIsRejecting
+
+	"Rejecting a conjunction is reached when any of its conditions is rejected, and rejecting a disjunction when all of them are."
+
+	^(aCondition isAnd xor: aBlockIsRejecting)
+		ifTrue: [ ConjunctionContextApplier ]
+		ifFalse: [ DisjunctionContextApplier ]! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting
