@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:30 pm'!
-'Description Add failing test for changing the methods to check answered not changing the type checker'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:34 pm'!
+'Description Answer a copy of the methods to check'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7567,7 +7567,7 @@ initializeForAll: aCollectionOfMethods
 !ManyMethodsTypeChecker methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:28:00 pm (UTC)'!
 methodsToCheck
 
-	^methodsToCheck! !
+	^methodsToCheck copy! !
 
 !ManyMethodsTypeChecker methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
 value
