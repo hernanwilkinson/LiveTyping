@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:47:55 pm'!
-'Description Add failing test for many methods being type checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:19 pm'!
+'Description Type check many methods, answering the errors and the warnings of all of them'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -966,8 +966,28 @@ Object subclass: #TypeCheckerTestMethods
 TypeCheckerTestMethods class
 	instanceVariableNames: ''!
 
+!classDefinition: #TypeCheckerDragon category: #'LiveTyping-TypeCheckingDragon'!
+Object subclass: #TypeCheckerDragon
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'TypeCheckerDragon class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckerDragon class
+	instanceVariableNames: ''!
+
+!classDefinition: #ManyMethodsTypeCheckerDragon category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckerDragon subclass: #ManyMethodsTypeCheckerDragon
+	instanceVariableNames: 'methodsToCheck typeCheckers'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'ManyMethodsTypeCheckerDragon class' category: #'LiveTyping-TypeCheckingDragon'!
+ManyMethodsTypeCheckerDragon class
+	instanceVariableNames: ''!
+
 !classDefinition: #MethodTypeCheckerDragon category: #'LiveTyping-TypeCheckingDragon'!
-Object subclass: #MethodTypeCheckerDragon
+TypeCheckerDragon subclass: #MethodTypeCheckerDragon
 	instanceVariableNames: 'compiledMethod issues'
 	classVariableNames: ''
 	poolDictionaries: ''
@@ -1664,6 +1684,16 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !TypesWithContextAppliersTestMethods commentStamp: '<historical>'!
 I hold the example methods TypesWithContextAppliersTest asks the types of.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!TypeCheckerDragon commentStamp: '<historical>'!
+I am a type checker: once valued, I answer the errors, the warnings and the alerts I found. My subclasses say what they check.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ManyMethodsTypeCheckerDragon commentStamp: '<historical>'!
+I type check many methods, such as the ones of a class, and answer the issues of all of them.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -9823,6 +9853,64 @@ methodWithWarningForError
 classMethodWithTypeError
 
 	1 date! !
+
+!TypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+value
+
+	self subclassResponsibility! !
+
+!TypeCheckerDragon methodsFor: 'errors' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+errors
+
+	self subclassResponsibility! !
+
+!TypeCheckerDragon methodsFor: 'errors' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+errorsSize
+
+	^self errors size! !
+
+!TypeCheckerDragon methodsFor: 'warnings' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+warnings
+
+	self subclassResponsibility! !
+
+!TypeCheckerDragon methodsFor: 'warnings' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+warningsSize
+
+	^self warnings size! !
+
+!ManyMethodsTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+initializeForAll: aCollectionOfMethods
+
+	methodsToCheck := aCollectionOfMethods collect: [ :aMethod | aMethod asMethodReference ].
+	typeCheckers := #()! !
+
+!ManyMethodsTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+value
+
+	typeCheckers := methodsToCheck collect: [ :aMethodReference |
+		(MethodTypeCheckerDragon for: aMethodReference compiledMethod) value ].
+
+	^self! !
+
+!ManyMethodsTypeCheckerDragon methodsFor: 'errors' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+errors
+
+	^typeCheckers
+		inject: OrderedCollection new
+		into: [ :errors :aTypeChecker | errors addAll: aTypeChecker errors; yourself ]! !
+
+!ManyMethodsTypeCheckerDragon methodsFor: 'warnings' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+warnings
+
+	^typeCheckers
+		inject: OrderedCollection new
+		into: [ :warnings :aTypeChecker | warnings addAll: aTypeChecker warnings; yourself ]! !
+
+!ManyMethodsTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+forAll: aCollectionOfMethods
+
+	^self new initializeForAll: aCollectionOfMethods! !
 
 !MethodTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 initializeFor: aCompiledMethod
