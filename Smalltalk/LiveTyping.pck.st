@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:43 pm'!
-'Description Remove from the casting contexts the special case for the class of a variable'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:17:12 pm'!
+'Description Add test for a message send to a casted variable having no incomplete type info due to the rejected types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7321,6 +7321,16 @@ manyDisjunctionWithIsNil
 
 	^v1 isNil or: [ v2 isNil ] or: [ v1 + v2 > 2 ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:17:12 pm (UTC)'!
+messageSendNotUnderstoodByARejectedType
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 ifNotNil: [ v1 odd ]! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
 messageSendToCastedVariable
 
@@ -13745,20 +13755,30 @@ withMessageName: aMethodSelector calculateTypesOfNode: aNodeName withinBlockWith
 		withinNodeWithCode: aBlockSourceCode
 		asserting: anAssertionBlock! !
 
-!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 6:17:12 pm (UTC)'!
 withMessageName: aMethodSelector calculateTypesOfNode: aNodeName withinNodeWithCode: aSourceCode asserting: anAssertionBlock
 
-	| compiledMethod methodNode types |
+	self
+		withMessageName: aMethodSelector
+		calculateTypesOfNode: aNodeName
+		withinNodeWithCode: aSourceCode
+		assertingTypesAndIncompleteTypeInfo: [ :types :incompleteTypeInfoReasons | anAssertionBlock value: types ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 6:17:12 pm (UTC)'!
+withMessageName: aMethodSelector calculateTypesOfNode: aNodeName withinNodeWithCode: aSourceCode assertingTypesAndIncompleteTypeInfo: anAssertionBlock
+
+	| compiledMethod methodNode incompleteTypeInfoReasons types |
 
 	compiledMethod := self withPerformingCompiledMethodName: aMethodSelector.
 	methodNode := compiledMethod methodNode.
+	incompleteTypeInfoReasons := OrderedCollection new.
 	types := compiledMethod
 		typesOf: (methodNode variableNodeNamed: aNodeName)
 		withNode: methodNode
 		within: (self nodeWithSourceCode: aSourceCode on: methodNode)
-		addingIncompleteTypeInfoTo: OrderedCollection new.
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
 
-	anAssertionBlock value: types! !
+	anAssertionBlock value: types value: incompleteTypeInfoReasons! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 withPerformingCompiledMethodName: aMethodSelector
@@ -14552,6 +14572,16 @@ test67MessageSendIsTypedWithTheTypeItsReceiverHasInTheContext
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:17:12 pm (UTC)'!
+test68MessageSendToACastedVariableHasNoIncompleteTypeInfoDueToTheRejectedTypes
+
+	self
+		withMessageName: #messageSendNotUnderstoodByARejectedType
+		calculateTypesOfNode: '{v1 odd}'
+		withinNodeWithCode: '[ v1 odd. ]'
+		assertingTypesAndIncompleteTypeInfo: [ :types :incompleteTypeInfoReasons |
+			self assert: incompleteTypeInfoReasons isEmpty ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
