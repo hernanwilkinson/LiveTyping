@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:24:34 pm'!
-'Description Rename TypeCheckingProblemToMethodReferenceAdapter to TypeCheckingIssueToMethodReferenceAdapter'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:24:52 pm'!
+'Description Call alert what the visitor of the type checker and two of its tests still called problem'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2040,8 +2040,8 @@ typeCheck: aMessageNode
 			issues add: (TypeCheckingAlert on: compiledMethod by: aMessageNode of: methodNode) ]
 		ifFalse: [ self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType ]! !
 
-!MethodTypeCheckerVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
-addProblem: anIncompleteTypeInfo node: aMessageNode
+!MethodTypeCheckerVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 11:24:52 pm (UTC)'!
+addAlert: anIncompleteTypeInfo node: aMessageNode
 
 	issues add: (TypeCheckingAlert
 		canNotDeduceReceiverTypeDueTo: anIncompleteTypeInfo reasonDescription
@@ -2695,10 +2695,10 @@ missingImplementationDescriptionOf: aMethodReference
 
 	^'#', aMethodReference selector, ' not implemented in ', aMethodReference actualClass name! !
 
-!IncompleteTypeInfoWarning methodsFor: 'as yet unclassified' stamp: 'HAW 9/Aug/2019, 12:00:36 pm (UTC)'!
+!IncompleteTypeInfoWarning methodsFor: 'as yet unclassified' stamp: 'HAW 30/Dec/2026, 11:24:52 pm (UTC)'!
 addTo: aMethodTypeCheckerVisitor node: aMessageNode
 
-	aMethodTypeCheckerVisitor addProblem: self node: aMessageNode ! !
+	aMethodTypeCheckerVisitor addAlert: self node: aMessageNode ! !
 
 !IncompleteTypeInfoWarning class methodsFor: 'instance creation' stamp: 'HAW 9/Aug/2019, 11:40:32 am (UTC)'!
 dueToNoReturnTypeOf: aMethodReference
@@ -18635,10 +18635,10 @@ test06DifferentErrorsAreReported
 	self assert: (typeError notImplementedIncludesType: String).
 ! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:24:52 pm (UTC)'!
 test07ReceiverWithoutTypesGeneratesAnAlert
 
-	| typeCheckProblem |
+	| alert |
 
 	self
 		typeCheck: #methodWithReceiverWithNoTypes
@@ -18647,9 +18647,9 @@ test07ReceiverWithoutTypesGeneratesAnAlert
 			self assert: typeChecker errorsIsEmpty.
 			self assert: typeChecker warningsIsEmpty.
 
-			typeCheckProblem := typeChecker alertsDetect: [ :aTypeCheckWarning | aTypeCheckWarning receiver key = 'temp1' ] ifNone: [ self fail ].
-			self assert: #date equals: typeCheckProblem selector key.
-			self assert: TypeCheckingAlert noTypesCollectedDescription equals: typeCheckProblem problemDescription ]! !
+			alert := typeChecker alertsDetect: [ :anAlert | anAlert receiver key = 'temp1' ] ifNone: [ self fail ].
+			self assert: #date equals: alert selector key.
+			self assert: TypeCheckingAlert noTypesCollectedDescription equals: alert problemDescription ]! !
 
 !MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test08GivesAWarningWhenReceiversTypeHasAnError
@@ -18671,10 +18671,10 @@ test08GivesAWarningWhenReceiversTypeHasAnError
 			IncompleteTypeInfoError missingImplementationDescriptionOf: (MethodReference class: SmallInteger selector: #date)))
 		equals: typeWarning problemDescription! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:24:52 pm (UTC)'!
 test09WhenMethodHasNoReturnTypesAnAlertIsAdded
 
-	| methodToCheck typeChecker typeCheckProblem |
+	| methodToCheck typeChecker alert |
 
 	methodToCheck := TypeCheckerTestMethods >> #methodWithNoReturnTypes.
 	methodToCheck initializeTypeInformation.
@@ -18685,13 +18685,13 @@ test09WhenMethodHasNoReturnTypesAnAlertIsAdded
 	self assert: typeChecker errorsIsEmpty.
 	self assert: typeChecker warningsIsEmpty.
 
-	typeCheckProblem := typeChecker alertsDetect: [ :aTypeCheckProblem | true ] ifNone: [ self fail ].
-	self assert: typeCheckProblem receiver isMessageNode.
-	self assert: #printString equals: typeCheckProblem selector key.
+	alert := typeChecker alertsDetect: [ :anAlert | true ] ifNone: [ self fail ].
+	self assert: alert receiver isMessageNode.
+	self assert: #printString equals: alert selector key.
 	self
 		assert: (TypeCheckingAlert canNotDeduceReceiverTypeDueToDescription: (
 			(IncompleteTypeInfoWarning noReturnTypesDescriptionOf: methodToCheck asMethodReference)))
-		equals: typeCheckProblem problemDescription! !
+		equals: alert problemDescription! !
 
 !MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 19/Jul/2019, 8:39:47 pm (UTC)'!
 test10PrimitiveMethodsAreNotTypedChecked
