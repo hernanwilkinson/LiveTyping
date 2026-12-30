@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:49:10 pm'!
-'Description Add test for the live type of a variable inside a block being the one the context leaves it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:08 pm'!
+'Description Add failing test for a correctly typed method generating no issues'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12,6 +12,7 @@ SystemOrganization addCategory: #'LiveTyping-TypeChecking'!
 SystemOrganization addCategory: #'LiveTyping-TypeChecking-Tests'!
 SystemOrganization addCategory: #'LiveTyping-ContextAppliers-Tests'!
 SystemOrganization addCategory: #'LiveTyping-ContextAppliers'!
+SystemOrganization addCategory: #'LiveTyping-TypeCheckingDragon-Tests'!
 
 
 !classDefinition: #ActualMessageSendsCollector category: #LiveTyping!
@@ -954,6 +955,16 @@ Object subclass: #TypeCheckerTestMethods
 TypeCheckerTestMethods class
 	instanceVariableNames: ''!
 
+!classDefinition: #TypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
+Object subclass: #TypeCheckerDragonTestMethods
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon-Tests'!
+!classDefinition: 'TypeCheckerDragonTestMethods class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+TypeCheckerDragonTestMethods class
+	instanceVariableNames: ''!
+
 !classDefinition: #TypeCheckingResultWindow category: #'LiveTyping-TypeChecking'!
 MethodSetWindow subclass: #TypeCheckingResultWindow
 	instanceVariableNames: ''
@@ -1444,6 +1455,16 @@ TestCase subclass: #MethodTypeCheckerTest
 MethodTypeCheckerTest class
 	instanceVariableNames: ''!
 
+!classDefinition: #MethodTypeCheckerDragonTest category: #'LiveTyping-TypeCheckingDragon-Tests'!
+TestCase subclass: #MethodTypeCheckerDragonTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon-Tests'!
+!classDefinition: 'MethodTypeCheckerDragonTest class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+MethodTypeCheckerDragonTest class
+	instanceVariableNames: ''!
+
 !classDefinition: #LiveTypingSmalltalkCompleterTest category: #'LiveTyping-Tests'!
 SmalltalkCompleterTest subclass: #LiveTypingSmalltalkCompleterTest
 	instanceVariableNames: ''
@@ -1540,6 +1561,11 @@ I hold the example methods TypesWithContextAppliersTest asks the types of.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
+!TypeCheckerDragonTestMethods commentStamp: '<historical>'!
+I hold the example methods MethodTypeCheckerDragonTest type checks.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
 !TypeCheckingResultWindow commentStamp: '<historical>'!
 Morphic view for MessageSet models. See category 'GUI building'.!
 
@@ -1551,6 +1577,11 @@ I am the tests of moving a method between sides over the senders LiveTyping saw.
 
 !TypesWithContextAppliersTest commentStamp: '<historical>'!
 I test the types the nodes of a method have inside the blocks its conditions guard.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!MethodTypeCheckerDragonTest commentStamp: '<historical>'!
+I test the type checking of one method.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -9554,6 +9585,11 @@ methodWithWarningForError
 classMethodWithTypeError
 
 	1 date! !
+
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+methodTypedCorrectlyEnableTyping
+
+	1 + 1! !
 
 !TypeCheckingResultWindow methodsFor: 'menu building' stamp: 'HAW 18/Jul/2019, 3:41:43 am (UTC)'!
 messageListMenu
@@ -19048,6 +19084,31 @@ typeCheck: aSelector andAssert: assertionsBlock
 	assertionsBlock value: typeChecker
 
 	! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+typeCheckOn: aCompiledMethod andAssert: anAssertionBlock
+
+	| typeChecker |
+
+	typeChecker := (MethodTypeCheckerDragon for: aCompiledMethod) value.
+
+	anAssertionBlock value: typeChecker value: aCompiledMethod! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+typeCheckWithSelector: aSelector andAssert: anAssertionBlock
+
+	self typeCheckOn: TypeCheckerDragonTestMethods >> aSelector andAssert: anAssertionBlock! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+test01MethodTypedCorrectlyDoesNotGenerateIssues
+
+	self typeCheckWithSelector: #methodTypedCorrectlyEnableTyping andAssert: [ :typeChecker :methodChecked |
+		self deny: typeChecker hasIssues.
+		self assert: typeChecker method equals: methodChecked.
+		self assert: typeChecker methodClass equals: TypeCheckerDragonTestMethods.
+		self assert: typeChecker methodReference equals: methodChecked asMethodReference.
+		self assert: typeChecker methodSelector equals: methodChecked selector.
+		self assert: typeChecker classAndSelector equals: methodChecked classAndSelector ]! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:17:40 am (UTC)'!
 README
