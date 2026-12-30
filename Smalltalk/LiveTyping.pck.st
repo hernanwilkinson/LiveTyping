@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:57:30 pm'!
-'Description Add failing test for a negated disjunction rejecting the types of all its conditions'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:58:09 pm'!
+'Description Give a variable under a rejected disjunction the classes all its conditions leave it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -524,16 +524,6 @@ CastingRejectingContextApplier subclass: #IsTypeMessageContextApplier
 IsTypeMessageContextApplier class
 	instanceVariableNames: ''!
 
-!classDefinition: #DisjunctionContextApplier category: #'LiveTyping-ContextAppliers'!
-TypeContextApplier subclass: #DisjunctionContextApplier
-	instanceVariableNames: 'contextAppliers previousContext'
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping-ContextAppliers'!
-!classDefinition: 'DisjunctionContextApplier class' category: #'LiveTyping-ContextAppliers'!
-DisjunctionContextApplier class
-	instanceVariableNames: ''!
-
 !classDefinition: #EqualsToLiteralContextApplier category: #'LiveTyping-ContextAppliers'!
 TypeContextApplier subclass: #EqualsToLiteralContextApplier
 	instanceVariableNames: 'type objectToApply shouldFilter previousContext'
@@ -552,6 +542,36 @@ TypeContextApplier subclass: #GeneralContextApplier
 	category: 'LiveTyping-ContextAppliers'!
 !classDefinition: 'GeneralContextApplier class' category: #'LiveTyping-ContextAppliers'!
 GeneralContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #LogicalContextApplier category: #'LiveTyping-ContextAppliers'!
+TypeContextApplier subclass: #LogicalContextApplier
+	instanceVariableNames: 'contextAppliers previousContext'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'LogicalContextApplier class' category: #'LiveTyping-ContextAppliers'!
+LogicalContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #ConjunctionContextApplier category: #'LiveTyping-ContextAppliers'!
+LogicalContextApplier subclass: #ConjunctionContextApplier
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'ConjunctionContextApplier class' category: #'LiveTyping-ContextAppliers'!
+ConjunctionContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #DisjunctionContextApplier category: #'LiveTyping-ContextAppliers'!
+LogicalContextApplier subclass: #DisjunctionContextApplier
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'DisjunctionContextApplier class' category: #'LiveTyping-ContextAppliers'!
+DisjunctionContextApplier class
 	instanceVariableNames: ''!
 
 !classDefinition: #ContextAppliersTestTopClass category: #'LiveTyping-ContextAppliers-Tests'!
@@ -1470,11 +1490,6 @@ I am the context of a block guarded by a message whose name begins with is, as i
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!DisjunctionContextApplier commentStamp: '<historical>'!
-I am the context of a block that is reached when any of several conditions holds, as in: (anObject isString or: [ anObject isSymbol ]) ifTrue: [ ... ]. The type I give a node has the classes of the types that the context of each condition gives it.
-
-I come from the LogicalContextApplier of TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
-
 !EqualsToLiteralContextApplier commentStamp: '<historical>'!
 I am the context of a block guarded by the comparison of an object with a literal, as in: anObject = 5 ifTrue: [ ... ]. Where they are equal the object has the type of the literal; where they are not, nothing is known, so its types are the ones it had.
 
@@ -1484,6 +1499,21 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 I am the context of the code no condition guards: the live type of a node is the one LiveTyping collected for it.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!LogicalContextApplier commentStamp: '<historical>'!
+I am the context of a block guarded by several conditions joined with and: or with or:. I hold the context of each condition and ask all of them for the type of a node; my subclasses say how those types are combined.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ConjunctionContextApplier commentStamp: '<historical>'!
+I am the context of a block that is reached when all of several conditions hold, as in: (anObject notNil and: [ anObject isString ]) ifTrue: [ ... ]. The type I give a node has the classes that the context of every condition gives it.
+
+I come from the LogicalContextApplier of TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!DisjunctionContextApplier commentStamp: '<historical>'!
+I am the context of a block that is reached when any of several conditions holds, as in: (anObject isString or: [ anObject isSymbol ]) ifTrue: [ ... ]. The type I give a node has the classes of the types that the context of each condition gives it.
+
+I come from the LogicalContextApplier of TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !ContextAppliersTestTopClass commentStamp: '<historical>'!
 I am test data of TypesWithContextAppliersTest: the top of a hierarchy whose classes answer isSomeTypeMessage differently. I answer true.
@@ -5875,15 +5905,18 @@ contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejec
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
 contextFor: aCondition whenLogicalOperatorWithBlockRejecting: aBlockIsRejecting
 
-	| contextAppliers |
+	| contextAppliers contextApplierClass |
 
 	contextAppliers := aCondition logicalOperands collect: [ :anOperand |
 		self contextFor: anOperand withBlockRejecting: aBlockIsRejecting ].
+	contextApplierClass := aBlockIsRejecting
+		ifTrue: [ ConjunctionContextApplier ]
+		ifFalse: [ DisjunctionContextApplier ].
 
-	^DisjunctionContextApplier withAll: contextAppliers withPreviousContext: self! !
+	^contextApplierClass withAll: contextAppliers withPreviousContext: self! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting
@@ -6179,42 +6212,6 @@ with: aMessageSelector on: anObjectToCast isRejecting: aTypeShouldBeFiltered wit
 		isRejecting: aTypeShouldBeFiltered
 		withPreviousContext: aContextApplier! !
 
-!DisjunctionContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
-initializeWithAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier
-
-	contextAppliers := aCollectionOfContextAppliers.
-	previousContext := aContextApplier! !
-
-!DisjunctionContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
-previous
-
-	^previousContext! !
-
-!DisjunctionContextApplier methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
-liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
-
-	| liveTypes |
-
-	liveTypes := contextAppliers collect: [ :aContextApplier |
-		aContextApplier
-			liveTypeFor: aParseNode
-			in: aCompiledMethod
-			addingIncompleteTypeInfoTo: aCollectionOfReasons ].
-
-	^LiveType for: (self classesOfAll: liveTypes)! !
-
-!DisjunctionContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
-classesOfAll: aCollectionOfLiveTypes
-
-	^(aCollectionOfLiveTypes
-		inject: #()
-		into: [ :classes :aLiveType | classes, aLiveType classes ]) withoutDuplicates! !
-
-!DisjunctionContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
-withAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier
-
-	^self new initializeWithAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier! !
-
 !EqualsToLiteralContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
 
@@ -6274,6 +6271,54 @@ previous
 liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	^aParseNode liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons! !
+
+!LogicalContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+initializeWithAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier
+
+	contextAppliers := aCollectionOfContextAppliers.
+	previousContext := aContextApplier! !
+
+!LogicalContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+previous
+
+	^previousContext! !
+
+!LogicalContextApplier methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| liveTypes |
+
+	liveTypes := contextAppliers collect: [ :aContextApplier |
+		aContextApplier
+			liveTypeFor: aParseNode
+			in: aCompiledMethod
+			addingIncompleteTypeInfoTo: aCollectionOfReasons ].
+
+	^LiveType for: (self classesCombining: liveTypes)! !
+
+!LogicalContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+classesCombining: aCollectionOfLiveTypes
+
+	self subclassResponsibility! !
+
+!LogicalContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+withAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier
+
+	^self new initializeWithAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier! !
+
+!ConjunctionContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+classesCombining: aCollectionOfLiveTypes
+
+	^aCollectionOfLiveTypes allButFirst
+		inject: aCollectionOfLiveTypes first classes
+		into: [ :classes :aLiveType | classes intersection: aLiveType classes ]! !
+
+!DisjunctionContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:57:57 pm (UTC)'!
+classesCombining: aCollectionOfLiveTypes
+
+	^(aCollectionOfLiveTypes
+		inject: #()
+		into: [ :classes :aLiveType | classes, aLiveType classes ]) withoutDuplicates! !
 
 !ContextAppliersTestTopClass methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
 isSomeTypeMessage
