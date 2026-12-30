@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:58 pm'!
-'Description Add test for a message sent to the result of one sent to a casted variable generating no warning'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:42:28 pm'!
+'Description Add failing test for the messages of a cascade being type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10064,6 +10064,11 @@ methodWithMessageNotUnderstood
 	'false' not! !
 
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+methodWithMessageNotUnderstoodInCascade
+
+	'false' size; not! !
+
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 methodWithMessageSentToTheResultOfOneSentToACastedVariable
 
 	| v1 |
@@ -19841,6 +19846,16 @@ test21MessageSentToTheResultOfOneSentToACastedVariableGeneratesNoWarning
 	self
 		performMethodWithSelector: #methodWithMessageSentToTheResultOfOneSentToACastedVariable
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test22MessagesOfACascadeAreTypeChecked
+
+	self typeCheckWithSelector: #methodWithMessageNotUnderstoodInCascade andAssert: [ :typeChecker :methodChecked | | error |
+		self assert: typeChecker issues size equals: 1.
+		error := typeChecker errors anyOne.
+		self assert: error problemDescription equals: '#not not implemented in String'.
+		self assert: error receiver key equals: 'false'.
+		self assert: error selector key equals: #not ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
