@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:57:12 pm'!
-'Description Give a variable under a disjunction the classes each of its conditions casts it to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:57:30 pm'!
+'Description Add failing test for a negated disjunction rejecting the types of all its conditions'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6938,6 +6938,17 @@ disjunctionCastDifferentTypes
 
 	(v1 class = String or: [ v1 class = OrderedCollection ]) ifTrue: [ v1 isEmpty ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:57:26 pm (UTC)'!
+disjunctionNegated
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'some string'.
+	v1 := 1.
+
+	(v1 class = OrderedCollection or: [ v1 isString ]) not ifTrue: [ v1 factorial ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -13833,6 +13844,17 @@ test42DisjunctionOnDifferentTypesCollectsThemAndRejectsRemaining
 			self assert: types size equals: 2.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:57:26 pm (UTC)'!
+test44NegatedDisjunctionRejectsCastedTypes
+
+	self
+		withMessageName: #disjunctionNegated
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
