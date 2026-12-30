@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:30 pm'!
-'Description Report an error for each message that a type of its receiver does not understand'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:44 pm'!
+'Description Add failing test for primitive methods not being type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9843,6 +9843,12 @@ methodWithMessageNotUnderstood
 
 	'false' not! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+methodWithPrimitive
+
+	<primitive: 111>
+	'false' not! !
+
 !TypeCheckingResultWindow methodsFor: 'menu building' stamp: 'HAW 18/Jul/2019, 3:41:43 am (UTC)'!
 messageListMenu
 
@@ -19376,6 +19382,12 @@ test02MethodThatDoesNotAnnotateTypesGeneratesAnIssue
 			assert: typeChecker issues anyOne problemDescription
 			equals: MethodNotAnnotatingTypesIssue problemDescription.
 		self assert: typeChecker issues anyOne compiledMethod equals: methodToCheck ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+test03PrimitiveMethodsAreNotTypeChecked
+
+	self typeCheckWithSelector: #methodWithPrimitive andAssert: [ :typeChecker :methodChecked |
+		self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 test04MethodWithMessageNotUnderstoodByReceiverGeneratesError
