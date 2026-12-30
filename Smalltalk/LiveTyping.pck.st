@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:10:27 pm'!
-'Description Add test for a conjunction with a condition that says nothing about types ignoring it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:09:27 pm'!
+'Description Add test for a conjunction taking the last statement of its block as the condition'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7013,6 +7013,16 @@ conjunctionOnlyOnOneSideContext
 
 	(true and: [ v1 class = SmallInteger ]) ifTrue: [ v1 factorial ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
+conjunctionWithManyStatementsInItsBlock
+
+	| v1 |
+
+	v1 := 'some string'.
+	v1 := 1.
+
+	(v1 notNil and: [ self someMessage. v1 class = SmallInteger ]) ifTrue: [ v1 factorial ]! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 disjunctionCastDifferentTypes
 
@@ -14022,6 +14032,17 @@ test48ManyConjunctionCollectsCommonTypesAndRejectsRemaining
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: Array.
 			self assert: types includes: Set ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
+test49_1ConjunctionTakesTheLastStatementOfItsBlockAsTheCondition
+
+	self
+		withMessageName: #conjunctionWithManyStatementsInItsBlock
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
 test49ConjunctionOnlyOnOneSideAffectingContextIgnoresTheOtherSide
