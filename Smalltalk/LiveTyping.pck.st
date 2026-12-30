@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:24:52 pm'!
-'Description Call alert what the visitor of the type checker and two of its tests still called problem'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:22 pm'!
+'Description Add failing test for the methods to check being known before type checking'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17560,6 +17560,11 @@ createInstanceVariableRawTypesFor: anInstVarName
 
 	^super createInstanceVariableRawTypesFor: anInstVarName! !
 
+!ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:28:13 pm (UTC)'!
+methodsWithSelectors: aCollectionOfSelectors
+
+	^aCollectionOfSelectors collect: [ :aSelector | ManyMethodsTypeCheckerTestMethods >> aSelector ]! !
+
 !ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 typeCheckerForAll: aCollectionOfSelectors
 
@@ -17757,6 +17762,19 @@ test19AllTheClassesOfACollectionCanBeTypeChecked
 		assert: typeChecker errorsSize
 		equals: (ManyMethodsTypeChecker forClass: ManyMethodsTypeCheckerTestMethods) value errorsSize
 			+ (ManyMethodsTypeChecker forClass: MethodTypeCheckerIssuesTestMethods) value errorsSize! !
+
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:28:13 pm (UTC)'!
+test20TheMethodsToCheckAreKnownBeforeTypeChecking
+
+	| typeChecker |
+
+	typeChecker := ManyMethodsTypeChecker forAll: (self methodsWithSelectors: #(#methodWithTypeError #methodWithoutTypeErrors)).
+
+	self
+		assert: typeChecker methodsToCheck asArray
+		equals: {
+			(ManyMethodsTypeCheckerTestMethods >> #methodWithTypeError) asMethodReference.
+			(ManyMethodsTypeCheckerTestMethods >> #methodWithoutTypeErrors) asMethodReference }! !
 
 !MethodTypeCheckerIssuesTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
