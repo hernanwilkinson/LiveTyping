@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:23:28 pm'!
-'Description Drop Dragon from the names of the type checker tests and their example classes'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:23:53 pm'!
+'Description Name the renamed test classes in the comments of their example classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1453,12 +1453,12 @@ I am the issue the type checker reports for a message whose receiver could not b
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !ManyMethodsTypeCheckerTestMethods commentStamp: '<historical>'!
-I hold the example methods ManyMethodsTypeCheckerDragonTest type checks.
+I hold the example methods ManyMethodsTypeCheckerTest type checks.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !MethodTypeCheckerIssuesTestMethods commentStamp: '<historical>'!
-I hold the example methods MethodTypeCheckerDragonTest type checks.
+I hold the example methods MethodTypeCheckerIssuesTest type checks.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
