@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:22 pm'!
-'Description Add failing test for the methods to check being known before type checking'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:26 pm'!
+'Description Answer the methods a type checker of many methods is to check'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7563,6 +7563,11 @@ initializeForAll: aCollectionOfMethods
 
 	methodsToCheck := aCollectionOfMethods collect: [ :aMethod | aMethod asMethodReference ].
 	typeCheckers := #()! !
+
+!ManyMethodsTypeChecker methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:28:00 pm (UTC)'!
+methodsToCheck
+
+	^methodsToCheck! !
 
 !ManyMethodsTypeChecker methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
 value
