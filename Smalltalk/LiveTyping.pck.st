@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:52 am'!
-'Description Cast to nil or reject nil from a variable compared with nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:17:08 am'!
+'Description Add test for a variable equal to nil in an ifFalse: rejecting nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6756,6 +6756,16 @@ typeCastEqualsNil
 
 	v1 = nil ifTrue: [ v1 subclasses ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:17:04 pm (UTC)'!
+typeCastEqualsNilIfFalse
+
+	| v1 |
+
+	v1 := nil.
+	v1 := Array new.
+
+	v1 = nil ifFalse: [ v1 isEmpty ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -13499,6 +13509,17 @@ test33ObjectEqualsToNilCastToNil
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 2:17:04 pm (UTC)'!
+test34ObjectEqualsToNilIfFalseRejectsNilType
+
+	self
+		withMessageName: #typeCastEqualsNilIfFalse
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Array ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
