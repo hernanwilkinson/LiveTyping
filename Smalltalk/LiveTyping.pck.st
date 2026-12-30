@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:29:54 am'!
-'Description Add test for a variable compared with ~= with a literal being casted in both branches'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:30:03 am'!
+'Description Add failing test for a literal compared with a variable in an ifTrue: giving it the type of the literal'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6294,6 +6294,17 @@ typeCastEqualsToLiteralIfTrue
 	v1 := 5.
 
 	v1 = 5 ifTrue: [ v1 + 10 ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to literal context' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+typeCastLiteralEqualsToObjectIfTrue
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	5 == v1 ifTrue: [ v1 + 10 ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12806,6 +12817,17 @@ test21ObjectDistinctToLiteralCastCorrectlyBothBranches
 			self assert: types includes: SmallInteger.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to literal type context' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+test22LiteralEqualsToObjectIfTrueReturnsLiteralType
+
+	self
+		withMessageName: #typeCastLiteralEqualsToObjectIfTrue
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 + 10. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
