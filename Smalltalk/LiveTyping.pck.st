@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:00:17 pm'!
-'Description Add failing test for a conjunction of many conditions keeping the classes all of them leave'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:07:53 pm'!
+'Description Build the context of a conjunction of many conditions'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5934,7 +5934,7 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 	aCondition isNegated ifTrue: [
 		^self contextFor: aCondition receiver withBlockRejecting: aBlockIsRejecting not ].
 
-	(aCondition isDisjunction or: [ aCondition isAnd ]) ifTrue: [
+	(aCondition isDisjunction or: [ aCondition isConjunction ]) ifTrue: [
 		^self contextFor: aCondition whenLogicalOperatorWithBlockRejecting: aBlockIsRejecting ].
 
 	aCondition isComparingEqualityForClassWithObjectClass ifTrue: [
@@ -5985,12 +5985,12 @@ is: aBlockNode asRejectingArgumentIn: aMessageNode
 	^(aMessageNode selectorSymbol = #ifFalse: and: [ aBlockNode = (self falseArgumentInIfFalseMessageFrom: aMessageNode) ])
 		or: [ aMessageNode selectorSymbol = #ifTrue:ifFalse: and: [ aBlockNode = aMessageNode arguments second ] ]! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:58:30 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
 logicalContextApplierClassFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	"Rejecting a conjunction is reached when any of its conditions is rejected, and rejecting a disjunction when all of them are."
 
-	^(aCondition isAnd xor: aBlockIsRejecting)
+	^(aCondition isConjunction xor: aBlockIsRejecting)
 		ifTrue: [ ConjunctionContextApplier ]
 		ifFalse: [ DisjunctionContextApplier ]! !
 
@@ -19455,6 +19455,11 @@ isComparingToNil
 	^self isComparingEqualityToNil or: [ self isNotNil ]! !
 
 !MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
+isConjunction
+
+	^self isAnd or: [ self isManyAnd ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
 isDisjunction
 
 	^self isOr or: [ self isManyOr ]! !
@@ -19552,6 +19557,11 @@ isLiteralComparedToObject
 	"Comparing a literal with another literal says nothing about types."
 
 	^self isReceiverLiteral and: [ self isFirstArgumentLiteral not ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
+isManyAnd
+
+	^#(#and:and: #and:and:and: #and:and:and:and:) includes: self selectorSymbol! !
 
 !MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
 isManyOr
