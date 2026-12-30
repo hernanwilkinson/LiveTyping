@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:18:10 am'!
-'Description Add failing test for notNil in an ifTrue: rejecting nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:18:52 am'!
+'Description Reject nil from a variable that answers true to notNil and cast it to nil when it answers false'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5828,12 +5828,12 @@ contextFor: aCondition whenComparingLiteralWithObjectWithBlockRejecting: aBlockI
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
 contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejecting
 
 	| objectToCast |
 
-	objectToCast := aCondition isFirstArgumentNil
+	objectToCast := (aCondition isNotNil or: [ aCondition isFirstArgumentNil ])
 		ifTrue: [ aCondition receiver ]
 		ifFalse: [ aCondition arguments first ].
 
@@ -5852,7 +5852,7 @@ contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejec
 		isRejecting: aBlockIsRejecting
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:16:48 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -5887,7 +5887,7 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 			shouldFilterType: aBlockIsRejecting
 			withPreviousContext: self ].
 
-	aCondition isComparingEqualityToNil ifTrue: [
+	aCondition isComparingToNil ifTrue: [
 		^self contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejecting ].
 
 	aCondition isIsTypeMessage ifTrue: [
@@ -19045,6 +19045,11 @@ isComparingEqualityForLiteralWithObject
 isComparingEqualityToNil
 
 	^self isAnyEqualityComparison and: [ self isFirstArgumentNil or: [ self isReceiverNil ] ]! !
+
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
+isComparingToNil
+
+	^self isComparingEqualityToNil or: [ self isNotNil ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:22 pm (UTC)'!
 isEqualOrIdentical
