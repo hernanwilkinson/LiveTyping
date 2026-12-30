@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:48:32 pm'!
-'Description Add failing test for the live type of a variable at a statement being the one the context leaves it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:48:45 pm'!
+'Description Answer the live type a node has at a statement or inside a block'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -46,7 +46,7 @@ ParseNodeContextAdaptedVisitor class
 
 !classDefinition: #ContextAppliersMethodVisitor category: #'LiveTyping-ContextAppliers'!
 ParseNodeContextAdaptedVisitor subclass: #ContextAppliersMethodVisitor
-	instanceVariableNames: 'compiledMethod parseNode contextNode methodNode types incompleteTypeInfoReasons'
+	instanceVariableNames: 'compiledMethod parseNode contextNode methodNode liveType incompleteTypeInfoReasons'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-ContextAppliers'!
@@ -1461,7 +1461,7 @@ I visit the nodes of a method keeping up to date the context applier of the bloc
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !ContextAppliersMethodVisitor commentStamp: '<historical>'!
-I answer the types a node of a method has inside one of the blocks of the method or at one of its statements, as the conditions that guard that place leave them.
+I answer the live type a node of a method has inside one of the blocks of the method or at one of its statements, as the conditions that guard that place leave it.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -1990,11 +1990,11 @@ restorePreviousContext
 
 	contextApplier := contextApplier previous! !
 
-!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
+!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
 visitBlockNode: aBlockNode
 
 	aBlockNode = contextNode
-		ifTrue: [ self rememberTypesInContext ]
+		ifTrue: [ self rememberLiveTypeInContext ]
 		ifFalse: [ super visitBlockNode: aBlockNode ]! !
 
 !ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
@@ -2003,14 +2003,14 @@ visitMessageNode: aMessageNode
 	aMessageNode receiver accept: self.
 	self visitMessageNodeArguments: aMessageNode! !
 
-!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
+!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
 visitStatement: aStatement
 
 	aStatement = contextNode
-		ifTrue: [ self rememberTypesInContext ]
+		ifTrue: [ self rememberLiveTypeInContext ]
 		ifFalse: [ super visitStatement: aStatement ]! !
 
-!ContextAppliersMethodVisitor methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
+!ContextAppliersMethodVisitor methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
 initializeFor: aCompiledMethod with: aMethodNode on: aParseNode within: aContextNode addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	compiledMethod := aCompiledMethod.
@@ -2019,14 +2019,14 @@ initializeFor: aCompiledMethod with: aMethodNode on: aParseNode within: aContext
 	contextNode := aContextNode.
 	incompleteTypeInfoReasons := aCollectionOfReasons.
 	contextApplier := GeneralContextApplier new.
-	types := #()! !
+	liveType := LiveType for: #()! !
 
-!ContextAppliersMethodVisitor methodsFor: 'evaluating' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
-types
+!ContextAppliersMethodVisitor methodsFor: 'evaluating' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
+liveType
 
 	self visitMethodNode: methodNode.
 
-	^types! !
+	^liveType! !
 
 !ContextAppliersMethodVisitor methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
 liveTypeInContext
@@ -2036,10 +2036,10 @@ liveTypeInContext
 		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 		within: contextApplier! !
 
-!ContextAppliersMethodVisitor methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
-rememberTypesInContext
+!ContextAppliersMethodVisitor methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
+rememberLiveTypeInContext
 
-	types := self liveTypeInContext classes asArray! !
+	liveType := self liveTypeInContext! !
 
 !ContextAppliersMethodVisitor class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
 for: aCompiledMethod with: aMethodNode on: aParseNode within: aContextNode addingIncompleteTypeInfoTo: aCollectionOfReasons
@@ -21444,6 +21444,16 @@ isReturnSpecialTrue
 
 	^self primitive = 257! !
 
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
+liveTypeOf: aParseNode withNode: aMethodNode within: aContextNode addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^(ContextAppliersMethodVisitor
+		for: self
+		with: aMethodNode
+		on: aParseNode
+		within: aContextNode
+		addingIncompleteTypeInfoTo: aCollectionOfReasons) liveType! !
+
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 13/Sep/2026, 10:30:46 pm (UTC)'!
 liveTypeOfInstanceVariableNamed: anInstanceVariableName
 
@@ -21570,15 +21580,14 @@ typeInfoOfVariableNamed: aVarName ifAbsent: aBlock
 
 	^self methodVariablesTypes typeInfoOf: aVarName ifAbsent: aBlock! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
 typesOf: aParseNode withNode: aMethodNode within: aContextNode addingIncompleteTypeInfoTo: aCollectionOfReasons
 
-	^(ContextAppliersMethodVisitor
-		for: self
-		with: aMethodNode
-		on: aParseNode
+	^(self
+		liveTypeOf: aParseNode
+		withNode: aMethodNode
 		within: aContextNode
-		addingIncompleteTypeInfoTo: aCollectionOfReasons) types! !
+		addingIncompleteTypeInfoTo: aCollectionOfReasons) classes asArray! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 21/Oct/2018, 3:08:07 am (UTC)'!
 typesOfInstanceVariableNamed: anInstVarName
