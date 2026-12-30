@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:49:01 pm'!
-'Description Detect an error among the ones of a type checker'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:49:05 pm'!
+'Description Add test for detecting an error evaluating the none block when there is none'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19904,6 +19904,15 @@ test07ErrorsDetectIfNone
 
 	error := typeChecker errorsDetect: [ :anError | true ] ifNone: [ self fail ].
 	self assert: error selector key equals: #date! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test08ErrorsDetectIfNoneValuesIfNoneWhenNoErrorFound
+
+	| typeChecker |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithoutTypeErrors).
+
+	self assert: (typeChecker errorsDetect: [ :anError | true ] ifNone: [ #none ]) equals: #none! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
