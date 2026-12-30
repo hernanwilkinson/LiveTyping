@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:40:58 pm'!
-'Description Report an alert for a message whose receiver has no types collected'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:41:21 pm'!
+'Description Add test for messages not understood in the arguments of a message generating an error for each one'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10001,6 +10001,11 @@ canNotDeduceReceiverTypeDueToDescription: aReasonDescription
 
 	^'Can not deduce receiver''s type because: ', aReasonDescription! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+methodSumsNumber: aNumber anotherNumber: anotherNumber
+
+	anotherNumber + aNumber! !
+
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 methodTypedCorrectlyEnableTyping
 
@@ -10010,6 +10015,11 @@ methodTypedCorrectlyEnableTyping
 methodWithManyMessageNotUnderstood
 
 	'false' not factorial! !
+
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+methodWithMessageArgumentToResolve
+
+	self methodSumsNumber: '10' factorial anotherNumber: '5' factorial! !
 
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 methodWithMessageNestedNotUnderstoodOnReceiver
@@ -19622,6 +19632,17 @@ test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
 		self assert: alert compiledMethod equals: methodChecked.
 		self assert: alert receiver key equals: 'nilVariableWithNoType'.
 		self assert: alert selector key equals: #size ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+test08MethodWithMessageNotUnderstoodInArgumentsGeneratesAnErrorForEachOne
+
+	self typeCheckWithSelector: #methodWithMessageArgumentToResolve andAssert: [ :typeChecker :methodChecked |
+		self assert: typeChecker issues size equals: 2.
+		self assert: typeChecker errors size equals: 2.
+		self assert: typeChecker errors first receiver key equals: '10'.
+		self assert: typeChecker errors first selector key equals: #factorial.
+		self assert: typeChecker errors second receiver key equals: '5'.
+		self assert: typeChecker errors second selector key equals: #factorial ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 setUp
