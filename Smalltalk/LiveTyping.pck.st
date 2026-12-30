@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:02 pm'!
-'Description Follow an assignment with the context its value leaves'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:14 pm'!
+'Description Add failing test for an ifNil: that returns in a cascade rejecting nil in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7211,6 +7211,17 @@ ifNilMessageWithReturnAfterAStatement
 
 	v1 printString.
 	v1 ifNil: [ ^self ].
+	v1 + 1! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 6:46:48 pm (UTC)'!
+ifNilMessageWithReturnInCascade
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 printString; ifNil: [ ^self ].
 	v1 + 1! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
@@ -14574,6 +14585,17 @@ test72AssignedIfNilWithReturnRejectsNilInNextStatements
 		withMessageName: #assignmentOfIfNilMessageWithReturn
 		calculateTypesOfNode: 'v1'
 		atStatementWithCode: 'v1 + v2'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 6:46:48 pm (UTC)'!
+test73IfNilWithReturnInACascadeRejectsNilInNextStatements
+
+	self
+		withMessageName: #ifNilMessageWithReturnInCascade
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + 1'
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
