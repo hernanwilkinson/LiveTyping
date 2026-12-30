@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:59:46 pm'!
-'Description Add test for a negated conjunction keeping the types any of its conditions leaves'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:59:55 pm'!
+'Description Add failing test for a disjunction of many conditions collecting the classes of each one'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7024,6 +7024,21 @@ disjunctionNegated
 
 	(v1 class = OrderedCollection or: [ v1 isString ]) not ifTrue: [ v1 factorial ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+manyDisjunctionCastDifferentTypes
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'some string'.
+	v1 := Array new.
+	v1 := Set new.
+	v1 := 1.
+	v1 := Date today.
+
+	(v1 class = String or: [ v1 class = OrderedCollection ] or: [ v1 class = Array ] or: [ v1 class = Set ])
+		ifTrue: [ v1 isEmpty ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -13954,6 +13969,20 @@ test46NegatedConjunctionAllowsAllPreviousTypes
 			self assert: types includes: Array.
 			self assert: types includes: String.
 			self assert: types includes: OrderedCollection ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+test47ManyDisjunctionCollectsEachOneAndRejectsRemaining
+
+	self
+		withMessageName: #manyDisjunctionCastDifferentTypes
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 4.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String.
+			self assert: types includes: Array.
+			self assert: types includes: Set ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
