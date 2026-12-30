@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:54:19 pm'!
-'Description Add failing test for the types of a variable at a statement being the ones it had'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:54:29 pm'!
+'Description Answer the types a node has at a statement of a block'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1945,6 +1945,12 @@ descriptionOf: aSentSelector notImplementedIn: classNames
 
 	^aSentSelector, ' is not implemented in: ', classNames asCommaStringAnd, '.'! !
 
+!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
+visitBlockNode: aBlockNode
+
+	self visitIfNotNil: aBlockNode temporariesDeclaration.
+	aBlockNode statementsDo: [ :aStatement | self visitStatement: aStatement ]! !
+
 !ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 visitMessageNode: aMessageNode
 
@@ -1963,6 +1969,11 @@ visitMessageNodeArguments: aMessageNode
 				self restorePreviousContext ]
 			ifNotUpdated: [ anArgument accept: self ] ]! !
 
+!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
+visitStatement: aStatement
+
+	aStatement accept: self! !
+
 !ParseNodeContextAdaptedVisitor methodsFor: 'context' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 restorePreviousContext
 
@@ -1980,6 +1991,13 @@ visitMessageNode: aMessageNode
 
 	aMessageNode receiver accept: self.
 	self visitMessageNodeArguments: aMessageNode! !
+
+!ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
+visitStatement: aStatement
+
+	aStatement = contextBlockNode
+		ifTrue: [ types := self liveTypeInContext classes asArray ]
+		ifFalse: [ super visitStatement: aStatement ]! !
 
 !ContextAppliersMethodVisitor methodsFor: 'initialization' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 initializeFor: aCompiledMethod with: aMethodNode on: aParseNode within: aBlockNode addingIncompleteTypeInfoTo: aCollectionOfReasons
