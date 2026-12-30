@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:09:48 pm'!
-'Description Take as a condition of and: and or: only a block written in place'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:54:19 pm'!
+'Description Add failing test for the types of a variable at a statement being the ones it had'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7086,6 +7086,17 @@ manyDisjunctionCastDifferentTypes
 	(v1 class = String or: [ v1 class = OrderedCollection ] or: [ v1 class = Array ] or: [ v1 class = Set ])
 		ifTrue: [ v1 isEmpty ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
+ifNilMessageWithoutReturn
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 ifNil: [ self someMessage ].
+	v1 + 1! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -13482,6 +13493,32 @@ blockNodeWithSourceCode: aBlockSourceCode on: aMethodNode
 		detect: [ :aNode | aNode isBlockNode and: [ aNode printSourceCode = aBlockSourceCode ] ]
 		ifNone: [ self failWith: 'Block node not found' ]! !
 
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
+statementNodeWithSourceCode: aStatementSourceCode on: aMethodNode
+
+	| sourceRanges |
+
+	sourceRanges := aMethodNode encoder completeSourceRangesBasedOn: aMethodNode sourceText.
+
+	^sourceRanges keys
+		detect: [ :aNode | aNode isBlockNode not and: [ aNode printSourceCode = aStatementSourceCode ] ]
+		ifNone: [ self failWith: 'Statement node not found' ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
+withMessageName: aMethodSelector calculateTypesOfNode: aNodeName atStatementWithCode: aStatementSourceCode asserting: anAssertionBlock
+
+	| compiledMethod methodNode types |
+
+	compiledMethod := self withPerformingCompiledMethodName: aMethodSelector.
+	methodNode := compiledMethod methodNode.
+	types := compiledMethod
+		typesOf: (methodNode variableNodeNamed: aNodeName)
+		withNode: methodNode
+		withinBlockNode: (self statementNodeWithSourceCode: aStatementSourceCode on: methodNode)
+		addingIncompleteTypeInfoTo: OrderedCollection new.
+
+	anAssertionBlock value: types! !
+
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 withMessageName: aMethodSelector calculateTypesOfNode: aNodeName withinBlockWithCode: aBlockSourceCode asserting: anAssertionBlock
 
@@ -14077,6 +14114,18 @@ test49ConjunctionOnlyOnOneSideAffectingContextIgnoresTheOtherSide
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
+test50IfNilWithoutReturnKeepsPreviousTypesInNextStatements
+
+	self
+		withMessageName: #ifNilMessageWithoutReturn
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + 1'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: SmallInteger.
+			self assert: types includes: UndefinedObject ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
