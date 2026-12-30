@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:26 pm'!
-'Description Answer the methods a type checker of many methods is to check'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:30 pm'!
+'Description Add failing test for changing the methods to check answered not changing the type checker'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17780,6 +17780,21 @@ test20TheMethodsToCheckAreKnownBeforeTypeChecking
 		equals: {
 			(ManyMethodsTypeCheckerTestMethods >> #methodWithTypeError) asMethodReference.
 			(ManyMethodsTypeCheckerTestMethods >> #methodWithoutTypeErrors) asMethodReference }! !
+
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:28:00 pm (UTC)'!
+test21ChangingTheMethodsToCheckAnsweredDoesNotChangeTheTypeChecker
+
+	| typeChecker |
+
+	typeChecker := ManyMethodsTypeChecker forAll: (self methodsWithSelectors: #(#methodWithTypeError)).
+
+	typeChecker methodsToCheck
+		at: 1
+		put: (ManyMethodsTypeCheckerTestMethods >> #methodWithoutTypeErrors) asMethodReference.
+
+	self
+		assert: typeChecker methodsToCheck asArray
+		equals: { (ManyMethodsTypeCheckerTestMethods >> #methodWithTypeError) asMethodReference }! !
 
 !MethodTypeCheckerIssuesTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
