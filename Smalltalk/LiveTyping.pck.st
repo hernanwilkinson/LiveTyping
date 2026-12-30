@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:17:18 am'!
-'Description Add failing test for nil equal to a variable in an ifTrue: casting the variable to nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:17:40 am'!
+'Description Recognize nil as the receiver of the comparison with a variable'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5828,12 +5828,18 @@ contextFor: aCondition whenComparingLiteralWithObjectWithBlockRejecting: aBlockI
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:16:48 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
 contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejecting
+
+	| objectToCast |
+
+	objectToCast := aCondition isFirstArgumentNil
+		ifTrue: [ aCondition receiver ]
+		ifFalse: [ aCondition arguments first ].
 
 	^EqualsClassTypeContextApplier
 		to: UndefinedObject
-		on: aCondition receiver
+		on: objectToCast
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
@@ -18963,10 +18969,10 @@ isComparingEqualityForLiteralWithObject
 	^self isAnyEqualityComparison
 		and: [ self isObjectComparedToLiteral or: [ self isLiteralComparedToObject ] ]! !
 
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 2:16:48 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
 isComparingEqualityToNil
 
-	^self isAnyEqualityComparison and: [ self isFirstArgumentNil ]! !
+	^self isAnyEqualityComparison and: [ self isFirstArgumentNil or: [ self isReceiverNil ] ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:22 pm (UTC)'!
 isEqualOrIdentical
