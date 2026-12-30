@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:58 pm'!
-'Description Add failing test for an ifNil: with its block in a variable keeping the types in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:59:08 pm'!
+'Description Ask the argument of ifNil: whether it is a block that always returns'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5833,14 +5833,14 @@ buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: aBlockNode asRejectingArgumentIn: aMessageNode)! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 contextAfter: aStatement
 
 	"The statements that follow an if with a branch that returns are reached only through the other branch."
 
 	aStatement isMessageNode ifFalse: [ ^self ].
 
-	(aStatement isIfNil and: [ aStatement arguments first returns ]) ifTrue: [
+	(aStatement isIfNil and: [ aStatement arguments first isBlockThatAlwaysReturns ]) ifTrue: [
 		^self buildContextForIfNilMessage: aStatement rejecting: true ].
 
 	aStatement isIfWithMessageNodeAsCondition ifTrue: [ ^self contextAfterIf: aStatement ].
