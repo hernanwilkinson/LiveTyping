@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:17:59 pm'!
-'Description Share among the casting contexts the nodes they apply to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:53:32 pm'!
+'Description Add failing test for ifNotNil: rejecting nil from its block argument'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6764,6 +6764,16 @@ ifNilMessageCast
 	v1 := nil.
 
 	v1 ifNil: [ v1 := Array new ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
+ifNotNilMessageWithBlockArgument
+
+	| v1 |
+
+	v1 := nil.
+	1 to: 2 do: [ :index |
+		v1 ifNotNil: [ :v2 | v1 isEmpty. v2 isEmpty ].
+		v1 := Array new ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:16:09 pm (UTC)'!
 isNilMessageCast
@@ -13690,6 +13700,19 @@ test40IfNilMessageCastToNil
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
+test41_1IfNotNilRejectsNilFromItsBlockArgument
+
+	self
+		withMessageName: #ifNotNilMessageWithBlockArgument
+		calculateTypesOfNode: 'v2'
+		withinBlockWithCode: '[ :v2 |
+	v1 isEmpty.
+	v2 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Array ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
