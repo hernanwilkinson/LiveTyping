@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:53:32 pm'!
-'Description Add failing test for ifNotNil: rejecting nil from its block argument'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:53:43 pm'!
+'Description Apply a casting context to the variable its object is assigned to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5947,10 +5947,10 @@ previous
 
 	^previousContext! !
 
-!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 3:17:52 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
 shouldApplyTo: aParseNode
 
-	^(aParseNode isVariableNode and: [ objectToApply = aParseNode ])
+	^(aParseNode isVariableNode and: [ objectToApply evaluatesToSameObjectAs: aParseNode ])
 		or: [ self isParseNodeClassMessageSend: aParseNode ]! !
 
 !CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
@@ -18629,6 +18629,11 @@ createMethodReturnTypeInfoOf: aMethod
 	^super createMethodReturnTypeInfoOf: aMethod
 ! !
 
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
+evaluatesToSameObjectAs: aVariableNode
+
+	^self = aVariableNode! !
+
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 27/Nov/2018, 8:56:18 am (UTC)'!
 identifierPrintString
 
@@ -18791,6 +18796,11 @@ withActualMessageSendsOfAll: compiledMethods
 	sortedRanges := ranges asSortedCollection: aSortBlock.
 
 	^sortedRanges ! !
+
+!AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
+evaluatesToSameObjectAs: aVariableNode
+
+	^variable evaluatesToSameObjectAs: aVariableNode! !
 
 !AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Mar/2019, 5:58:21 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
