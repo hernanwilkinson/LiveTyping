@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:09:27 pm'!
-'Description Add test for a conjunction taking the last statement of its block as the condition'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:09:38 pm'!
+'Description Add failing test for a conjunction with its block in a variable ignoring that condition'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7012,6 +7012,17 @@ conjunctionOnlyOnOneSideContext
 	v1 := 1.
 
 	(true and: [ v1 class = SmallInteger ]) ifTrue: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
+conjunctionWithItsBlockInAVariable
+
+	| v1 v2 |
+
+	v1 := 'some string'.
+	v1 := 1.
+	v2 := [ v1 class = SmallInteger ].
+
+	(v1 notNil and: v2) ifTrue: [ v1 factorial ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
 conjunctionWithManyStatementsInItsBlock
@@ -14042,6 +14053,18 @@ test49_1ConjunctionTakesTheLastStatementOfItsBlockAsTheCondition
 		withinBlockWithCode: '[ v1 factorial. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
+test49_2ConjunctionWithItsBlockInAVariableIgnoresThatCondition
+
+	self
+		withMessageName: #conjunctionWithItsBlockInAVariable
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: String.
 			self assert: types includes: SmallInteger ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
