@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:29 pm'!
-'Description Display an error with its kind and its description'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:33 pm'!
+'Description Add failing test for a warning being displayed with its kind and its description'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20405,6 +20405,14 @@ test29ErrorIsDisplayedWithItsKindAndItsDescription
 		self
 			assert: typeChecker errors anyOne displayStringOrText
 			equals: 'Error: #not not implemented in String' ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+test30WarningIsDisplayedWithItsKindAndItsDescription
+
+	self typeCheckWithSelector: #methodWithMessageNestedNotUnderstoodOnReceiver andAssert: [ :typeChecker :methodChecked |
+		self
+			assert: typeChecker warnings anyOne displayStringOrText
+			equals: 'Warning: Can not deduce receiver''s type because: #not not implemented in String' ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
