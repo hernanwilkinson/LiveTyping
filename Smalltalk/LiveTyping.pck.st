@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:53:54 pm'!
-'Description Add failing test for ifNotNil: with a block argument rejecting nil from the variable too'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:54:04 pm'!
+'Description Apply a casting context to the variable assigned to another one too'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -18813,7 +18813,8 @@ withActualMessageSendsOfAll: compiledMethods
 !AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
 evaluatesToSameObjectAs: aVariableNode
 
-	^variable evaluatesToSameObjectAs: aVariableNode! !
+	^(variable evaluatesToSameObjectAs: aVariableNode)
+		or: [ value evaluatesToSameObjectAs: aVariableNode ]! !
 
 !AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Mar/2019, 5:58:21 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
