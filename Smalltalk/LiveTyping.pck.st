@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:49:09 pm'!
-'Description Add test for the alerts of many methods collecting the ones of each'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:49:14 pm'!
+'Description Add failing test for detecting a warning among the ones of many methods'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19922,6 +19922,17 @@ test09AlertsCollectsAllTypeCheckersAlerts
 	typeChecker := self typeCheckerForAll: #(#methodWithReceiverWithNoTypes).
 
 	self assert: typeChecker alerts notEmpty! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test10WarningsDetectIfNone
+
+	| typeChecker warning |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithWarningForError).
+
+	warning := typeChecker warningsDetect: [ :aWarning | true ] ifNone: [ self fail ].
+	self assert: warning receiver isMessageNode.
+	self assert: warning selector key equals: #first! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
