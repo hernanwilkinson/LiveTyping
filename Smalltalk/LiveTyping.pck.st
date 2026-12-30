@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:15 pm'!
-'Description Report an alert for a message sent to the result of a method with no return types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:19 pm'!
+'Description Add failing test for a unary message answered with a literal boolean being a type test'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6680,6 +6680,11 @@ classesCombining: aCollectionOfLiveTypes
 		inject: #()
 		into: [ :classes :aLiveType | classes, aLiveType classes ]) withoutDuplicates! !
 
+!ContextAppliersTestTopClass methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+hasSomeFeature
+
+	^true! !
+
 !ContextAppliersTestTopClass methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
 isSomeTypeMessage
 
@@ -6689,6 +6694,11 @@ isSomeTypeMessage
 someMessage
 
 	^'hi'! !
+
+!ContextAppliersTestMiddleClassA methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+hasSomeFeature
+
+	^false! !
 
 !ContextAppliersTestMiddleClassA methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
 isSomeTypeMessage
@@ -7235,6 +7245,16 @@ isIsMessageReject
 	v1 := 'test'.
 
 	v1 isString ifFalse: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+unaryMessageAnsweredWithALiteralBoolean
+
+	| v1 |
+
+	v1 := ContextAppliersTestLeafClassA new.
+	v1 := ContextAppliersTestLeafClassB new.
+
+	v1 hasSomeFeature ifTrue: [ v1 someMessage ] ifFalse: [ v1 anotherMessage ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
 ifNilMessageCast
@@ -14985,6 +15005,24 @@ test31_4IsTypeMessageCastsAndRejectsTheClassOfTheVariableToo
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: OrderedCollection class ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+test31_5UnaryMessageAnsweredWithALiteralBooleanIsATypeTestToo
+
+	self
+		withMessageName: #unaryMessageAnsweredWithALiteralBoolean
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 someMessage. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: ContextAppliersTestLeafClassB ].
+	self
+		withMessageName: #unaryMessageAnsweredWithALiteralBoolean
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 anotherMessage. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: ContextAppliersTestLeafClassA ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 test31IsIsTypeMessageOnDifferentTypesShouldRemoveAll
