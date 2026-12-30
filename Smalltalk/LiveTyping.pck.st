@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:42:28 pm'!
-'Description Add failing test for the messages of a cascade being type checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:42:39 pm'!
+'Description Type check the messages of a cascade'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2221,6 +2221,12 @@ visitMessageNode: aMessageNode
 	aMessageNode receiver accept: self.
 	self typeCheck: aMessageNode.
 	self visitMessageNodeArguments: aMessageNode! !
+
+!TypeCheckerDragonMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+visitMessageNodeInCascade: aMessageNode
+
+	self typeCheck: aMessageNode.
+	super visitMessageNodeInCascade: aMessageNode! !
 
 !TypeCheckerDragonMethodVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
