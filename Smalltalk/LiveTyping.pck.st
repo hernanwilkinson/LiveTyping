@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:42:02 pm'!
-'Description Add failing test for type checking a method again not repeating its issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:42:17 pm'!
+'Description Start each type check of a method without issues'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9783,9 +9783,10 @@ initializeFor: aCompiledMethod
 	compiledMethod := aCompiledMethod.
 	issues := OrderedCollection new! !
 
-!MethodTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!MethodTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 value
 
+	issues := OrderedCollection new.
 	compiledMethod isPrimitive ifFalse: [ self typeCheck ].
 
 	^self! !
