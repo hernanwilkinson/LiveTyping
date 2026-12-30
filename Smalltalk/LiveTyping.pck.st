@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:10:58 pm'!
-'Description Add test for a checker of many methods having no errors when none of them has'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:11:02 pm'!
+'Description Add test for the errors of many methods collecting the ones of each'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19962,6 +19962,11 @@ test12HasErrorsReturnsTrueIfATypeCheckerHasErrors
 test13HasErrorsReturnsFalseWhenNoErrorFound
 
 	self deny: (self typeCheckerForAll: #(#methodWithoutTypeErrors)) hasErrors! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+test14ErrorsCollectsAllTypeCheckersErrors
+
+	self assert: (self typeCheckerForAll: #(#methodWithTypeError)) errors notEmpty! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
