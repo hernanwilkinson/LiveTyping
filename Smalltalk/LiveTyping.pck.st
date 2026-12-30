@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:11:06 pm'!
-'Description Add failing test for a checker of many methods having errors or warnings'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:11:11 pm'!
+'Description Answer whether a type checker has errors or warnings'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9918,6 +9918,11 @@ alertsDetect: aCondition ifNone: aNoneBlock
 alertsSize
 
 	^self alerts size! !
+
+!TypeCheckerDragon methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+hasErrorsOrWarnings
+
+	^self hasErrors or: [ self warnings notEmpty ]! !
 
 !ManyMethodsTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 initializeForAll: aCollectionOfMethods
