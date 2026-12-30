@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:44 pm'!
-'Description Detect an alert among the ones of a type checker'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:48 pm'!
+'Description Add test for detecting an alert evaluating the none block when there is none'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10207,6 +10207,11 @@ methodWithTypeError
 
 	1 date! !
 
+!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+methodWithoutTypeErrors
+
+	1 + 1! !
+
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 methodInstanceNotIndexable
 
@@ -19861,6 +19866,15 @@ test04AlertsDetectIfNone
 	alert := typeChecker alertsDetect: [ :anAlert | true ] ifNone: [ self fail ].
 	self assert: alert receiver isTemp.
 	self assert: alert selector key equals: #date! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test05AlertsDetectIfNoneValuesIfNoneWhenNoAlertFound
+
+	| typeChecker |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithoutTypeErrors).
+
+	self assert: (typeChecker alertsDetect: [ :anAlert | true ] ifNone: [ #none ]) equals: #none! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
