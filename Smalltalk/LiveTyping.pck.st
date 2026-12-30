@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:19 am'!
-'Description Keep the types that answer false to the is message a variable is sent where it is rejected'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:30 am'!
+'Description Add test for an is message sent to another variable not filtering'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6582,6 +6582,18 @@ isIsMessageCastWithSubclasses
 	v1 := OrderedCollection new.
 
 	v1 isCollection ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isIsMessageOnADifferentVariable
+
+	| v1 |
+
+	instance1 := OrderedCollection new.
+	instance1 := 'test'.
+	v1 := 'test'.
+	v1 := 5.
+
+	v1 isInteger ifTrue: [ instance1 isEmpty ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 isIsMessageReject
@@ -13240,6 +13252,18 @@ test29IsIsTypeMessageWhenRejectingTypeShouldFilter
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+test30IsIsTypeMessageOnDifferentVariableShouldNotFilter
+
+	self
+		withMessageName: #isIsMessageOnADifferentVariable
+		calculateTypesOfNode: 'instance1'
+		withinBlockWithCode: '[ instance1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
