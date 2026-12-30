@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:52 pm'!
-'Description Add test for the warnings of many methods collecting the ones of each'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:57 pm'!
+'Description Add failing test for detecting an error among the ones of many methods'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19889,6 +19889,16 @@ test06WarningsCollectsAllTypeCheckersWarnings
 	typeChecker := self typeCheckerForAll: #(#methodWithWarningForError).
 
 	self assert: typeChecker warnings notEmpty! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test07ErrorsDetectIfNone
+
+	| typeChecker error |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithManyTypeErrors).
+
+	error := typeChecker errorsDetect: [ :anError | true ] ifNone: [ self fail ].
+	self assert: error selector key equals: #date! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
