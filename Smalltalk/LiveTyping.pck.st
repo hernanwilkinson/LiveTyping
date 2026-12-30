@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:48:45 pm'!
-'Description Answer the live type a node has at a statement or inside a block'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:48:57 pm'!
+'Description Add test for the live type of a variable at a statement keeping nil when no context rejects it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14773,6 +14773,13 @@ test75LiveTypeOfAVariableAtAStatementIsTheOneTheContextLeavesIt
 	self
 		assert: (self withMessageName: #ifNilMessageWithReturn liveTypeOfNode: 'v1' withinNodeWithCode: 'v1 + 1')
 		equals: (LiveType for: { SmallInteger })! !
+
+!TypesWithContextAppliersTest methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 6:48:27 pm (UTC)'!
+test76LiveTypeOfAVariableAtAStatementKeepsNilWhenNoContextRejectsIt
+
+	self
+		assert: (self withMessageName: #ifNilMessageWithoutReturn liveTypeOfNode: 'v1' withinNodeWithCode: 'v1 + 1')
+		equals: (LiveType for: { SmallInteger. UndefinedObject })! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
