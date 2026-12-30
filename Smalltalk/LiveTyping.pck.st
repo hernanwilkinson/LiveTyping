@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:50 am'!
-'Description Add failing test for an is message that is not answered with a literal boolean keeping the types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:02 am'!
+'Description Keep in both branches the types that compute their answer to an is message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6018,23 +6018,23 @@ shouldApplyTo: aParseNode
 	^aParseNode isVariableNode and: [ objectToApply = aParseNode ]! !
 
 !IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+canBeAnsweredFalseBy: aClass
+
+	^(aClass canUnderstand: messageSelector)
+		and: [ (aClass lookupSelector: messageSelector) isReturnSpecialTrue not ]! !
+
+!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+canBeAnsweredTrueBy: aClass
+
+	^(aClass canUnderstand: messageSelector)
+		and: [ (aClass lookupSelector: messageSelector) isReturnSpecialFalse not ]! !
+
+!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 implementorsReturningTrue
 
 	^((Smalltalk allImplementorsOf: messageSelector)
 		select: [ :aMethodReference | aMethodReference compiledMethod isReturnSpecialTrue ])
 		collect: [ :aMethodReference | aMethodReference actualClass ]! !
-
-!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
-isAnsweredFalseBy: aClass
-
-	^(aClass canUnderstand: messageSelector)
-		and: [ (aClass lookupSelector: messageSelector) isReturnSpecialFalse ]! !
-
-!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
-isAnsweredTrueBy: aClass
-
-	^(aClass canUnderstand: messageSelector)
-		and: [ (aClass lookupSelector: messageSelector) isReturnSpecialTrue ]! !
 
 !IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
@@ -6045,7 +6045,7 @@ liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInf
 		previousLiveTypeFor: aParseNode
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
-	castedClasses := originalLiveType classes select: [ :aClass | self isAnsweredTrueBy: aClass ].
+	castedClasses := originalLiveType classes select: [ :aClass | self canBeAnsweredTrueBy: aClass ].
 
 	^LiveType for: (castedClasses ifEmpty: [ self implementorsReturningTrue ])! !
 
@@ -6059,7 +6059,7 @@ liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeI
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
 
-	^LiveType for: (originalLiveType classes select: [ :aClass | self isAnsweredFalseBy: aClass ])! !
+	^LiveType for: (originalLiveType classes select: [ :aClass | self canBeAnsweredFalseBy: aClass ])! !
 
 !IsTypeMessageContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 with: aMessageSelector on: anObjectToCast isRejecting: aTypeShouldBeFiltered withPreviousContext: aContextApplier
