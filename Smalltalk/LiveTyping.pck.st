@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:30 am'!
-'Description Add test for an is message sent to another variable not filtering'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:40 am'!
+'Description Add test for an is message no type of the variable answers true to removing them all'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6582,6 +6582,16 @@ isIsMessageCastWithSubclasses
 	v1 := OrderedCollection new.
 
 	v1 isCollection ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isIsMessageDifferentTypes
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'test'.
+
+	v1 isInteger ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 isIsMessageOnADifferentVariable
@@ -13260,6 +13270,25 @@ test30IsIsTypeMessageOnDifferentVariableShouldNotFilter
 		withMessageName: #isIsMessageOnADifferentVariable
 		calculateTypesOfNode: 'instance1'
 		withinBlockWithCode: '[ instance1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+test31IsIsTypeMessageOnDifferentTypesShouldRemoveAll
+
+	self
+		withMessageName: #isIsMessageDifferentTypes
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Integer ].
+	self
+		withMessageName: #isIsMessageDifferentTypes
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
 		asserting: [ :types |
 			self assert: types size equals: 2.
 			self assert: types includes: OrderedCollection.
