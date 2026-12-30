@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:22:48 pm'!
-'Description Drop Dragon from the names of the type checkers and their visitor'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:23:07 pm'!
+'Description Drop Dragon from the names of the type checking issues and name the alert TypeCheckingAlert'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -726,18 +726,18 @@ TypeChecker subclass: #MethodTypeChecker
 MethodTypeChecker class
 	instanceVariableNames: ''!
 
-!classDefinition: #TypeCheckingDragonIssue category: #'LiveTyping-TypeCheckingDragon'!
-Object subclass: #TypeCheckingDragonIssue
+!classDefinition: #TypeCheckingIssue category: #'LiveTyping-TypeCheckingDragon'!
+Object subclass: #TypeCheckingIssue
 	instanceVariableNames: 'compiledMethod'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon'!
-!classDefinition: 'TypeCheckingDragonIssue class' category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonIssue class
+!classDefinition: 'TypeCheckingIssue class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingIssue class
 	instanceVariableNames: ''!
 
 !classDefinition: #MethodNotAnnotatingTypesIssue category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonIssue subclass: #MethodNotAnnotatingTypesIssue
+TypeCheckingIssue subclass: #MethodNotAnnotatingTypesIssue
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
@@ -746,44 +746,44 @@ TypeCheckingDragonIssue subclass: #MethodNotAnnotatingTypesIssue
 MethodNotAnnotatingTypesIssue class
 	instanceVariableNames: ''!
 
-!classDefinition: #TypeCheckingDragonMessageSendIssue category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonIssue subclass: #TypeCheckingDragonMessageSendIssue
+!classDefinition: #TypeCheckingMessageSendIssue category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingIssue subclass: #TypeCheckingMessageSendIssue
 	instanceVariableNames: 'messageNode methodNode'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon'!
-!classDefinition: 'TypeCheckingDragonMessageSendIssue class' category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonMessageSendIssue class
+!classDefinition: 'TypeCheckingMessageSendIssue class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingMessageSendIssue class
 	instanceVariableNames: ''!
 
-!classDefinition: #TypeCheckingDragonError category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonError
-	instanceVariableNames: 'notImplemented'
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping-TypeCheckingDragon'!
-!classDefinition: 'TypeCheckingDragonError class' category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonError class
-	instanceVariableNames: ''!
-
-!classDefinition: #TypeCheckingDragonIncompleteInformation category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonIncompleteInformation
+!classDefinition: #TypeCheckingAlert category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingMessageSendIssue subclass: #TypeCheckingAlert
 	instanceVariableNames: 'description'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon'!
-!classDefinition: 'TypeCheckingDragonIncompleteInformation class' category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonIncompleteInformation class
+!classDefinition: 'TypeCheckingAlert class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingAlert class
 	instanceVariableNames: ''!
 
-!classDefinition: #TypeCheckingDragonWarning category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonWarning
+!classDefinition: #TypeCheckingError category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingMessageSendIssue subclass: #TypeCheckingError
+	instanceVariableNames: 'notImplemented'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'TypeCheckingError class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingError class
+	instanceVariableNames: ''!
+
+!classDefinition: #TypeCheckingWarning category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingMessageSendIssue subclass: #TypeCheckingWarning
 	instanceVariableNames: 'reason'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon'!
-!classDefinition: 'TypeCheckingDragonWarning class' category: #'LiveTyping-TypeCheckingDragon'!
-TypeCheckingDragonWarning class
+!classDefinition: 'TypeCheckingWarning class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingWarning class
 	instanceVariableNames: ''!
 
 !classDefinition: #ManyTypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
@@ -1422,7 +1422,7 @@ I type check a method: I look at each message it sends and report an issue when 
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!TypeCheckingDragonIssue commentStamp: '<historical>'!
+!TypeCheckingIssue commentStamp: '<historical>'!
 I am something the type checker found in a method. My subclasses say whether they are an error, a warning or an alert.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
@@ -1432,22 +1432,22 @@ I am the issue the type checker reports for a method that is not annotating type
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!TypeCheckingDragonMessageSendIssue commentStamp: '<historical>'!
+!TypeCheckingMessageSendIssue commentStamp: '<historical>'!
 I am an issue the type checker found in a message send of a method.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!TypeCheckingDragonError commentStamp: '<historical>'!
-I am the issue the type checker reports for a message that some of the types its receiver can have do not understand.
-
-I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
-
-!TypeCheckingDragonIncompleteInformation commentStamp: '<historical>'!
+!TypeCheckingAlert commentStamp: '<historical>'!
 I am the issue the type checker reports for a message whose receiver nothing can be said about, because no types were collected for it or because what it depends on has no return types.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!TypeCheckingDragonWarning commentStamp: '<historical>'!
+!TypeCheckingError commentStamp: '<historical>'!
+I am the issue the type checker reports for a message that some of the types its receiver can have do not understand.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!TypeCheckingWarning commentStamp: '<historical>'!
 I am the issue the type checker reports for a message whose receiver could not be given a type, with the reason.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
@@ -2009,7 +2009,7 @@ visitMessageNodeInCascade: aMessageNode
 	self typeCheck: aMessageNode.
 	super visitMessageNodeInCascade: aMessageNode! !
 
-!MethodTypeCheckerVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
 
 	| implementorsFinder |
@@ -2019,13 +2019,13 @@ checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
 		sentTo: aReceiverLiveType.
 
 	implementorsFinder notImplementedIsEmpty ifFalse: [
-		issues add: (TypeCheckingDragonError
+		issues add: (TypeCheckingError
 			forNotImplemented: implementorsFinder notImplemented
 			on: compiledMethod
 			by: aMessageNode
 			of: methodNode) ]! !
 
-!MethodTypeCheckerVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 typeCheck: aMessageNode
 
 	| incompleteTypeInfoReasons receiverLiveType |
@@ -2039,22 +2039,22 @@ typeCheck: aMessageNode
 	incompleteTypeInfoReasons do: [ :aReason | aReason addTo: self node: aMessageNode ].
 	(receiverLiveType classes isEmpty and: [ incompleteTypeInfoReasons isEmpty ])
 		ifTrue: [
-			issues add: (TypeCheckingDragonIncompleteInformation on: compiledMethod by: aMessageNode of: methodNode) ]
+			issues add: (TypeCheckingAlert on: compiledMethod by: aMessageNode of: methodNode) ]
 		ifFalse: [ self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType ]! !
 
-!MethodTypeCheckerVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 addProblem: anIncompleteTypeInfo node: aMessageNode
 
-	issues add: (TypeCheckingDragonIncompleteInformation
+	issues add: (TypeCheckingAlert
 		canNotDeduceReceiverTypeDueTo: anIncompleteTypeInfo reasonDescription
 		on: compiledMethod
 		by: aMessageNode
 		of: methodNode)! !
 
-!MethodTypeCheckerVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 addWarning: anIncompleteTypeInfo node: aMessageNode
 
-	issues add: (TypeCheckingDragonWarning
+	issues add: (TypeCheckingWarning
 		canNotDeduceReceiverTypeDueTo: anIncompleteTypeInfo reasonDescription
 		on: compiledMethod
 		by: aMessageNode
@@ -8483,42 +8483,42 @@ for: aCompiledMethod
 
 	^self new initializeFor: aCompiledMethod! !
 
-!TypeCheckingDragonIssue methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 compiledMethod
 
 	^compiledMethod! !
 
-!TypeCheckingDragonIssue methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 methodReference
 
 	^compiledMethod asMethodReference! !
 
-!TypeCheckingDragonIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 displayStringOrText
 
 	^self problemTypeIdentifierString, ': ', self problemDescription! !
 
-!TypeCheckingDragonIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 problemDescription
 
 	self subclassResponsibility! !
 
-!TypeCheckingDragonIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 problemTypeIdentifierString
 
 	self subclassResponsibility! !
 
-!TypeCheckingDragonIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isAlert
 
 	^false! !
 
-!TypeCheckingDragonIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isError
 
 	^false! !
 
-!TypeCheckingDragonIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isWarning
 
 	^false! !
@@ -8558,79 +8558,27 @@ problemDescription
 
 	^'Method is not annotating types'! !
 
-!TypeCheckingDragonMessageSendIssue methodsFor: 'receiver/selector' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingMessageSendIssue methodsFor: 'receiver/selector' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 receiver
 
 	^messageNode receiverOrCascadeReceiver! !
 
-!TypeCheckingDragonMessageSendIssue methodsFor: 'receiver/selector' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingMessageSendIssue methodsFor: 'receiver/selector' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 selector
 
 	^messageNode selector! !
 
-!TypeCheckingDragonMessageSendIssue methodsFor: 'source code' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingMessageSendIssue methodsFor: 'source code' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 sourceCodeRange
 
 	^Array with: (methodNode rangeForNode: messageNode ifAbsent: [ ^#() ])! !
 
-!TypeCheckingDragonMessageSendIssue class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!TypeCheckingMessageSendIssue class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 canNotDeduceReceiverTypeDueToDescription: aReasonDescription
 
 	^'Can not deduce receiver''s type because: ', aReasonDescription! !
 
-!TypeCheckingDragonError methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
-initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode notImplemented: aCollectionOfNotImplementedMethods
-
-	compiledMethod := aCompiledMethod.
-	messageNode := aMessageNode.
-	methodNode := aMethodNode.
-	notImplemented := aCollectionOfNotImplementedMethods! !
-
-!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
-notImplemented
-
-	^notImplemented copy! !
-
-!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
-notImplementedIncludesType: aType
-
-	^self notImplementedTypes includes: aType! !
-
-!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
-notImplementedSize
-
-	^notImplemented size! !
-
-!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
-notImplementedTypes
-
-	^notImplemented collect: [ :aNotImplementedMethod | aNotImplementedMethod actualClass ]! !
-
-!TypeCheckingDragonError methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
-problemDescription
-
-	^self selector identifierPrintString, ' not implemented in ', self notImplementedTypes asCommaStringAnd! !
-
-!TypeCheckingDragonError methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
-problemTypeIdentifierString
-
-	^'Error'! !
-
-!TypeCheckingDragonError methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
-isError
-
-	^true! !
-
-!TypeCheckingDragonError class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
-forNotImplemented: aCollectionOfNotImplementedMethods on: aCompiledMethod by: aMessageNode of: aMethodNode
-
-	^self new
-		initializeOn: aCompiledMethod
-		by: aMessageNode
-		of: aMethodNode
-		notImplemented: aCollectionOfNotImplementedMethods! !
-
-!TypeCheckingDragonIncompleteInformation methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingAlert methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode describedAs: aDescription
 
 	compiledMethod := aCompiledMethod.
@@ -8638,22 +8586,22 @@ initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode describedAs: aDes
 	methodNode := aMethodNode.
 	description := aDescription! !
 
-!TypeCheckingDragonIncompleteInformation methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!TypeCheckingAlert methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 problemDescription
 
 	^description! !
 
-!TypeCheckingDragonIncompleteInformation methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingAlert methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 problemTypeIdentifierString
 
 	^'Alert'! !
 
-!TypeCheckingDragonIncompleteInformation methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingAlert methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isAlert
 
 	^true! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingAlert class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessageNode of: aMethodNode
 
 	^self
@@ -8662,7 +8610,7 @@ canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessa
 		of: aMethodNode
 		describedAs: (self canNotDeduceReceiverTypeDueToDescription: aReasonDescription)! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingAlert class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 on: aCompiledMethod by: aMessageNode of: aMethodNode
 
 	^self
@@ -8671,7 +8619,7 @@ on: aCompiledMethod by: aMessageNode of: aMethodNode
 		of: aMethodNode
 		describedAs: self noTypesCollectedDescription! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingAlert class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 on: aCompiledMethod by: aMessageNode of: aMethodNode describedAs: aDescription
 
 	^self new
@@ -8680,12 +8628,64 @@ on: aCompiledMethod by: aMessageNode of: aMethodNode describedAs: aDescription
 		of: aMethodNode
 		describedAs: aDescription! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!TypeCheckingAlert class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 noTypesCollectedDescription
 
 	^'No type information on receiver collected'! !
 
-!TypeCheckingDragonWarning methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingError methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode notImplemented: aCollectionOfNotImplementedMethods
+
+	compiledMethod := aCompiledMethod.
+	messageNode := aMessageNode.
+	methodNode := aMethodNode.
+	notImplemented := aCollectionOfNotImplementedMethods! !
+
+!TypeCheckingError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+notImplemented
+
+	^notImplemented copy! !
+
+!TypeCheckingError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+notImplementedIncludesType: aType
+
+	^self notImplementedTypes includes: aType! !
+
+!TypeCheckingError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+notImplementedSize
+
+	^notImplemented size! !
+
+!TypeCheckingError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+notImplementedTypes
+
+	^notImplemented collect: [ :aNotImplementedMethod | aNotImplementedMethod actualClass ]! !
+
+!TypeCheckingError methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+problemDescription
+
+	^self selector identifierPrintString, ' not implemented in ', self notImplementedTypes asCommaStringAnd! !
+
+!TypeCheckingError methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+problemTypeIdentifierString
+
+	^'Error'! !
+
+!TypeCheckingError methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+isError
+
+	^true! !
+
+!TypeCheckingError class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+forNotImplemented: aCollectionOfNotImplementedMethods on: aCompiledMethod by: aMessageNode of: aMethodNode
+
+	^self new
+		initializeOn: aCompiledMethod
+		by: aMessageNode
+		of: aMethodNode
+		notImplemented: aCollectionOfNotImplementedMethods! !
+
+!TypeCheckingWarning methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode reason: aReasonDescription
 
 	compiledMethod := aCompiledMethod.
@@ -8693,22 +8693,22 @@ initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode reason: aReasonDe
 	methodNode := aMethodNode.
 	reason := aReasonDescription! !
 
-!TypeCheckingDragonWarning methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingWarning methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 problemDescription
 
 	^reason! !
 
-!TypeCheckingDragonWarning methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingWarning methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 problemTypeIdentifierString
 
 	^'Warning'! !
 
-!TypeCheckingDragonWarning methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingWarning methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isWarning
 
 	^true! !
 
-!TypeCheckingDragonWarning class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!TypeCheckingWarning class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessageNode of: aMethodNode
 
 	^self new
@@ -18075,7 +18075,7 @@ test06DifferentErrorsAreReported
 	self assert: (typeError notImplementedIncludesType: String).
 ! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test07ReceiverWithoutTypesGeneratesAnAlert
 
 	| typeCheckProblem |
@@ -18089,9 +18089,9 @@ test07ReceiverWithoutTypesGeneratesAnAlert
 
 			typeCheckProblem := typeChecker alertsDetect: [ :aTypeCheckWarning | aTypeCheckWarning receiver key = 'temp1' ] ifNone: [ self fail ].
 			self assert: #date equals: typeCheckProblem selector key.
-			self assert: TypeCheckingDragonIncompleteInformation noTypesCollectedDescription equals: typeCheckProblem problemDescription ]! !
+			self assert: TypeCheckingAlert noTypesCollectedDescription equals: typeCheckProblem problemDescription ]! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test08GivesAWarningWhenReceiversTypeHasAnError
 
 	| methodToCheck typeChecker typeWarning |
@@ -18107,11 +18107,11 @@ test08GivesAWarningWhenReceiversTypeHasAnError
 	self assert: typeWarning receiver isMessageNode.
 	self assert: #first equals: typeWarning selector key.
 	self
-		assert: (TypeCheckingDragonWarning canNotDeduceReceiverTypeDueToDescription: (
+		assert: (TypeCheckingWarning canNotDeduceReceiverTypeDueToDescription: (
 			IncompleteTypeInfoError missingImplementationDescriptionOf: (MethodReference class: SmallInteger selector: #date)))
 		equals: typeWarning problemDescription! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test09WhenMethodHasNoReturnTypesAnAlertIsAdded
 
 	| methodToCheck typeChecker typeCheckProblem |
@@ -18129,7 +18129,7 @@ test09WhenMethodHasNoReturnTypesAnAlertIsAdded
 	self assert: typeCheckProblem receiver isMessageNode.
 	self assert: #printString equals: typeCheckProblem selector key.
 	self
-		assert: (TypeCheckingDragonIncompleteInformation canNotDeduceReceiverTypeDueToDescription: (
+		assert: (TypeCheckingAlert canNotDeduceReceiverTypeDueToDescription: (
 			(IncompleteTypeInfoWarning noReturnTypesDescriptionOf: methodToCheck asMethodReference)))
 		equals: typeCheckProblem problemDescription! !
 
@@ -18438,7 +18438,7 @@ test04MethodWithMessageNotUnderstoodByReceiverGeneratesError
 		self assert: error selector key equals: #not.
 		self assert: error notImplementedTypes includes: String ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test05MethodWithTypeErrorOnMessageReceiverGeneratesAWarning
 
 	self typeCheckWithSelector: #methodWithMessageNestedNotUnderstoodOnReceiver andAssert: [ :typeChecker :methodChecked | | warning |
@@ -18448,7 +18448,7 @@ test05MethodWithTypeErrorOnMessageReceiverGeneratesAWarning
 		warning := typeChecker warnings anyOne.
 		self
 			assert: warning problemDescription
-			equals: (TypeCheckingDragonWarning canNotDeduceReceiverTypeDueToDescription: '#not not implemented in String').
+			equals: (TypeCheckingWarning canNotDeduceReceiverTypeDueToDescription: '#not not implemented in String').
 		self assert: warning compiledMethod equals: methodChecked.
 		self assert: warning selector key equals: #not ]! !
 
@@ -18464,7 +18464,7 @@ test06MethodWithManyTypeErrorsOnMessageGeneratesAnErrorAndAWarning
 		self assert: warning receiver selector key equals: #not.
 		self assert: warning selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
 
 	self typeCheckWithSelector: #methodWithReceiverWithNoTypes andAssert: [ :typeChecker :methodChecked | | alert |
@@ -18472,7 +18472,7 @@ test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
 		alert := typeChecker alerts anyOne.
 		self
 			assert: alert problemDescription
-			equals: TypeCheckingDragonIncompleteInformation noTypesCollectedDescription.
+			equals: TypeCheckingAlert noTypesCollectedDescription.
 		self assert: alert compiledMethod equals: methodChecked.
 		self assert: alert receiver key equals: 'nilVariableWithNoType'.
 		self assert: alert selector key equals: #size ]! !
@@ -18515,7 +18515,7 @@ test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAnAlert
 		self assert: alert receiver selector key equals: #methodSumsNumber:anotherNumber:.
 		self assert: alert selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
 
 	self performMethodWithSelector: #methodWithCollectionWithNoTypeError typeCheckAndAssert: [ :typeChecker :methodChecked | | alert |
@@ -18523,7 +18523,7 @@ test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
 		alert := typeChecker alerts anyOne.
 		self
 			assert: alert problemDescription
-			equals: TypeCheckingDragonIncompleteInformation noTypesCollectedDescription.
+			equals: TypeCheckingAlert noTypesCollectedDescription.
 		self assert: alert receiver key equals: 'item'.
 		self assert: alert selector key equals: #factorial ]! !
 
