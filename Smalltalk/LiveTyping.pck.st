@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:18 pm'!
-'Description Add test for a message sent to a block argument generating an alert'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:22 pm'!
+'Description Add test for a message a variable with many types does not understand generating an error naming each type'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10068,6 +10068,17 @@ methodWithReceiverWithNoTypes
 
 	nilVariableWithNoType size! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+methodWithVariableWithManyTypes
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	v1 factorial! !
+
 !TypeCheckingResultWindow methodsFor: 'menu building' stamp: 'HAW 18/Jul/2019, 3:41:43 am (UTC)'!
 messageListMenu
 
@@ -19722,6 +19733,21 @@ test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
 			equals: TypeCheckingDragonIncompleteInformation problemDescription.
 		self assert: alert receiver key equals: 'item'.
 		self assert: alert selector key equals: #factorial ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+test12MethodWithVariableWithManyTypesGeneratesAnErrorNamingEachUnsupportedType
+
+	self performMethodWithSelector: #methodWithVariableWithManyTypes typeCheckAndAssert: [ :typeChecker :methodChecked | | error |
+		self assert: typeChecker issues size equals: 1.
+		error := typeChecker errors anyOne.
+		self assert: error receiver key equals: 'v1'.
+		self assert: error selector key equals: #factorial.
+		self
+			assert: error problemDescription
+			equals: '#factorial not implemented in OrderedCollection and String'.
+		self assert: error notImplementedTypes size equals: 2.
+		self assert: error notImplementedTypes includes: String.
+		self assert: error notImplementedTypes includes: OrderedCollection ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
