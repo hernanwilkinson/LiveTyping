@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:49:05 pm'!
-'Description Add test for detecting an error evaluating the none block when there is none'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:49:09 pm'!
+'Description Add test for the alerts of many methods collecting the ones of each'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19913,6 +19913,15 @@ test08ErrorsDetectIfNoneValuesIfNoneWhenNoErrorFound
 	typeChecker := self typeCheckerForAll: #(#methodWithoutTypeErrors).
 
 	self assert: (typeChecker errorsDetect: [ :anError | true ] ifNone: [ #none ]) equals: #none! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test09AlertsCollectsAllTypeCheckersAlerts
+
+	| typeChecker |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithReceiverWithNoTypes).
+
+	self assert: typeChecker alerts notEmpty! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
