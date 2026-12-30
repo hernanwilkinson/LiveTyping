@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:38:16 pm'!
-'Description Add failing test for the issue of a message send knowing the source code range of the message'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:05 pm'!
+'Description Keep in the issues of a message send the method node, to answer the source code range of the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -58,7 +58,7 @@ ContextAppliersMethodVisitor class
 
 !classDefinition: #TypeCheckerDragonMethodVisitor category: #'LiveTyping-TypeCheckingDragon'!
 ParseNodeContextAdaptedVisitor subclass: #TypeCheckerDragonMethodVisitor
-	instanceVariableNames: 'compiledMethod issues'
+	instanceVariableNames: 'compiledMethod methodNode issues'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon'!
@@ -1018,7 +1018,7 @@ MethodNotAnnotatingTypesIssue class
 
 !classDefinition: #TypeCheckingDragonMessageSendIssue category: #'LiveTyping-TypeCheckingDragon'!
 TypeCheckingDragonIssue subclass: #TypeCheckingDragonMessageSendIssue
-	instanceVariableNames: 'messageNode'
+	instanceVariableNames: 'messageNode methodNode'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon'!
@@ -2263,17 +2263,18 @@ for: aCompiledMethod with: aMethodNode on: aParseNode within: aContextNode addin
 		within: aContextNode
 		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
 
-!TypeCheckerDragonMethodVisitor methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!TypeCheckerDragonMethodVisitor methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 initializeFor: aCompiledMethod collectingIssuesInto: aCollectionOfIssues
 
 	compiledMethod := aCompiledMethod.
+	methodNode := aCompiledMethod methodNode.
 	issues := aCollectionOfIssues.
 	contextApplier := GeneralContextApplier new! !
 
-!TypeCheckerDragonMethodVisitor methodsFor: 'evaluating' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!TypeCheckerDragonMethodVisitor methodsFor: 'evaluating' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 value
 
-	self visitMethodNode: compiledMethod methodNode! !
+	self visitMethodNode: methodNode! !
 
 !TypeCheckerDragonMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 visitMessageNode: aMessageNode
@@ -2288,7 +2289,7 @@ visitMessageNodeInCascade: aMessageNode
 	self typeCheck: aMessageNode.
 	super visitMessageNodeInCascade: aMessageNode! !
 
-!TypeCheckerDragonMethodVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!TypeCheckerDragonMethodVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
 
 	| implementorsFinder |
@@ -2301,9 +2302,10 @@ checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
 		issues add: (TypeCheckingDragonError
 			forNotImplemented: implementorsFinder notImplemented
 			on: compiledMethod
-			by: aMessageNode) ]! !
+			by: aMessageNode
+			of: methodNode) ]! !
 
-!TypeCheckerDragonMethodVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckerDragonMethodVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 typeCheck: aMessageNode
 
 	| incompleteTypeInfoReasons receiverLiveType |
@@ -2316,24 +2318,27 @@ typeCheck: aMessageNode
 
 	incompleteTypeInfoReasons do: [ :aReason | aReason addTo: self node: aMessageNode ].
 	(receiverLiveType classes isEmpty and: [ incompleteTypeInfoReasons isEmpty ])
-		ifTrue: [ issues add: (TypeCheckingDragonIncompleteInformation on: compiledMethod by: aMessageNode) ]
+		ifTrue: [
+			issues add: (TypeCheckingDragonIncompleteInformation on: compiledMethod by: aMessageNode of: methodNode) ]
 		ifFalse: [ self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType ]! !
 
-!TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 addProblem: anIncompleteTypeInfo node: aMessageNode
 
 	issues add: (TypeCheckingDragonIncompleteInformation
 		canNotDeduceReceiverTypeDueTo: anIncompleteTypeInfo reasonDescription
 		on: compiledMethod
-		by: aMessageNode)! !
+		by: aMessageNode
+		of: methodNode)! !
 
-!TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 addWarning: anIncompleteTypeInfo node: aMessageNode
 
 	issues add: (TypeCheckingDragonWarning
 		canNotDeduceReceiverTypeDueTo: anIncompleteTypeInfo reasonDescription
 		on: compiledMethod
-		by: aMessageNode)! !
+		by: aMessageNode
+		of: methodNode)! !
 
 !TypeCheckerDragonMethodVisitor class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 for: aCompiledMethod collectingIssuesInto: aCollectionOfIssues
@@ -10139,16 +10144,22 @@ selector
 
 	^messageNode selector! !
 
+!TypeCheckingDragonMessageSendIssue methodsFor: 'source code' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+sourceCodeRange
+
+	^Array with: (methodNode rangeForNode: messageNode ifAbsent: [ ^#() ])! !
+
 !TypeCheckingDragonMessageSendIssue class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 canNotDeduceReceiverTypeDueToDescription: aReasonDescription
 
 	^'Can not deduce receiver''s type because: ', aReasonDescription! !
 
-!TypeCheckingDragonError methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
-initializeOn: aCompiledMethod by: aMessageNode notImplemented: aCollectionOfNotImplementedMethods
+!TypeCheckingDragonError methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode notImplemented: aCollectionOfNotImplementedMethods
 
 	compiledMethod := aCompiledMethod.
 	messageNode := aMessageNode.
+	methodNode := aMethodNode.
 	notImplemented := aCollectionOfNotImplementedMethods! !
 
 !TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
@@ -10166,19 +10177,21 @@ isError
 
 	^true! !
 
-!TypeCheckingDragonError class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
-forNotImplemented: aCollectionOfNotImplementedMethods on: aCompiledMethod by: aMessageNode
+!TypeCheckingDragonError class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+forNotImplemented: aCollectionOfNotImplementedMethods on: aCompiledMethod by: aMessageNode of: aMethodNode
 
 	^self new
 		initializeOn: aCompiledMethod
 		by: aMessageNode
+		of: aMethodNode
 		notImplemented: aCollectionOfNotImplementedMethods! !
 
-!TypeCheckingDragonIncompleteInformation methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
-initializeOn: aCompiledMethod by: aMessageNode describedAs: aDescription
+!TypeCheckingDragonIncompleteInformation methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode describedAs: aDescription
 
 	compiledMethod := aCompiledMethod.
 	messageNode := aMessageNode.
+	methodNode := aMethodNode.
 	description := aDescription! !
 
 !TypeCheckingDragonIncompleteInformation methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
@@ -10191,34 +10204,44 @@ isAlert
 
 	^true! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
-canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessageNode
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessageNode of: aMethodNode
 
 	^self
 		on: aCompiledMethod
 		by: aMessageNode
+		of: aMethodNode
 		describedAs: (self canNotDeduceReceiverTypeDueToDescription: aReasonDescription)! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
-on: aCompiledMethod by: aMessageNode
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+on: aCompiledMethod by: aMessageNode of: aMethodNode
 
-	^self on: aCompiledMethod by: aMessageNode describedAs: self noTypesCollectedDescription! !
+	^self
+		on: aCompiledMethod
+		by: aMessageNode
+		of: aMethodNode
+		describedAs: self noTypesCollectedDescription! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
-on: aCompiledMethod by: aMessageNode describedAs: aDescription
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+on: aCompiledMethod by: aMessageNode of: aMethodNode describedAs: aDescription
 
-	^self new initializeOn: aCompiledMethod by: aMessageNode describedAs: aDescription! !
+	^self new
+		initializeOn: aCompiledMethod
+		by: aMessageNode
+		of: aMethodNode
+		describedAs: aDescription! !
 
 !TypeCheckingDragonIncompleteInformation class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 noTypesCollectedDescription
 
 	^'No type information on receiver collected'! !
 
-!TypeCheckingDragonWarning methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
-initializeOn: aCompiledMethod by: aMessageNode reason: aReasonDescription
+!TypeCheckingDragonWarning methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode reason: aReasonDescription
 
 	compiledMethod := aCompiledMethod.
 	messageNode := aMessageNode.
+	methodNode := aMethodNode.
 	reason := aReasonDescription! !
 
 !TypeCheckingDragonWarning methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
@@ -10231,12 +10254,13 @@ isWarning
 
 	^true! !
 
-!TypeCheckingDragonWarning class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
-canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessageNode
+!TypeCheckingDragonWarning class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessageNode of: aMethodNode
 
 	^self new
 		initializeOn: aCompiledMethod
 		by: aMessageNode
+		of: aMethodNode
 		reason: (self canNotDeduceReceiverTypeDueToDescription: aReasonDescription)! !
 
 !ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
