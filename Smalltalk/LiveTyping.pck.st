@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:57:51 pm'!
-'Description Add test for a class comparison with a return in its ifTrue: rejecting the class in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:00 pm'!
+'Description Add test for a class comparison with a return in its ifFalse: casting to the class in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7182,6 +7182,17 @@ isIsMessageWithReturnOnIfTrue
 	v1 + 1! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+typeCastWithReturnOnIfFalse
+
+	| v1 |
+
+	v1 := 'hello'.
+	v1 := 1.
+
+	v1 class = SmallInteger ifFalse: [ ^self ].
+	v1 + 1! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 typeCastWithReturnOnIfTrue
 
 	| v1 |
@@ -14257,6 +14268,17 @@ test54TypeCastWithReturnOnIfTrueRejectsTypeInNextStatements
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+test55TypeCastWithReturnOnIfFalseCastsTypeInNextStatements
+
+	self
+		withMessageName: #typeCastWithReturnOnIfFalse
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + 1'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
