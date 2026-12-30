@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:56 pm'!
-'Description Display the issue of a method not annotating types as an alert'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:00 pm'!
+'Description Add failing test for the errors and the warnings of a method being listed as method references'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20445,6 +20445,15 @@ test32IssueOfAMethodNotAnnotatingTypesIsDisplayedAsAnAlert
 	issue := MethodNotAnnotatingTypesIssue for: TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping.
 
 	self assert: issue displayStringOrText equals: 'Alert: Method is not annotating types'! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+test33ErrorsAndWarningsAreListedAsMethodReferences
+
+	self typeCheckWithSelector: #methodWithMessageNestedNotUnderstoodOnReceiver andAssert: [ :typeChecker :methodChecked | | listed |
+		listed := typeChecker errorsAndWarningsAsMethodReferencesWithAlerts: false.
+		self
+			assert: (listed collect: [ :aMethodReference | aMethodReference displayStringOrText ]) asArray
+			equals: #('Error: #not not implemented in String' 'Warning: Can not deduce receiver''s type because: #not not implemented in String') ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
