@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:42 pm'!
-'Description Add failing test for an alert being displayed with its kind and its description'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:47 pm'!
+'Description Display an alert with its kind and its description'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10223,6 +10223,11 @@ initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode describedAs: aDes
 problemDescription
 
 	^description! !
+
+!TypeCheckingDragonIncompleteInformation methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+problemTypeIdentifierString
+
+	^'Alert'! !
 
 !TypeCheckingDragonIncompleteInformation methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isAlert
