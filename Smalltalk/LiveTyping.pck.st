@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:49 pm'!
-'Description Add test for a conjunction that is the condition of an if casting in its block and in the one of the if'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:03 pm'!
+'Description Extract the return types a message send has for a collection of receiver types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20290,33 +20290,47 @@ receiverTypesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoR
 
 	^self receiverOrCascadeReceiver typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier ! !
 
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:14:58 pm (UTC)'!
+returnTypesWhenSentToAll: aCollectionOfReceiverTypes addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| sentSelector |
+
+	sentSelector := self selectorSymbol.
+
+	^aCollectionOfReceiverTypes
+		inject: Set new
+		into: [ :messageReturnTypes :aReceiverType |
+			(aReceiverType lookupSelector: sentSelector)
+				ifNil: [
+					aCollectionOfReasons add: (IncompleteTypeInfoError dueToMissingImplementationOf:
+						(MethodReference class: aReceiverType selector: sentSelector)) ]
+				ifNotNil: [ :implementor | | returnTypes |
+					returnTypes := implementor returnTypes.
+					returnTypes isEmpty
+						ifTrue: [
+							aCollectionOfReasons add:
+								(IncompleteTypeInfoWarning dueToNoReturnTypeOf: implementor methodReference) ]
+						ifFalse: [
+							messageReturnTypes addAll:
+								(returnTypes collect: [ :aType | aType asTypeFor: aReceiverType ]) ] ].
+			messageReturnTypes ]! !
+
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 21/Aug/2019, 5:19:01 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 
 	^self typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: NoTypeCastApplier new! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 22/Aug/2019, 1:29:58 am (UTC)'!
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:14:58 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
 
-	| types sentSelector receiverTypes  |
+	| receiverTypes |
 
-	sentSelector := self selectorSymbol.
-	receiverTypes := aTypeCastApplier receiverTypesFor: self in: aCompiledMethod addingIncompleteTypeInfoTo:  incompleteTypeInfoReasons.
+	receiverTypes := aTypeCastApplier
+		receiverTypesFor: self
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
 
-	types := receiverTypes
-		inject: Set new
-		into: [ :messageReturnTypes :aReceiverType |
-			(aReceiverType lookupSelector: sentSelector)
-				ifNil: [ incompleteTypeInfoReasons add: (
-					IncompleteTypeInfoError dueToMissingImplementationOf: (MethodReference class: aReceiverType selector: sentSelector)) ]
-				ifNotNil: [ :implementor | | returnTypes |
-					returnTypes := implementor returnTypes.
-					returnTypes isEmpty
-						ifTrue: [ incompleteTypeInfoReasons add: (IncompleteTypeInfoWarning dueToNoReturnTypeOf: implementor methodReference) ]
-						ifFalse: [ messageReturnTypes addAll: (returnTypes collect: [ :aType | aType asTypeFor: aReceiverType])]].
-			messageReturnTypes ].
-
-	^types! !
+	^self returnTypesWhenSentToAll: receiverTypes addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
 
 !ReturnNode methodsFor: '*LiveTyping' stamp: 'HAW 27/Nov/2018, 8:56:18 am (UTC)'!
 identifierPrintString
