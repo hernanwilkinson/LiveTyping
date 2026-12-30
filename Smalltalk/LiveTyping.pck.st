@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:05 pm'!
-'Description Give the block of a disjunction the context of the conditions before it rejected'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:16 pm'!
+'Description Add test for the block of a conjunction being in the context of an is message before it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7284,6 +7284,16 @@ typeCastWithReturnOnIfTrue
 	v1 first! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'blocks of disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+conjunctionWithIsTypeMessage
+
+	| v1 |
+
+	v1 := 1.
+	v1 := 'hello'.
+
+	^v1 isString and: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'blocks of disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
 conjunctionWithNotNil
 
 	| v1 |
@@ -14466,6 +14476,17 @@ test62BlockOfDisjunctionIsInTheContextOfTheConditionBeforeItRejected
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'blocks of disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+test63BlockOfConjunctionIsInTheContextOfAnIsTypeMessageBeforeIt
+
+	self
+		withMessageName: #conjunctionWithIsTypeMessage
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
