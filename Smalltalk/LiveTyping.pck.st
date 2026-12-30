@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:40:35 pm'!
-'Description Add test for a message sent to the result of one not understood generating an error and a warning'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:40:47 pm'!
+'Description Add failing test for a message whose receiver has no types generating an alert'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1028,7 +1028,7 @@ TypeCheckingDragonWarning class
 
 !classDefinition: #TypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
 Object subclass: #TypeCheckerDragonTestMethods
-	instanceVariableNames: ''
+	instanceVariableNames: 'nilVariableWithNoType'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon-Tests'!
@@ -9968,6 +9968,11 @@ methodWithPrimitive
 
 	<primitive: 111>
 	'false' not! !
+
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+methodWithReceiverWithNoTypes
+
+	nilVariableWithNoType size! !
 
 !TypeCheckingResultWindow methodsFor: 'menu building' stamp: 'HAW 18/Jul/2019, 3:41:43 am (UTC)'!
 messageListMenu
@@ -19546,6 +19551,19 @@ test06MethodWithManyTypeErrorsOnMessageGeneratesAnErrorAndAWarning
 		self assert: warning receiver receiver key equals: 'false'.
 		self assert: warning receiver selector key equals: #not.
 		self assert: warning selector key equals: #factorial ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
+
+	self typeCheckWithSelector: #methodWithReceiverWithNoTypes andAssert: [ :typeChecker :methodChecked | | alert |
+		self assert: typeChecker issues size equals: 1.
+		alert := typeChecker alerts anyOne.
+		self
+			assert: alert problemDescription
+			equals: TypeCheckingDragonIncompleteInformation problemDescription.
+		self assert: alert compiledMethod equals: methodChecked.
+		self assert: alert receiver key equals: 'nilVariableWithNoType'.
+		self assert: alert selector key equals: #size ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 setUp
