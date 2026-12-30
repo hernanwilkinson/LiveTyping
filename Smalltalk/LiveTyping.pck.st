@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:58:44 pm'!
-'Description Give a variable under a conjunction the classes all its conditions cast it to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:59:46 pm'!
+'Description Add test for a negated conjunction keeping the types any of its conditions leaves'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6991,6 +6991,17 @@ conjunctionCastDifferentTypes
 
 	(v1 isCollection and: [ v1 class = String ]) ifTrue: [ v1 isEmpty ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+conjunctionNegated
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'some string'.
+	v1 := Array new.
+
+	(v1 class = OrderedCollection and: [ v1 isString ]) not ifTrue: [ v1 isEmpty ]! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 disjunctionCastDifferentTypes
 
@@ -13930,6 +13941,19 @@ test45ConjunctionOnDifferentTypesCollectsThemAndRejectsRemaining
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+test46NegatedConjunctionAllowsAllPreviousTypes
+
+	self
+		withMessageName: #conjunctionNegated
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 3.
+			self assert: types includes: Array.
+			self assert: types includes: String.
+			self assert: types includes: OrderedCollection ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
