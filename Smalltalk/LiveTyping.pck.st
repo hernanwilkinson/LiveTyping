@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:41:48 am'!
-'Description Keep the type of a class comparison in its own context applier'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:22 am'!
+'Description Add failing test for isKindOf: casting a variable to the kinds of the class and rejecting them'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6344,6 +6344,16 @@ typeCastLiteralEqualsToObjectIfTrue
 	v1 := 5.
 
 	5 == v1 ifTrue: [ v1 + 10 ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'is kind of context' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+isKindOfCastForChildType
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+
+	(v1 isKindOf: String) ifTrue: [ v1 first ] ifFalse: [ v1 isEmpty ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12899,6 +12909,24 @@ test23LiteralDistinctToObjectCastCorrectlyBothBranches
 			self assert: types includes: SmallInteger.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isKindOf context' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+test25IsKindOfForChildTypesFixesType
+
+	self
+		withMessageName: #isKindOfCastForChildType
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 first. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String ].
+	self
+		withMessageName: #isKindOfCastForChildType
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: OrderedCollection ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
