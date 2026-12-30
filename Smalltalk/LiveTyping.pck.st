@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:03 pm'!
-'Description Extract the return types a message send has for a collection of receiver types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:15 pm'!
+'Description Add failing test for a message send being typed with the type its receiver has in the context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7347,6 +7347,16 @@ manyDisjunctionWithIsNil
 
 	^v1 isNil or: [ v2 isNil ] or: [ v1 + v2 > 2 ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
+messageSendToCastedVariable
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 ifNotNil: [ v1 yourself ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -14557,6 +14567,17 @@ test66ConjunctionThatIsTheConditionOfAnIfCastsInItsBlockAndInTheOneOfTheIf
 			asserting: [ :types |
 				self assert: types size equals: 1.
 				self assert: types includes: SmallInteger ] ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
+test67MessageSendIsTypedWithTheTypeItsReceiverHasInTheContext
+
+	self
+		withMessageName: #messageSendToCastedVariable
+		calculateTypesOfNode: '{v1 yourself}'
+		withinBlockWithCode: '[ v1 yourself. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
