@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:44:35 am'!
-'Description Add failing test for an is message casting a variable to the classes that answer true to it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:44:48 am'!
+'Description Cast a variable to the classes that answer true to the is message it is sent'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -512,6 +512,16 @@ CastingRejectingContextApplier subclass: #IsKindOfTypeContextApplier
 	category: 'LiveTyping-ContextAppliers'!
 !classDefinition: 'IsKindOfTypeContextApplier class' category: #'LiveTyping-ContextAppliers'!
 IsKindOfTypeContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #IsTypeMessageContextApplier category: #'LiveTyping-ContextAppliers'!
+CastingRejectingContextApplier subclass: #IsTypeMessageContextApplier
+	instanceVariableNames: 'messageSelector'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'IsTypeMessageContextApplier class' category: #'LiveTyping-ContextAppliers'!
+IsTypeMessageContextApplier class
 	instanceVariableNames: ''!
 
 !classDefinition: #EqualsToLiteralContextApplier category: #'LiveTyping-ContextAppliers'!
@@ -1402,6 +1412,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !IsKindOfTypeContextApplier commentStamp: '<historical>'!
 I am the context of a block guarded by asking an object whether it is a kind of a class, as in: (anObject isKindOf: Collection) ifTrue: [ ... ]. Casting keeps the types the object had that are that class or inherit from it, and rejecting takes them away.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!IsTypeMessageContextApplier commentStamp: '<historical>'!
+I am the context of a block guarded by a message whose name begins with is, as in: anObject isString ifTrue: [ ... ]. I look at how each type the object had answers that message: casting keeps the types that can answer true and rejecting the ones that can answer false. When no type the object had can answer true, the object is cast to the classes whose method answers true.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -5753,7 +5768,16 @@ contextFor: aCondition whenComparingLiteralWithObjectWithBlockRejecting: aBlockI
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting
+
+	^IsTypeMessageContextApplier
+		with: aCondition selectorSymbol
+		on: aCondition receiver
+		isRejecting: aBlockIsRejecting
+		withPreviousContext: self! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -5787,6 +5811,9 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 			on: aCondition receiver
 			shouldFilterType: aBlockIsRejecting
 			withPreviousContext: self ].
+
+	aCondition isIsTypeMessage ifTrue: [
+		^self contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting ].
 
 	^self! !
 
@@ -5975,6 +6002,54 @@ to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviou
 		initializeToApply: aType
 		on: anObjectToCast
 		shouldFilterType: aTypeShouldBeFiltered
+		withPreviousContext: aContextApplier! !
+
+!IsTypeMessageContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+initializeWith: aMessageSelector on: anObjectToCast isRejecting: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	messageSelector := aMessageSelector.
+	objectToApply := anObjectToCast.
+	shouldFilter := aTypeShouldBeFiltered.
+	previousContext := aContextApplier! !
+
+!IsTypeMessageContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+shouldApplyTo: aParseNode
+
+	^aParseNode isVariableNode and: [ objectToApply = aParseNode ]! !
+
+!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+implementorsReturningTrue
+
+	^((Smalltalk allImplementorsOf: messageSelector)
+		select: [ :aMethodReference | aMethodReference compiledMethod isReturnSpecialTrue ])
+		collect: [ :aMethodReference | aMethodReference actualClass ]! !
+
+!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isAnsweredTrueBy: aClass
+
+	^(aClass canUnderstand: messageSelector)
+		and: [ (aClass lookupSelector: messageSelector) isReturnSpecialTrue ]! !
+
+!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| originalLiveType castedClasses |
+
+	originalLiveType := self
+		previousLiveTypeFor: aParseNode
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons.
+	castedClasses := originalLiveType classes select: [ :aClass | self isAnsweredTrueBy: aClass ].
+
+	^LiveType for: (castedClasses ifEmpty: [ self implementorsReturningTrue ])! !
+
+!IsTypeMessageContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+with: aMessageSelector on: anObjectToCast isRejecting: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	^self new
+		initializeWith: aMessageSelector
+		on: anObjectToCast
+		isRejecting: aTypeShouldBeFiltered
 		withPreviousContext: aContextApplier! !
 
 !EqualsToLiteralContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
@@ -18606,6 +18681,11 @@ isIsKindOfWithLiteralBehavior
 isIsNil
 
 	^self selectorSymbol = #isNil! !
+
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isIsTypeMessage
+
+	^self selectorSymbol beginsWith: 'is'! !
 
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 isLiteralComparedToObject
