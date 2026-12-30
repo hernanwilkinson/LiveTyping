@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:25 pm'!
-'Description Type a message send with the type its receiver has in the context'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:43 pm'!
+'Description Remove from the casting contexts the special case for the class of a variable'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6076,37 +6076,23 @@ liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollect
 
 	self subclassResponsibility! !
 
-!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 3:17:12 pm (UTC)'!
-isParseNodeClassMessageSend: aParseNode
-
-	^aParseNode isMessageNode
-		and: [ aParseNode isClassMessageSend ]
-		and: [ self shouldApplyTo: aParseNode receiver ]! !
-
 !CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 previous
 
 	^previousContext! !
 
-!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 6:16:42 pm (UTC)'!
 shouldApplyTo: aParseNode
 
-	^(aParseNode isVariableNode and: [ objectToApply evaluatesToSameObjectAs: aParseNode ])
-		or: [ self isParseNodeClassMessageSend: aParseNode ]! !
+	^aParseNode isVariableNode and: [ objectToApply evaluatesToSameObjectAs: aParseNode ]! !
 
 !CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 shouldFilter
 
 	^shouldFilter! !
 
-!CastingRejectingContextApplier methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 3:17:12 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 6:16:42 pm (UTC)'!
 liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
-
-	(self isParseNodeClassMessageSend: aParseNode) ifTrue: [
-		^self
-			liveTypeOfClassOf: aParseNode receiver
-			in: aCompiledMethod
-			addingIncompleteTypeInfoTo: aCollectionOfReasons ].
 
 	(self shouldApplyTo: aParseNode) ifFalse: [
 		^self
@@ -6130,18 +6116,6 @@ liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollect
 liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	self subclassResponsibility! !
-
-!CastingRejectingContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:17:12 pm (UTC)'!
-liveTypeOfClassOf: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
-
-	| liveType |
-
-	liveType := self
-		liveTypeFor: aParseNode
-		in: aCompiledMethod
-		addingIncompleteTypeInfoTo: aCollectionOfReasons.
-
-	^LiveType for: (liveType classes collect: [ :aClass | ClassType new asTypeFor: aClass ])! !
 
 !CastingRejectingContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
