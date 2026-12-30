@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:34 pm'!
-'Description Answer a copy of the methods to check'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:38 pm'!
+'Description Add failing test for each method being announced once it is type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17795,6 +17795,19 @@ test21ChangingTheMethodsToCheckAnsweredDoesNotChangeTheTypeChecker
 	self
 		assert: typeChecker methodsToCheck asArray
 		equals: { (ManyMethodsTypeCheckerTestMethods >> #methodWithTypeError) asMethodReference }! !
+
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:28:00 pm (UTC)'!
+test22EachMethodIsAnnouncedOnceItIsTypeChecked
+
+	| typeChecker announced |
+
+	announced := OrderedCollection new.
+	typeChecker := ManyMethodsTypeChecker forAll: (self methodsWithSelectors: #(#methodWithTypeError #methodWithoutTypeErrors)).
+	typeChecker when: #changed: send: #add: to: announced.
+
+	typeChecker value.
+
+	self assert: announced asArray equals: typeChecker methodsToCheck asArray! !
 
 !MethodTypeCheckerIssuesTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
