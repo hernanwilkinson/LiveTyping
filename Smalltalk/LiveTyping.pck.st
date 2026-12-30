@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:46 am'!
-'Description Add failing test for isKindOf: casting and rejecting the class of the variable too'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:56 am'!
+'Description Cast and reject the class of a variable asked to be a kind of a class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5925,9 +5925,17 @@ initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFilt
 	previousContext := aContextApplier! !
 
 !IsKindOfTypeContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+isParseNodeClassMessageSend: aParseNode
+
+	^aParseNode isMessageNode
+		and: [ aParseNode isClassMessageSend ]
+		and: [ self shouldApplyTo: aParseNode receiver ]! !
+
+!IsKindOfTypeContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 shouldApplyTo: aParseNode
 
-	^aParseNode isVariableNode and: [ objectToApply = aParseNode ]! !
+	^(aParseNode isVariableNode and: [ objectToApply = aParseNode ])
+		or: [ self isParseNodeClassMessageSend: aParseNode ]! !
 
 !IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
@@ -5939,7 +5947,7 @@ liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInf
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
 
-	^LiveType for: (originalLiveType classes select: [ :aClass | aClass includesBehavior: type ])! !
+	^LiveType for: (originalLiveType classes select: [ :aClass | aClass includesBehavior: (self typeFor: aParseNode) ])! !
 
 !IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
@@ -5951,7 +5959,14 @@ liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeI
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
 
-	^LiveType for: (originalLiveType classes reject: [ :aClass | aClass includesBehavior: type ])! !
+	^LiveType for: (originalLiveType classes reject: [ :aClass | aClass includesBehavior: (self typeFor: aParseNode) ])! !
+
+!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+typeFor: aParseNode
+
+	^(self isParseNodeClassMessageSend: aParseNode)
+		ifTrue: [ type class ]
+		ifFalse: [ type ]! !
 
 !IsKindOfTypeContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
