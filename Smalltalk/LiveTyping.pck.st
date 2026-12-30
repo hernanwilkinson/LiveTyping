@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:24 pm'!
-'Description Follow a cascade with the context its messages leave'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:35 pm'!
+'Description Add failing test for an ifNotNil: that returns in a cascade casting to nil in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7245,6 +7245,17 @@ ifNilMessageWithoutReturn
 
 	v1 ifNil: [ self someMessage ].
 	v1 + 1! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 6:46:48 pm (UTC)'!
+ifNotNilMessageWithReturnInCascade
+
+	| v1 |
+
+	v1 := 1.
+	v1 := nil.
+
+	v1 printString; ifNotNil: [ ^self ].
+	v1 isNil! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 isIsMessageWithReturnInOneBranch
@@ -14599,6 +14610,17 @@ test73IfNilWithReturnInACascadeRejectsNilInNextStatements
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 6:46:48 pm (UTC)'!
+test74IfNotNilWithReturnInACascadeCastsToNilInNextStatements
+
+	self
+		withMessageName: #ifNotNilMessageWithReturnInCascade
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 isNil'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: UndefinedObject ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'blocks of disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
 test61BlockOfConjunctionIsInTheContextOfTheConditionBeforeIt
