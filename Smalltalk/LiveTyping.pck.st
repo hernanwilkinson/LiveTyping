@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:11:11 pm'!
-'Description Answer whether a type checker has errors or warnings'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:14:07 pm'!
+'Description Add failing test for an argument of ifNotNil: that is not a block being type checked with nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10260,6 +10260,16 @@ methodWithCollectionWithNoTypeError
 	collection := OrderedCollection with: 1.
 	collection do: [ :item | item factorial ]! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
+methodWithIfNotNilWithoutBlock
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 ifNotNil: v1 + 1! !
+
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 methodWithManyMessageNotUnderstood
 
@@ -20243,6 +20253,15 @@ test23IfNotNilInACascadeIsTypeCheckedRejectingNil
 		performMethodWithClass: TypesWithContextAppliersTestMethods
 		andSelector: #ifNotNilMessageInCascade
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
+test24ArgumentOfIfNotNilThatIsNotABlockIsTypeCheckedWithNil
+
+	self performMethodWithSelector: #methodWithIfNotNilWithoutBlock typeCheckAndAssert: [ :typeChecker :methodChecked |
+		self assert: typeChecker errors size equals: 1.
+		self
+			assert: typeChecker errors anyOne problemDescription
+			equals: '#+ not implemented in UndefinedObject' ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
