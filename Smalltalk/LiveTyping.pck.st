@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:12:56 pm'!
-'Description Add failing test for the block of a disjunction being in the context of the condition before it rejected'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:05 pm'!
+'Description Give the block of a disjunction the context of the conditions before it rejected'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5867,7 +5867,8 @@ contextFor: aMessageNode visiting: aBlockNode
 
 	aMessageNode isIfNil ifTrue: [ ^self buildContextForIfNilMessage: aMessageNode rejecting: false ].
 
-	aMessageNode isConjunction ifTrue: [ ^self contextInside: aBlockNode ofLogicalOperator: aMessageNode ].
+	aMessageNode isLogicalOperator ifTrue: [
+		^self contextInside: aBlockNode ofLogicalOperator: aMessageNode ].
 
 	^self! !
 
@@ -6032,12 +6033,12 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
 contextInside: aBlockNode ofLogicalOperator: aMessageNode
 
-	"A block of and: is evaluated when the conditions before it hold."
+	"A block of and: is evaluated when the conditions before it hold, and one of or: when none of them does."
 
 	| contextAppliers |
 
 	contextAppliers := (aMessageNode logicalOperandsBefore: aBlockNode) collect: [ :anOperand |
-		self contextFor: anOperand withBlockRejecting: false ].
+		self contextFor: anOperand withBlockRejecting: aMessageNode isDisjunction ].
 
 	^contextAppliers
 		ifEmpty: [ self ]
@@ -20031,6 +20032,11 @@ isLiteralComparedToObject
 	"Comparing a literal with another literal says nothing about types."
 
 	^self isReceiverLiteral and: [ self isFirstArgumentLiteral not ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+isLogicalOperator
+
+	^self isConjunction or: [ self isDisjunction ]! !
 
 !MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
 isManyAnd
