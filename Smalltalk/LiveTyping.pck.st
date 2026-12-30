@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:43:12 am'!
-'Description Add test for isKindOf: a superclass keeping the subclasses the variable held'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:43:22 am'!
+'Description Add test for isKindOf: a superclass in an ifFalse: excluding all its subclasses'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6457,6 +6457,17 @@ isKindOfCastForSupertype
 	v1 := Array new.
 
 	(v1 isKindOf: SequenceableCollection) ifTrue: [ v1 isSequenceable ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'is kind of context' stamp: 'HAW 30/Dec/2026, 12:43:12 pm (UTC)'!
+isKindOfRejectForSupertype
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := Array new.
+	v1 := 5.
+
+	(v1 isKindOf: SequenceableCollection) ifFalse: [ v1 factorial ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -13060,6 +13071,17 @@ test26IsKindOfCastingSupertypeKeepsSubtypes
 			self assert: types size equals: 2.
 			self assert: types includes: Array.
 			self assert: types includes: OrderedCollection ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isKindOf context' stamp: 'HAW 30/Dec/2026, 12:43:12 pm (UTC)'!
+test27IsKindOfRejectingSupertypeExcludeAllSubtypes
+
+	self
+		withMessageName: #isKindOfRejectForSupertype
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
