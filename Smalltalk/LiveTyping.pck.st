@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:00 am'!
-'Description Add test for an is message keeping the types the variable held that answer true to it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:09 am'!
+'Description Add failing test for an is message in an ifFalse: rejecting the types that answer true to it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6564,6 +6564,16 @@ isIsMessageCastWithSubclasses
 	v1 := OrderedCollection new.
 
 	v1 isCollection ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isIsMessageReject
+
+	| v1 |
+
+	v1 := 5.
+	v1 := 'test'.
+
+	v1 isString ifFalse: [ v1 factorial ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -13201,6 +13211,17 @@ test28IsIsTypeMessageCastType
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: Integer ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+test29IsIsTypeMessageWhenRejectingTypeShouldFilter
+
+	self
+		withMessageName: #isIsMessageReject
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
