@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:44:48 am'!
-'Description Cast a variable to the classes that answer true to the is message it is sent'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:00 am'!
+'Description Add test for an is message keeping the types the variable held that answer true to it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6553,6 +6553,17 @@ isIsMessageCast
 	v1 := OrderedCollection new.
 
 	v1 isInteger ifTrue: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isIsMessageCastWithSubclasses
+
+	| v1 |
+
+	v1 := Array new.
+	v1 := 5.
+	v1 := OrderedCollection new.
+
+	v1 isCollection ifTrue: [ v1 isEmpty ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -13167,6 +13178,18 @@ test27IsKindOfRejectingSupertypeExcludeAllSubtypes
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+test28_1IsIsTypeMessageReturnsOriginalTypesWhenSubclassesOfCastType
+
+	self
+		withMessageName: #isIsMessageCastWithSubclasses
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: Array.
+			self assert: types includes: OrderedCollection ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 test28IsIsTypeMessageCastType
