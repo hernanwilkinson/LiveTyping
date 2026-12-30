@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:38 pm'!
-'Description Add failing test for each method being announced once it is type checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:42 pm'!
+'Description Announce each method once it is type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7569,11 +7569,10 @@ methodsToCheck
 
 	^methodsToCheck copy! !
 
-!ManyMethodsTypeChecker methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!ManyMethodsTypeChecker methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:28:13 pm (UTC)'!
 value
 
-	typeCheckers := methodsToCheck collect: [ :aMethodReference |
-		(MethodTypeChecker for: aMethodReference compiledMethod) value ].
+	typeCheckers := methodsToCheck collect: [ :aMethodReference | self typeCheck: aMethodReference ].
 
 	^self! !
 
@@ -7621,6 +7620,21 @@ sortedTypeCheckers
 
 	^typeCheckers sorted: [ :aTypeChecker :anotherTypeChecker |
 		aTypeChecker methodReference <= anotherTypeChecker methodReference ]! !
+
+!ManyMethodsTypeChecker methodsFor: 'type checking - private' stamp: 'HAW 30/Dec/2026, 11:28:13 pm (UTC)'!
+announceTypeCheckOf: aMethodReference
+
+	self changed: aMethodReference! !
+
+!ManyMethodsTypeChecker methodsFor: 'type checking - private' stamp: 'HAW 30/Dec/2026, 11:28:13 pm (UTC)'!
+typeCheck: aMethodReference
+
+	| typeChecker |
+
+	typeChecker := (MethodTypeChecker for: aMethodReference compiledMethod) value.
+	self announceTypeCheckOf: aMethodReference.
+
+	^typeChecker! !
 
 !ManyMethodsTypeChecker class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 forAll: aCollectionOfMethods
