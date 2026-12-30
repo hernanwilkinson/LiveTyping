@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:51 pm'!
-'Description Type check the methods of all the classes of a collection'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:44:15 pm'!
+'Description Add failing tests: the tests of the method type checker ask the new checker for alerts'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19696,7 +19696,7 @@ test55TypeCheckMessageWithSubclassesReturningFalse
 	self assertHasNoTypeErrorsAndWarnings: #typeCheckMessageWithFalseInSubclass
 	! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - casting' stamp: 'HAW 21/Aug/2019, 8:48:09 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - casting' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
 test56Float_store_on_hasNoTypeErrors
 
 	| methodToCheck typeChecker |
@@ -19706,7 +19706,7 @@ test56Float_store_on_hasNoTypeErrors
 	typeChecker := methodToCheck typeCheck.
 
 	self assert: typeChecker hasNoErrorsAndWarnings.
-	self deny: typeChecker hasProblems ! !
+	self deny: typeChecker hasAlerts! !
 
 !MethodTypeCheckerTest methodsFor: 'tests - casting' stamp: 'HAW 21/Aug/2019, 8:48:42 pm (UTC)'!
 test57TypeCheckMessageWithFalse_True_False_InSubclassesCastCorrectly
@@ -19801,8 +19801,8 @@ test68DoesNotFailsWithIfTrueSendInCascadeMode
 		shouldnt: [ self assertHasNoTypeErrorsAndWarnings: #ifTrueCascadeSend ]
 		raise: Error! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 9/Aug/2019, 12:33:17 pm (UTC)'!
-test01MethodNotAnnotatingTypesGeneratesWarning
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
+test01MethodNotAnnotatingTypesGeneratesAnAlert
 
 	| methodToCkeck typeChecker |
 
@@ -19811,8 +19811,8 @@ test01MethodNotAnnotatingTypesGeneratesWarning
 
 	typeChecker := methodToCkeck typeCheck.
 
-	self assert: 1 equals: typeChecker problemsSize.
-	self assert: (typeChecker problems anyOne isKindOf: MethodNotAnnotatingTypesProblem)! !
+	self assert: 1 equals: typeChecker alertsSize.
+	self assert: MethodNotAnnotatingTypesIssue problemDescription equals: typeChecker alerts anyOne problemDescription! !
 
 !MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 6/Aug/2019, 2:42:24 pm (UTC)'!
 test02EmptyMethodDoesNotGenerateWarningsOrErrors
@@ -19826,7 +19826,7 @@ test02EmptyMethodDoesNotGenerateWarningsOrErrors
 	self assert: typeChecker errorsIsEmpty.
 	self assert: typeChecker warningsIsEmpty! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 6/Aug/2019, 2:43:00 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
 test03MessageSendNotUnderstoodByReceiverGeneratesError
 
 	| methodToCheck typeChecker typeError notImplemented |
@@ -19840,7 +19840,7 @@ test03MessageSendNotUnderstoodByReceiverGeneratesError
 
 	typeError := typeChecker errors anyOne.
 
-	self assert: methodToCheck asMethodReference equals: typeError method.
+	self assert: methodToCheck asMethodReference equals: typeError methodReference.
 	self assert: 1 equals: typeError receiver key.
 	self assert: #date equals: typeError selector key.
 
@@ -19861,7 +19861,7 @@ test04MessageUnderstooodByReceiverDoesNotGenerateErrors
 	self assert: typeChecker errorsIsEmpty.
 	self assert: typeChecker warningsIsEmpty ! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 6/Aug/2019, 2:46:01 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
 test05ErrorsWhenNoTypeImplementMessageSent
 
 	| typeError notImplemented typesNotImplementingSelector |
@@ -19874,7 +19874,7 @@ test05ErrorsWhenNoTypeImplementMessageSent
 
 			typeError := typeChecker errors anyOne.
 
-			self assert: (TypeCheckerTestMethods>>#methodWithTypeErrorWithManyNotImplemented) asMethodReference equals: typeError method.
+			self assert: (TypeCheckerTestMethods>>#methodWithTypeErrorWithManyNotImplemented) asMethodReference equals: typeError methodReference.
 			self assert: 'temp1' equals: typeError receiver key.
 			self assert: #date equals: typeError selector key.
 
@@ -19911,24 +19911,23 @@ test06DifferentErrorsAreReported
 	self assert: (typeError notImplementedIncludesType: String).
 ! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 12/Aug/2019, 2:29:46 am (UTC)'!
-test07ReceiverWithoutTypesGeneratesWarning
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
+test07ReceiverWithoutTypesGeneratesAnAlert
 
 	| typeCheckProblem |
 
 	self
 		typeCheck: #methodWithReceiverWithNoTypes
 		andAssert: [ :typeChecker |
-			self assert: 1 equals: typeChecker problemsSize.
+			self assert: 1 equals: typeChecker alertsSize.
 			self assert: typeChecker errorsIsEmpty.
 			self assert: typeChecker warningsIsEmpty.
 
-			typeCheckProblem := typeChecker problemsDetect: [ :aTypeCheckWarning | aTypeCheckWarning receiver key = 'temp1' ] ifNone: [ self fail ].
+			typeCheckProblem := typeChecker alertsDetect: [ :aTypeCheckWarning | aTypeCheckWarning receiver key = 'temp1' ] ifNone: [ self fail ].
 			self assert: #date equals: typeCheckProblem selector key.
-			self assert: TypeCheckingWarning receiverHasNoTypesDescription equals: typeCheckProblem reason ]
-	! !
+			self assert: TypeCheckingDragonIncompleteInformation noTypesCollectedDescription equals: typeCheckProblem problemDescription ]! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 12/Aug/2019, 2:29:46 am (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
 test08GivesAWarningWhenReceiversTypeHasAnError
 
 	| methodToCheck typeChecker typeWarning |
@@ -19944,13 +19943,12 @@ test08GivesAWarningWhenReceiversTypeHasAnError
 	self assert: typeWarning receiver isMessageNode.
 	self assert: #first equals: typeWarning selector key.
 	self
-		assert: (TypeCheckingWarning canNotDeduceReceiverTypeDueToDescription: (
+		assert: (TypeCheckingDragonWarning canNotDeduceReceiverTypeDueToDescription: (
 			IncompleteTypeInfoError missingImplementationDescriptionOf: (MethodReference class: SmallInteger selector: #date)))
-		equals: typeWarning reason
-	! !
+		equals: typeWarning problemDescription! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 12/Aug/2019, 2:29:38 am (UTC)'!
-test09WhenMethodHasNoReturnTypesAProblemIsAdded
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
+test09WhenMethodHasNoReturnTypesAnAlertIsAdded
 
 	| methodToCheck typeChecker typeCheckProblem |
 
@@ -19959,18 +19957,17 @@ test09WhenMethodHasNoReturnTypesAProblemIsAdded
 
 	typeChecker := methodToCheck typeCheck.
 
-	self assert: 1 equals: typeChecker problemsSize.
+	self assert: 1 equals: typeChecker alertsSize.
 	self assert: typeChecker errorsIsEmpty.
 	self assert: typeChecker warningsIsEmpty.
 
-	typeCheckProblem := typeChecker problemsDetect: [ :aTypeCheckProblem | true ] ifNone: [ self fail ].
+	typeCheckProblem := typeChecker alertsDetect: [ :aTypeCheckProblem | true ] ifNone: [ self fail ].
 	self assert: typeCheckProblem receiver isMessageNode.
 	self assert: #printString equals: typeCheckProblem selector key.
 	self
-		assert: (TypeCheckingProblem canNotDeduceReceiverTypeDueToDescription: (
+		assert: (TypeCheckingDragonIncompleteInformation canNotDeduceReceiverTypeDueToDescription: (
 			(IncompleteTypeInfoWarning noReturnTypesDescriptionOf: methodToCheck asMethodReference)))
-		equals: typeCheckProblem reason
-	! !
+		equals: typeCheckProblem problemDescription! !
 
 !MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 19/Jul/2019, 8:39:47 pm (UTC)'!
 test10PrimitiveMethodsAreNotTypedChecked
