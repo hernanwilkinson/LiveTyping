@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:17:12 pm'!
-'Description Add test for a message send to a casted variable having no incomplete type info due to the rejected types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:17:27 pm'!
+'Description Add test for a chain of message sends being typed with the type its first receiver has in the context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7322,6 +7322,16 @@ manyDisjunctionWithIsNil
 	^v1 isNil or: [ v2 isNil ] or: [ v1 + v2 > 2 ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:17:12 pm (UTC)'!
+messageSendChainToCastedVariable
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 ifNotNil: [ v1 yourself yourself ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:17:12 pm (UTC)'!
 messageSendNotUnderstoodByARejectedType
 
 	| v1 |
@@ -14582,6 +14592,17 @@ test68MessageSendToACastedVariableHasNoIncompleteTypeInfoDueToTheRejectedTypes
 		withinNodeWithCode: '[ v1 odd. ]'
 		assertingTypesAndIncompleteTypeInfo: [ :types :incompleteTypeInfoReasons |
 			self assert: incompleteTypeInfoReasons isEmpty ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:17:12 pm (UTC)'!
+test69MessageSendChainIsTypedWithTheTypeItsFirstReceiverHasInTheContext
+
+	self
+		withMessageName: #messageSendChainToCastedVariable
+		calculateTypesOfNode: '{v1 yourself yourself}'
+		withinBlockWithCode: '[ v1 yourself yourself. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
