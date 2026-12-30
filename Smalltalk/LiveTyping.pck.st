@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:13 am'!
-'Description Add test for an is message a type does not understand leaving that type out'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:15:49 am'!
+'Description Add test for an is message redefined in a middle class affecting its subclasses'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -542,6 +542,46 @@ TypeContextApplier subclass: #GeneralContextApplier
 	category: 'LiveTyping-ContextAppliers'!
 !classDefinition: 'GeneralContextApplier class' category: #'LiveTyping-ContextAppliers'!
 GeneralContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #ContextAppliersTestTopClass category: #'LiveTyping-ContextAppliers-Tests'!
+Object subclass: #ContextAppliersTestTopClass
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers-Tests'!
+!classDefinition: 'ContextAppliersTestTopClass class' category: #'LiveTyping-ContextAppliers-Tests'!
+ContextAppliersTestTopClass class
+	instanceVariableNames: ''!
+
+!classDefinition: #ContextAppliersTestLeafClassB category: #'LiveTyping-ContextAppliers-Tests'!
+ContextAppliersTestTopClass subclass: #ContextAppliersTestLeafClassB
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers-Tests'!
+!classDefinition: 'ContextAppliersTestLeafClassB class' category: #'LiveTyping-ContextAppliers-Tests'!
+ContextAppliersTestLeafClassB class
+	instanceVariableNames: ''!
+
+!classDefinition: #ContextAppliersTestMiddleClassA category: #'LiveTyping-ContextAppliers-Tests'!
+ContextAppliersTestTopClass subclass: #ContextAppliersTestMiddleClassA
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers-Tests'!
+!classDefinition: 'ContextAppliersTestMiddleClassA class' category: #'LiveTyping-ContextAppliers-Tests'!
+ContextAppliersTestMiddleClassA class
+	instanceVariableNames: ''!
+
+!classDefinition: #ContextAppliersTestLeafClassA category: #'LiveTyping-ContextAppliers-Tests'!
+ContextAppliersTestMiddleClassA subclass: #ContextAppliersTestLeafClassA
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers-Tests'!
+!classDefinition: 'ContextAppliersTestLeafClassA class' category: #'LiveTyping-ContextAppliers-Tests'!
+ContextAppliersTestLeafClassA class
 	instanceVariableNames: ''!
 
 !classDefinition: #TypesWithContextAppliersTestMethods category: #'LiveTyping-ContextAppliers-Tests'!
@@ -1427,6 +1467,26 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !GeneralContextApplier commentStamp: '<historical>'!
 I am the context of the code no condition guards: the live type of a node is the one LiveTyping collected for it.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ContextAppliersTestTopClass commentStamp: '<historical>'!
+I am test data of TypesWithContextAppliersTest: the top of a hierarchy whose classes answer isSomeTypeMessage differently. I answer true.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ContextAppliersTestLeafClassB commentStamp: '<historical>'!
+I am test data of TypesWithContextAppliersTest: I inherit answering true to isSomeTypeMessage.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ContextAppliersTestMiddleClassA commentStamp: '<historical>'!
+I am test data of TypesWithContextAppliersTest: I answer false to isSomeTypeMessage, which my superclass answers true to.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ContextAppliersTestLeafClassA commentStamp: '<historical>'!
+I am test data of TypesWithContextAppliersTest: I inherit answering false to isSomeTypeMessage.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -6130,6 +6190,26 @@ liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollect
 
 	^aParseNode liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons! !
 
+!ContextAppliersTestTopClass methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
+isSomeTypeMessage
+
+	^true! !
+
+!ContextAppliersTestTopClass methodsFor: 'messages' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
+someMessage
+
+	^'hi'! !
+
+!ContextAppliersTestMiddleClassA methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
+isSomeTypeMessage
+
+	^false! !
+
+!ContextAppliersTestMiddleClassA methodsFor: 'messages' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
+anotherMessage
+
+	^'bye'! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 10:08:53 pm (UTC)'!
 typeCastClassNameDistinctObjectClassName
 
@@ -6624,6 +6704,16 @@ isIsMessageOnADifferentVariable
 	v1 := 5.
 
 	v1 isInteger ifTrue: [ instance1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
+isIsMessageOverriddenOnSubclass
+
+	| v1 |
+
+	v1 := ContextAppliersTestLeafClassA new.
+	v1 := ContextAppliersTestLeafClassB new.
+
+	v1 isSomeTypeMessage ifTrue: [ v1 someMessage ] ifFalse: [ v1 anotherMessage ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 isIsMessageReject
@@ -13294,6 +13384,24 @@ test30IsIsTypeMessageOnDifferentVariableShouldNotFilter
 			self assert: types size equals: 2.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 2:15:38 pm (UTC)'!
+test31_1IsTypeMessageRedefinedInMiddleClassAffectsItsSubclasses
+
+	self
+		withMessageName: #isIsMessageOverriddenOnSubclass
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 someMessage. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: ContextAppliersTestLeafClassB ].
+	self
+		withMessageName: #isIsMessageOverriddenOnSubclass
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 anotherMessage. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: ContextAppliersTestLeafClassA ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 test31_2IsTypeMessageNotAnsweredWithALiteralBooleanKeepsTheTypes
