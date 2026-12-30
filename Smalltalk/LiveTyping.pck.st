@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:14:07 pm'!
-'Description Add failing test for an argument of ifNotNil: that is not a block being type checked with nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:14:18 pm'!
+'Description Give the context of a message only to the arguments that are blocks'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6158,20 +6158,22 @@ contextAfterMessage: aMessageNode
 
 	^self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
-contextFor: aMessageNode visiting: aBlockNode
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
+contextFor: aMessageNode visiting: anArgument
 
-	"The compiler rewrites ifNotNil: as an if, except in a cascade."
+	"An argument that is not a block is evaluated before the message is sent, so no context reaches it. The compiler rewrites ifNotNil: as an if, except in a cascade or when its argument is not a block."
+
+	anArgument isBlockNode ifFalse: [ ^self ].
 
 	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [
-		^self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode ].
+		^self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: anArgument ].
 
 	aMessageNode isIfNil ifTrue: [ ^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: false ].
 
 	aMessageNode isIfNotNil ifTrue: [ ^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: true ].
 
 	aMessageNode isLogicalOperator ifTrue: [
-		^self contextInside: aBlockNode ofLogicalOperator: aMessageNode ].
+		^self contextInside: anArgument ofLogicalOperator: aMessageNode ].
 
 	^self! !
 
