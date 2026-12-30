@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:46 pm'!
-'Description Create the type checker of the many methods tests from the methods of its selectors'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:43:53 pm'!
+'Description Show a progress bar while type checking a class or a category'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -672,6 +672,16 @@ TypeInfoRootTestClass subclass: #TypeInfoSibling2TestClass
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'TypeInfoSibling2TestClass class' category: #'LiveTyping-Tests'!
 TypeInfoSibling2TestClass class
+	instanceVariableNames: ''!
+
+!classDefinition: #ProgressiveTypeCheckerRunner category: #'LiveTyping-TypeChecking'!
+Object subclass: #ProgressiveTypeCheckerRunner
+	instanceVariableNames: 'typeChecker labelTrail methodsToCheck progressBar'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeChecking'!
+!classDefinition: 'ProgressiveTypeCheckerRunner class' category: #'LiveTyping-TypeChecking'!
+ProgressiveTypeCheckerRunner class
 	instanceVariableNames: ''!
 
 !classDefinition: #TypeChecker category: #'LiveTyping-TypeChecking'!
@@ -1404,6 +1414,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 I hold the example methods TypesWithContextAppliersTest asks the types of.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ProgressiveTypeCheckerRunner commentStamp: '<historical>'!
+I type check many methods in the background, showing in a progress bar the method being checked, and show the results at the end. I do for a type checker what ProgressiveTestRunner does for a test suite.
+
+I come from the ProgressiveManyMethodTypeCheckRunner of TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024).!
 
 !TypeChecker commentStamp: '<historical>'!
 I am a type checker: once valued, I answer the errors, the warnings and the alerts I found. My subclasses say what they check.
@@ -7465,6 +7480,81 @@ implementedOnSibling1AndSibling2: p1! !
 instanceVariableRawTypesSizeFor: anInstVarName
 
 	^ 3! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+initializeFor: aTypeChecker showingResultsWith: aLabelTrail
+
+	typeChecker := aTypeChecker.
+	labelTrail := aLabelTrail.
+	methodsToCheck := ReadStream on: aTypeChecker methodsToCheck.
+	progressBar := ProgressMorph label: 'Type checking ', aLabelTrail! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'evaluating' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+value
+
+	methodsToCheck atEnd
+		ifTrue: [ self inform: 'No method to type check' ]
+		ifFalse: [ self typeCheckInBackground ]! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+methodTypeChecked
+
+	"The yield lets the UI process draw the progress, because a process is not preempted by another of its priority."
+
+	progressBar incrDone: 1 / methodsToCheck size.
+	self showNextMethodToCheck.
+	Processor yield! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+showResults
+
+	UISupervisor whenUIinSafeState: [ typeChecker showResultsWith: labelTrail ]! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+typeCheck
+
+	typeChecker when: #changed: send: #methodTypeChecked to: self.
+	[ typeChecker value ] ensure: [ typeChecker removeActionsWithReceiver: self ]! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+typeCheckAndShowResults
+
+	[ self typeCheck ] ensure: [ self closeProgressBar ].
+	self showResults! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+typeCheckInBackground
+
+	self showNextMethodToCheck.
+	progressBar openInWorld.
+	[ self typeCheckAndShowResults ]
+		forkAt: Processor userSchedulingPriority
+		named: 'Type checker runner'! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'progress bar - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+checkedOfAllPrintString
+
+	^' (', methodsToCheck position printString, '/', methodsToCheck size printString, ')'! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'progress bar - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+closeProgressBar
+
+	UISupervisor whenUIinSafeState: [ progressBar dismissMorph ]! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'progress bar - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+showAsBeingChecked: aMethodReference
+
+	progressBar subLabel: aMethodReference classAndSelector, self checkedOfAllPrintString! !
+
+!ProgressiveTypeCheckerRunner methodsFor: 'progress bar - private' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+showNextMethodToCheck
+
+	methodsToCheck atEnd ifFalse: [ self showAsBeingChecked: methodsToCheck next ]! !
+
+!ProgressiveTypeCheckerRunner class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
+for: aTypeChecker showingResultsWith: aLabelTrail
+
+	^self new initializeFor: aTypeChecker showingResultsWith: aLabelTrail! !
 
 !TypeChecker methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 value
@@ -21949,26 +22039,21 @@ resetClassType
 			ifTrue: [ aSelectedClass initializeTypeInformationWithAllInstances ]
 			ifFalse: [ aSelectedClass initializeTypeInformation ] ]! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 11:43:48 pm (UTC)'!
 typeCheckCategory
 
-	| typeChecker |
-
 	selectedSystemCategory ifNotNil: [
-		typeChecker := ManyMethodsTypeChecker forAllClasses: (systemOrganizer allClassesAt: selectedSystemCategory).
-		typeChecker value.
-		typeChecker showResultsWith: selectedSystemCategory name ]! !
+		(ProgressiveTypeCheckerRunner
+			for: (ManyMethodsTypeChecker forAllClasses: (systemOrganizer allClassesAt: selectedSystemCategory))
+			showingResultsWith: selectedSystemCategory) value ]! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 10/Aug/2019, 9:51:08 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 11:29:54 pm (UTC)'!
 typeCheckClass
 
-	| typeChecker |
-
-	typeChecker := self selectedClass ifNotNil: [ :aSelectedClass |
-		typeChecker := aSelectedClass typeCheck.
-		typeChecker showResultsWith: aSelectedClass name ]
-
-	! !
+	self selectedClass ifNotNil: [ :aSelectedClass |
+		(ProgressiveTypeCheckerRunner
+			for: (ManyMethodsTypeChecker forClass: aSelectedClass)
+			showingResultsWith: aSelectedClass name) value ]! !
 
 !MethodSet methodsFor: '*LiveTyping' stamp: 'HAW 2/Nov/2024, 10:43:38 pm (UTC)'!
 removeMethod: aCompiledMethod
