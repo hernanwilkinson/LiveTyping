@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:26 pm'!
-'Description Add test for a type cast in an ifTrue: generating no issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:30 pm'!
+'Description Add test for a type cast in an ifFalse: generating no issues'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19755,6 +19755,14 @@ test13TypeCastIfTrueCorrectlyAppliesCastedType
 	self
 		performMethodWithClass: TypesWithContextAppliersTestMethods
 		andSelector: #typeCastIfTrue
+		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test14TypeCastIfFalseReturnsAllTypesButRejected
+
+	self
+		performMethodWithClass: TypesWithContextAppliersTestMethods
+		andSelector: #typeCastIfFalse
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
