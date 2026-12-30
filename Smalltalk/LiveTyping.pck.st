@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:10 pm'!
-'Description Add failing test for the alerts of a method being listed as method references when asked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:15 pm'!
+'Description List the alerts of a method as method references when asked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10082,8 +10082,13 @@ typeCheckWhenNotAnnotatingTypes
 !MethodTypeCheckerDragon methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed
 
-	^self errors, self warnings collect: [ :anIssue |
-		TypeCheckingProblemToMethodReferenceAdapter of: anIssue prefixing: '' ]! !
+	| issuesToList |
+
+	issuesToList := anAlertShouldBeListed
+		ifTrue: [ self errors, self warnings, self alerts ]
+		ifFalse: [ self errors, self warnings ].
+
+	^issuesToList collect: [ :anIssue | TypeCheckingProblemToMethodReferenceAdapter of: anIssue prefixing: '' ]! !
 
 !MethodTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 for: aCompiledMethod
