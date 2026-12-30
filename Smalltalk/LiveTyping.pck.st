@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:53:43 pm'!
-'Description Apply a casting context to the variable its object is assigned to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:53:54 pm'!
+'Description Add failing test for ifNotNil: with a block argument rejecting nil from the variable too'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13707,6 +13707,19 @@ test41_1IfNotNilRejectsNilFromItsBlockArgument
 	self
 		withMessageName: #ifNotNilMessageWithBlockArgument
 		calculateTypesOfNode: 'v2'
+		withinBlockWithCode: '[ :v2 |
+	v1 isEmpty.
+	v2 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Array ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
+test41_2IfNotNilWithBlockArgumentRejectsNilFromTheVariableToo
+
+	self
+		withMessageName: #ifNotNilMessageWithBlockArgument
+		calculateTypesOfNode: 'v1'
 		withinBlockWithCode: '[ :v2 |
 	v1 isEmpty.
 	v2 isEmpty. ]'
