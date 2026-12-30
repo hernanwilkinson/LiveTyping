@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:27 pm'!
-'Description Add failing test for an ifNil: that returns inside a loop keeping the types after the loop'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:37 pm'!
+'Description End the context that follows a guard with the block the guard is a statement of'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1945,13 +1945,17 @@ descriptionOf: aSentSelector notImplementedIn: classNames
 
 	^aSentSelector, ' is not implemented in: ', classNames asCommaStringAnd, '.'! !
 
-!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:55:34 pm (UTC)'!
+!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 visitBlockNode: aBlockNode
 
+	| contextApplierOfBlock |
+
+	contextApplierOfBlock := contextApplier.
 	self visitIfNotNil: aBlockNode temporariesDeclaration.
 	aBlockNode statementsDo: [ :aStatement |
 		self visitStatement: aStatement.
-		contextApplier := contextApplier contextAfter: aStatement ]! !
+		contextApplier := contextApplier contextAfter: aStatement ].
+	contextApplier := contextApplierOfBlock! !
 
 !ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 visitMessageNode: aMessageNode
