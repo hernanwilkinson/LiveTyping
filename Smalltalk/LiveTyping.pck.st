@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:42 pm'!
-'Description Announce each method once it is type checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:28:46 pm'!
+'Description Create the type checker of the many methods tests from the methods of its selectors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17584,14 +17584,10 @@ methodsWithSelectors: aCollectionOfSelectors
 
 	^aCollectionOfSelectors collect: [ :aSelector | ManyMethodsTypeCheckerTestMethods >> aSelector ]! !
 
-!ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:28:13 pm (UTC)'!
 typeCheckerForAll: aCollectionOfSelectors
 
-	| methodsToCheck |
-
-	methodsToCheck := aCollectionOfSelectors collect: [ :aSelector | ManyMethodsTypeCheckerTestMethods >> aSelector ].
-
-	^(ManyMethodsTypeChecker forAll: methodsToCheck) value! !
+	^(ManyMethodsTypeChecker forAll: (self methodsWithSelectors: aCollectionOfSelectors)) value! !
 
 !ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
 typeCheckerOf: aCompiledMethod
