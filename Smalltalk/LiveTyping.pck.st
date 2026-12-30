@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:18:00 am'!
-'Description Add test for isNil in an ifFalse: rejecting nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:18:10 am'!
+'Description Add failing test for notNil in an ifTrue: rejecting nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6761,6 +6761,16 @@ isNilMessageReject
 	v1 := Array new.
 
 	v1 isNil ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
+notNilMessageCast
+
+	| v1 |
+
+	v1 := nil.
+	v1 := Array new.
+
+	v1 notNil ifTrue: [ v1 isEmpty ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
 typeCastDistinctNil
@@ -13593,6 +13603,17 @@ test37IsNilMessageIfFalseRejectsNil
 
 	self
 		withMessageName: #isNilMessageReject
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Array ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
+test38NotNilMessageIfTrueRejectsNil
+
+	self
+		withMessageName: #notNilMessageCast
 		calculateTypesOfNode: 'v1'
 		withinBlockWithCode: '[ v1 isEmpty. ]'
 		asserting: [ :types |
