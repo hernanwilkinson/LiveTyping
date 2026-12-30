@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:14 pm'!
-'Description Add failing test for an ifNil: that returns in a cascade rejecting nil in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:24 pm'!
+'Description Follow a cascade with the context its messages leave'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19890,6 +19890,14 @@ liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons wit
 		liveTypeIn: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons
 		within: aContextApplier! !
+
+!CascadeNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:46:48 pm (UTC)'!
+typeContextAfterEvaluatingIn: aContextApplier
+
+	^messages
+		inject: aContextApplier
+		into: [ :aContextApplierSoFar :aMessageNode |
+			aMessageNode typeContextAfterEvaluatingIn: aContextApplierSoFar ]! !
 
 !CascadeNode methodsFor: '*LiveTyping' stamp: 'HAW 3/Apr/2019, 1:22:19 am (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
