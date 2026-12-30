@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:19:16 am'!
-'Description Add failing test for ifNil: casting the variable to nil in its block'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:19:37 am'!
+'Description Cast to nil the receiver of ifNil: inside its block'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5727,14 +5727,12 @@ previous
 
 	self subclassResponsibility! !
 
-!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
+!TypeContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 30/Dec/2026, 2:19:34 pm (UTC)'!
 shouldUpdateFor: aMessageNode visiting: aBlockNode ifUpdated: anUpdatedBlock ifNotUpdated: aNotUpdatedBlock
 
 	| context |
 
-	aMessageNode isIfWithMessageNodeAsCondition ifFalse: [ ^aNotUpdatedBlock value ].
-
-	context := self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode.
+	context := self contextFor: aMessageNode visiting: aBlockNode.
 
 	^context = self
 		ifTrue: [ aNotUpdatedBlock value ]
@@ -5745,12 +5743,31 @@ shouldApplyTo: aParseNode
 
 	self subclassResponsibility! !
 
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:19:34 pm (UTC)'!
+buildContextForIfNilMessage: aMessageNode
+
+	^EqualsClassTypeContextApplier
+		to: UndefinedObject
+		on: aMessageNode receiver
+		shouldFilterType: false
+		withPreviousContext: self! !
+
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 
 	^self
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: aBlockNode asRejectingArgumentIn: aMessageNode)! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:19:34 pm (UTC)'!
+contextFor: aMessageNode visiting: aBlockNode
+
+	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [
+		^self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode ].
+
+	aMessageNode isIfNil ifTrue: [ ^self buildContextForIfNilMessage: aMessageNode ].
+
+	^self! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:53:50 pm (UTC)'!
 contextFor: aCondition whenComparingClassNameWithObjectClassNameWithBlockRejecting: aBlockIsRejecting
