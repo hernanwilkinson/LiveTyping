@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:19:37 am'!
-'Description Cast to nil the receiver of ifNil: inside its block'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:17:17 pm'!
+'Description Add failing test for an is message casting and rejecting the class of the variable too'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6686,6 +6686,16 @@ isIsMessageCast
 	v1 := OrderedCollection new.
 
 	v1 isInteger ifTrue: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 3:17:12 pm (UTC)'!
+isIsMessageCastForParseNodeClass
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'test'.
+
+	v1 isString ifTrue: [ v1 class ] ifFalse: [ v1 class name ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 isIsMessageCastWithSubclasses
@@ -13550,6 +13560,24 @@ test31_3IsTypeMessageNotUnderstoodByATypeLeavesThatTypeOut
 			asserting: [ :types |
 				self assert: types size equals: 1.
 				self assert: types includes: String ] ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 3:17:12 pm (UTC)'!
+test31_4IsTypeMessageCastsAndRejectsTheClassOfTheVariableToo
+
+	self
+		withMessageName: #isIsMessageCastForParseNodeClass
+		calculateTypesOfNode: '{v1 class}'
+		withinBlockWithCode: '[ v1 class. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String class ].
+	self
+		withMessageName: #isIsMessageCastForParseNodeClass
+		calculateTypesOfNode: '{v1 class}'
+		withinBlockWithCode: '[ v1 class name. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: OrderedCollection class ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 test31IsIsTypeMessageOnDifferentTypesShouldRemoveAll
