@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:13 pm'!
-'Description Answer no source code range for the issue of a method not annotating types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:17 pm'!
+'Description Add failing test for an issue knowing the reference of its method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20371,6 +20371,12 @@ test27IssueOfAMethodNotAnnotatingTypesHasNoSourceCodeRange
 	issue := MethodNotAnnotatingTypesIssue for: TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping.
 
 	self assert: issue sourceCodeRange isEmpty! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+test28IssueKnowsTheReferenceOfItsMethod
+
+	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked |
+		self assert: typeChecker errors anyOne methodReference equals: methodChecked asMethodReference ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
