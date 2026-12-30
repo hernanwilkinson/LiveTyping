@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:19:03 am'!
-'Description Add test for notNil in an ifFalse: casting the variable to nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:19:16 am'!
+'Description Add failing test for ifNil: casting the variable to nil in its block'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6742,6 +6742,15 @@ isIsMessageReject
 	v1 := 'test'.
 
 	v1 isString ifFalse: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
+ifNilMessageCast
+
+	| v1 |
+
+	v1 := nil.
+
+	v1 ifNil: [ v1 := Array new ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:16:09 pm (UTC)'!
 isNilMessageCast
@@ -13634,6 +13643,17 @@ test39NotNilMessageIfFalseCastToNil
 
 	self
 		withMessageName: #notNilMessageReject
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 := Array new. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
+test40IfNilMessageCastToNil
+
+	self
+		withMessageName: #ifNilMessageCast
 		calculateTypesOfNode: 'v1'
 		withinBlockWithCode: '[ v1 := Array new. ]'
 		asserting: [ :types |
