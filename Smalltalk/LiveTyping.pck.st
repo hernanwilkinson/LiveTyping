@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:19 pm'!
-'Description Type check many methods, answering the errors and the warnings of all of them'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:23 pm'!
+'Description Add failing test for the methods of a class being type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19748,6 +19748,11 @@ typeCheckerOf: aCompiledMethod
 
 	^(MethodTypeCheckerDragon for: aCompiledMethod) value! !
 
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+typeCheckersOfMethodsOf: aBehavior
+
+	^aBehavior selectors asArray collect: [ :aSelector | self typeCheckerOf: aBehavior >> aSelector ]! !
+
 !ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test01ManyMethodsCanBeTypeChecked
 
@@ -19763,6 +19768,22 @@ test01ManyMethodsCanBeTypeChecked
 	self
 		assert: typeChecker warningsSize
 		equals: methodWithTypeErrorTypeChecker warningsSize + methodWithManyTypeErrorsTypeChecker warningsSize! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test02ClassesCanBeTypeChecked
+
+	| typeChecker typeCheckers |
+
+	typeChecker := (ManyMethodsTypeCheckerDragon forClass: MethodTypeCheckerDragonTest) value.
+	typeCheckers := (self typeCheckersOfMethodsOf: MethodTypeCheckerDragonTest),
+		(self typeCheckersOfMethodsOf: MethodTypeCheckerDragonTest class).
+
+	self
+		assert: typeChecker errorsSize
+		equals: (typeCheckers sum: [ :aTypeChecker | aTypeChecker errorsSize ]).
+	self
+		assert: typeChecker warningsSize
+		equals: (typeCheckers sum: [ :aTypeChecker | aTypeChecker warningsSize ])! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
