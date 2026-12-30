@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:55:49 pm'!
-'Description Reject nil in the statements that follow an ifNil: whose block returns'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:56:26 pm'!
+'Description Add failing test for an is message with a return in its ifTrue: rejecting the type in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7145,6 +7145,17 @@ ifNilMessageWithoutReturn
 	v1 ifNil: [ self someMessage ].
 	v1 + 1! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
+isIsMessageWithReturnOnIfTrue
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 1.
+
+	v1 isCollection ifTrue: [ ^self ].
+	v1 + 1! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -14172,6 +14183,17 @@ test51IfNilWithReturnRejectsNilInNextStatements
 
 	self
 		withMessageName: #ifNilMessageWithReturn
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + 1'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
+test52IsTypeMessageWithReturnOnIfTrueRejectsTypeInNextStatements
+
+	self
+		withMessageName: #isIsMessageWithReturnOnIfTrue
 		calculateTypesOfNode: 'v1'
 		atStatementWithCode: 'v1 + 1'
 		asserting: [ :types |
