@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:16 pm'!
-'Description Add failing test for a message not understood by its receiver generating an error'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:30 pm'!
+'Description Report an error for each message that a type of its receiver does not understand'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -54,6 +54,16 @@ ParseNodeContextAdaptedVisitor subclass: #ContextAppliersMethodVisitor
 	category: 'LiveTyping-ContextAppliers'!
 !classDefinition: 'ContextAppliersMethodVisitor class' category: #'LiveTyping-ContextAppliers'!
 ContextAppliersMethodVisitor class
+	instanceVariableNames: ''!
+
+!classDefinition: #TypeCheckerDragonMethodVisitor category: #'LiveTyping-TypeCheckingDragon'!
+ParseNodeContextAdaptedVisitor subclass: #TypeCheckerDragonMethodVisitor
+	instanceVariableNames: 'compiledMethod issues'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'TypeCheckerDragonMethodVisitor class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckerDragonMethodVisitor class
 	instanceVariableNames: ''!
 
 !classDefinition: #ReceiverTypesOfMessageSendsConform category: #'LiveTyping-Refactoring'!
@@ -976,6 +986,16 @@ Object subclass: #MethodTypeCheckerDragon
 MethodTypeCheckerDragon class
 	instanceVariableNames: ''!
 
+!classDefinition: #TypeCheckingDragonError category: #'LiveTyping-TypeCheckingDragon'!
+Object subclass: #TypeCheckingDragonError
+	instanceVariableNames: 'compiledMethod messageNode notImplemented'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'TypeCheckingDragonError class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingDragonError class
+	instanceVariableNames: ''!
+
 !classDefinition: #TypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
 Object subclass: #TypeCheckerDragonTestMethods
 	instanceVariableNames: ''
@@ -1507,6 +1527,11 @@ I answer the live type a node of a method has inside one of the blocks of the me
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
+!TypeCheckerDragonMethodVisitor commentStamp: '<historical>'!
+I visit the messages a method sends and add an issue for each one that a type of its receiver does not understand. The type of the receiver is the one the context of the message leaves it.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
 !TypeContextApplier commentStamp: '<historical>'!
 I know how a condition narrows the types of the objects it is about, inside the block that the condition guards. Context appliers are chained: each one knows the previous one, and the chain ends in a GeneralContextApplier.
 
@@ -1589,6 +1614,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !MethodTypeCheckerDragon commentStamp: '<historical>'!
 I type check a method: I look at each message it sends and report an issue when a type its receiver can have does not understand it. The types are the ones LiveTyping collected, as the conditions of the method leave them where the message is sent.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!TypeCheckingDragonError commentStamp: '<historical>'!
+I am the issue the type checker reports for a message that some of the types its receiver can have do not understand.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -2112,6 +2142,57 @@ for: aCompiledMethod with: aMethodNode on: aParseNode within: aContextNode addin
 		on: aParseNode
 		within: aContextNode
 		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
+
+!TypeCheckerDragonMethodVisitor methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+initializeFor: aCompiledMethod collectingIssuesInto: aCollectionOfIssues
+
+	compiledMethod := aCompiledMethod.
+	issues := aCollectionOfIssues.
+	contextApplier := GeneralContextApplier new! !
+
+!TypeCheckerDragonMethodVisitor methodsFor: 'evaluating' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+value
+
+	self visitMethodNode: compiledMethod methodNode! !
+
+!TypeCheckerDragonMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+visitMessageNode: aMessageNode
+
+	aMessageNode receiver accept: self.
+	self typeCheck: aMessageNode.
+	self visitMessageNodeArguments: aMessageNode! !
+
+!TypeCheckerDragonMethodVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
+
+	| implementorsFinder |
+
+	implementorsFinder := Smalltalk
+		allActualLocalImplementorsOf: aMessageNode selectorSymbol
+		sentTo: aReceiverLiveType.
+
+	implementorsFinder notImplementedIsEmpty ifFalse: [
+		issues add: (TypeCheckingDragonError
+			forNotImplemented: implementorsFinder notImplemented
+			on: compiledMethod
+			by: aMessageNode) ]! !
+
+!TypeCheckerDragonMethodVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+typeCheck: aMessageNode
+
+	| receiverLiveType |
+
+	receiverLiveType := aMessageNode receiverOrCascadeReceiver
+		liveTypeIn: compiledMethod
+		addingIncompleteTypeInfoTo: OrderedCollection new
+		within: contextApplier.
+
+	self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType! !
+
+!TypeCheckerDragonMethodVisitor class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+for: aCompiledMethod collectingIssuesInto: aCollectionOfIssues
+
+	^self new initializeFor: aCompiledMethod collectingIssuesInto: aCollectionOfIssues! !
 
 !ReceiverTypesOfMessageSendsConform methodsFor: 'initialization' stamp: 'HAW 14/Mar/2019, 1:06:46 pm (UTC)'!
 initializeFrom: aCollectionOfSenders to: aCollectionOfImplementors
@@ -9632,6 +9713,11 @@ problemDescription
 
 	^self class problemDescription! !
 
+!MethodNotAnnotatingTypesIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+isError
+
+	^false! !
+
 !MethodNotAnnotatingTypesIssue class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 for: aCompiledMethod
 
@@ -9648,13 +9734,19 @@ initializeFor: aCompiledMethod
 	compiledMethod := aCompiledMethod.
 	issues := OrderedCollection new! !
 
-!MethodTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 value
 
-	compiledMethod isAnnotatingTypes ifFalse: [
-		issues add: (MethodNotAnnotatingTypesIssue for: compiledMethod) ].
+	compiledMethod isAnnotatingTypes
+		ifTrue: [ (TypeCheckerDragonMethodVisitor for: compiledMethod collectingIssuesInto: issues) value ]
+		ifFalse: [ issues add: (MethodNotAnnotatingTypesIssue for: compiledMethod) ].
 
 	^self! !
+
+!MethodTypeCheckerDragon methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+errors
+
+	^issues select: [ :anIssue | anIssue isError ]! !
 
 !MethodTypeCheckerDragon methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 hasIssues
@@ -9695,6 +9787,51 @@ methodSelector
 for: aCompiledMethod
 
 	^self new initializeFor: aCompiledMethod! !
+
+!TypeCheckingDragonError methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+initializeOn: aCompiledMethod by: aMessageNode notImplemented: aCollectionOfNotImplementedMethods
+
+	compiledMethod := aCompiledMethod.
+	messageNode := aMessageNode.
+	notImplemented := aCollectionOfNotImplementedMethods! !
+
+!TypeCheckingDragonError methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+compiledMethod
+
+	^compiledMethod! !
+
+!TypeCheckingDragonError methodsFor: 'receiver/selector' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+receiver
+
+	^messageNode receiverOrCascadeReceiver! !
+
+!TypeCheckingDragonError methodsFor: 'receiver/selector' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+selector
+
+	^messageNode selector! !
+
+!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+notImplementedTypes
+
+	^notImplemented collect: [ :aNotImplementedMethod | aNotImplementedMethod actualClass ]! !
+
+!TypeCheckingDragonError methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+problemDescription
+
+	^self selector identifierPrintString, ' not implemented in ', self notImplementedTypes asCommaStringAnd! !
+
+!TypeCheckingDragonError methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+isError
+
+	^true! !
+
+!TypeCheckingDragonError class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+forNotImplemented: aCollectionOfNotImplementedMethods on: aCompiledMethod by: aMessageNode
+
+	^self new
+		initializeOn: aCompiledMethod
+		by: aMessageNode
+		notImplemented: aCollectionOfNotImplementedMethods! !
 
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 methodTypedCorrectlyEnableTyping
