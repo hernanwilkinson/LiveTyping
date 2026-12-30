@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:56 am'!
-'Description Cast and reject the class of a variable asked to be a kind of a class'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:43:12 am'!
+'Description Add test for isKindOf: a superclass keeping the subclasses the variable held'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6447,6 +6447,16 @@ isKindOfCastForParseNodeClass
 	v1 := 'true'.
 
 	(v1 isKindOf: String) ifTrue: [ v1 class ] ifFalse: [ v1 class name ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'is kind of context' stamp: 'HAW 30/Dec/2026, 12:43:12 pm (UTC)'!
+isKindOfCastForSupertype
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := Array new.
+
+	(v1 isKindOf: SequenceableCollection) ifTrue: [ v1 isSequenceable ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -13037,6 +13047,18 @@ test25IsKindOfForChildTypesFixesType
 		withinBlockWithCode: '[ v1 isEmpty. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
+			self assert: types includes: OrderedCollection ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isKindOf context' stamp: 'HAW 30/Dec/2026, 12:43:12 pm (UTC)'!
+test26IsKindOfCastingSupertypeKeepsSubtypes
+
+	self
+		withMessageName: #isKindOfCastForSupertype
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isSequenceable. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: Array.
 			self assert: types includes: OrderedCollection ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
