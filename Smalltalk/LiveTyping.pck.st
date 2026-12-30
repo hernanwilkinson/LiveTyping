@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:33 am'!
-'Description Add failing test for a variable equal to nil in an ifTrue: being cast to nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:52 am'!
+'Description Cast to nil or reject nil from a variable compared with nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5828,6 +5828,15 @@ contextFor: aCondition whenComparingLiteralWithObjectWithBlockRejecting: aBlockI
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:16:48 pm (UTC)'!
+contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejecting
+
+	^EqualsClassTypeContextApplier
+		to: UndefinedObject
+		on: aCondition receiver
+		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
+		withPreviousContext: self! !
+
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting
 
@@ -5837,7 +5846,7 @@ contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejec
 		isRejecting: aBlockIsRejecting
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:16:48 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -5871,6 +5880,9 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 			on: aCondition receiver
 			shouldFilterType: aBlockIsRejecting
 			withPreviousContext: self ].
+
+	aCondition isComparingEqualityToNil ifTrue: [
+		^self contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejecting ].
 
 	aCondition isIsTypeMessage ifTrue: [
 		^self contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting ].
@@ -18908,6 +18920,11 @@ isComparingEqualityForLiteralWithObject
 
 	^self isAnyEqualityComparison
 		and: [ self isObjectComparedToLiteral or: [ self isLiteralComparedToObject ] ]! !
+
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 2:16:48 pm (UTC)'!
+isComparingEqualityToNil
+
+	^self isAnyEqualityComparison and: [ self isFirstArgumentNil ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:22 pm (UTC)'!
 isEqualOrIdentical
