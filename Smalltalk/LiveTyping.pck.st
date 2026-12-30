@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:23:07 pm'!
-'Description Drop Dragon from the names of the type checking issues and name the alert TypeCheckingAlert'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:23:28 pm'!
+'Description Drop Dragon from the names of the type checker tests and their example classes'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -786,24 +786,24 @@ TypeCheckingMessageSendIssue subclass: #TypeCheckingWarning
 TypeCheckingWarning class
 	instanceVariableNames: ''!
 
-!classDefinition: #ManyTypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
-Object subclass: #ManyTypeCheckerDragonTestMethods
+!classDefinition: #ManyMethodsTypeCheckerTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
+Object subclass: #ManyMethodsTypeCheckerTestMethods
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon-Tests'!
-!classDefinition: 'ManyTypeCheckerDragonTestMethods class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
-ManyTypeCheckerDragonTestMethods class
+!classDefinition: 'ManyMethodsTypeCheckerTestMethods class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+ManyMethodsTypeCheckerTestMethods class
 	instanceVariableNames: ''!
 
-!classDefinition: #TypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
-Object subclass: #TypeCheckerDragonTestMethods
+!classDefinition: #MethodTypeCheckerIssuesTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
+Object subclass: #MethodTypeCheckerIssuesTestMethods
 	instanceVariableNames: 'nilVariableWithNoType'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon-Tests'!
-!classDefinition: 'TypeCheckerDragonTestMethods class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
-TypeCheckerDragonTestMethods class
+!classDefinition: 'MethodTypeCheckerIssuesTestMethods class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+MethodTypeCheckerIssuesTestMethods class
 	instanceVariableNames: ''!
 
 !classDefinition: #TypeCheckingResultWindow category: #'LiveTyping-TypeChecking'!
@@ -1286,24 +1286,24 @@ TestCase subclass: #MethodTypeCheckerTest
 MethodTypeCheckerTest class
 	instanceVariableNames: ''!
 
-!classDefinition: #ManyMethodsTypeCheckerDragonTest category: #'LiveTyping-TypeCheckingDragon-Tests'!
-TestCase subclass: #ManyMethodsTypeCheckerDragonTest
+!classDefinition: #ManyMethodsTypeCheckerTest category: #'LiveTyping-TypeCheckingDragon-Tests'!
+TestCase subclass: #ManyMethodsTypeCheckerTest
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon-Tests'!
-!classDefinition: 'ManyMethodsTypeCheckerDragonTest class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
-ManyMethodsTypeCheckerDragonTest class
+!classDefinition: 'ManyMethodsTypeCheckerTest class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+ManyMethodsTypeCheckerTest class
 	instanceVariableNames: ''!
 
-!classDefinition: #MethodTypeCheckerDragonTest category: #'LiveTyping-TypeCheckingDragon-Tests'!
-TestCase subclass: #MethodTypeCheckerDragonTest
+!classDefinition: #MethodTypeCheckerIssuesTest category: #'LiveTyping-TypeCheckingDragon-Tests'!
+TestCase subclass: #MethodTypeCheckerIssuesTest
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon-Tests'!
-!classDefinition: 'MethodTypeCheckerDragonTest class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
-MethodTypeCheckerDragonTest class
+!classDefinition: 'MethodTypeCheckerIssuesTest class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+MethodTypeCheckerIssuesTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #LiveTypingSmalltalkCompleterTest category: #'LiveTyping-Tests'!
@@ -1452,12 +1452,12 @@ I am the issue the type checker reports for a message whose receiver could not b
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!ManyTypeCheckerDragonTestMethods commentStamp: '<historical>'!
+!ManyMethodsTypeCheckerTestMethods commentStamp: '<historical>'!
 I hold the example methods ManyMethodsTypeCheckerDragonTest type checks.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!TypeCheckerDragonTestMethods commentStamp: '<historical>'!
+!MethodTypeCheckerIssuesTestMethods commentStamp: '<historical>'!
 I hold the example methods MethodTypeCheckerDragonTest type checks.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
@@ -1476,12 +1476,12 @@ I test the types the nodes of a method have inside the blocks its conditions gua
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!ManyMethodsTypeCheckerDragonTest commentStamp: '<historical>'!
+!ManyMethodsTypeCheckerTest commentStamp: '<historical>'!
 I test the type checking of many methods at once.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!MethodTypeCheckerDragonTest commentStamp: '<historical>'!
+!MethodTypeCheckerIssuesTest commentStamp: '<historical>'!
 I test the type checking of one method.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
@@ -8717,18 +8717,18 @@ canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessa
 		of: aMethodNode
 		reason: (self canNotDeduceReceiverTypeDueToDescription: aReasonDescription)! !
 
-!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodNotAnnotatingTypes
 
 	'something' size! !
 
-!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodWithManyTypeErrors
 
 	1 date.
 	'hello' factorial! !
 
-!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodWithReceiverWithNoTypes
 
 	| temp1 |
@@ -8737,37 +8737,37 @@ methodWithReceiverWithNoTypes
 		temp1 := 1.
 		temp1 date ]! !
 
-!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodWithTypeError
 
 	1 date! !
 
-!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodWithWarningForError
 
 	1 date first! !
 
-!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodWithoutTypeErrors
 
 	1 + 1! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 methodInstanceNotIndexable
 
 	15 size! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 methodSumsNumber: aNumber anotherNumber: anotherNumber
 
 	anotherNumber + aNumber! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 methodTypedCorrectlyEnableTyping
 
 	1 + 1! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 methodWithCollectionWithNoTypeError
 
 	| collection |
@@ -8775,7 +8775,7 @@ methodWithCollectionWithNoTypeError
 	collection := OrderedCollection with: 1.
 	collection do: [ :item | item factorial ]! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
 methodWithIfNotNilWithoutBlock
 
 	| v1 |
@@ -8785,32 +8785,32 @@ methodWithIfNotNilWithoutBlock
 
 	v1 ifNotNil: v1 + 1! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 methodWithManyMessageNotUnderstood
 
 	'false' not factorial! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 methodWithMessageArgumentToResolve
 
 	self methodSumsNumber: '10' factorial anotherNumber: '5' factorial! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 methodWithMessageNestedNotUnderstoodOnReceiver
 
 	'false' not not! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 methodWithMessageNotUnderstood
 
 	'false' not! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 methodWithMessageNotUnderstoodInCascade
 
 	'false' size; not! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 methodWithMessageSentToTheResultOfOneSentToACastedVariable
 
 	| v1 |
@@ -8820,23 +8820,23 @@ methodWithMessageSentToTheResultOfOneSentToACastedVariable
 
 	^v1 ifNil: [ 'no number' ] ifNotNil: [ v1 odd printString ]! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 methodWithMessageWithNoReturnTypes
 
 	(self methodSumsNumber: 1 anotherNumber: 1) factorial! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 methodWithPrimitive
 
 	<primitive: 111>
 	'false' not! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 methodWithReceiverWithNoTypes
 
 	nilVariableWithNoType size! !
 
-!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+!MethodTypeCheckerIssuesTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 methodWithVariableWithManyTypes
 
 	| v1 |
@@ -18167,33 +18167,33 @@ typeCheck: aSelector andAssert: assertionsBlock
 
 	! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 typeCheckerForAll: aCollectionOfSelectors
 
 	| methodsToCheck |
 
-	methodsToCheck := aCollectionOfSelectors collect: [ :aSelector | ManyTypeCheckerDragonTestMethods >> aSelector ].
+	methodsToCheck := aCollectionOfSelectors collect: [ :aSelector | ManyMethodsTypeCheckerTestMethods >> aSelector ].
 
 	^(ManyMethodsTypeChecker forAll: methodsToCheck) value! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
 typeCheckerOf: aCompiledMethod
 
 	^(MethodTypeChecker for: aCompiledMethod) value! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 typeCheckersOfMethodsOf: aBehavior
 
 	^aBehavior selectors asArray collect: [ :aSelector | self typeCheckerOf: aBehavior >> aSelector ]! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test01ManyMethodsCanBeTypeChecked
 
 	| typeChecker methodWithTypeErrorTypeChecker methodWithManyTypeErrorsTypeChecker |
 
 	typeChecker := self typeCheckerForAll: #(#methodWithTypeError #methodWithManyTypeErrors).
-	methodWithTypeErrorTypeChecker := self typeCheckerOf: ManyTypeCheckerDragonTestMethods >> #methodWithTypeError.
-	methodWithManyTypeErrorsTypeChecker := self typeCheckerOf: ManyTypeCheckerDragonTestMethods >> #methodWithManyTypeErrors.
+	methodWithTypeErrorTypeChecker := self typeCheckerOf: ManyMethodsTypeCheckerTestMethods >> #methodWithTypeError.
+	methodWithManyTypeErrorsTypeChecker := self typeCheckerOf: ManyMethodsTypeCheckerTestMethods >> #methodWithManyTypeErrors.
 
 	self
 		assert: typeChecker errorsSize
@@ -18202,14 +18202,14 @@ test01ManyMethodsCanBeTypeChecked
 		assert: typeChecker warningsSize
 		equals: methodWithTypeErrorTypeChecker warningsSize + methodWithManyTypeErrorsTypeChecker warningsSize! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:27 pm (UTC)'!
 test02ClassesCanBeTypeChecked
 
 	| typeChecker typeCheckers |
 
-	typeChecker := (ManyMethodsTypeChecker forClass: MethodTypeCheckerDragonTest) value.
-	typeCheckers := (self typeCheckersOfMethodsOf: MethodTypeCheckerDragonTest),
-		(self typeCheckersOfMethodsOf: MethodTypeCheckerDragonTest class).
+	typeChecker := (ManyMethodsTypeChecker forClass: MethodTypeCheckerIssuesTest) value.
+	typeCheckers := (self typeCheckersOfMethodsOf: MethodTypeCheckerIssuesTest),
+		(self typeCheckersOfMethodsOf: MethodTypeCheckerIssuesTest class).
 
 	self
 		assert: typeChecker errorsSize
@@ -18218,12 +18218,12 @@ test02ClassesCanBeTypeChecked
 		assert: typeChecker warningsSize
 		equals: (typeCheckers sum: [ :aTypeChecker | aTypeChecker warningsSize ])! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test03MethodsWithoutTypeAnnotationsGenerateAnAlert
 
 	| typeChecker |
 
-	(ManyTypeCheckerDragonTestMethods >> #methodNotAnnotatingTypes) removeProperties.
+	(ManyMethodsTypeCheckerTestMethods >> #methodNotAnnotatingTypes) removeProperties.
 
 	typeChecker := self typeCheckerForAll: #(#methodNotAnnotatingTypes).
 
@@ -18231,7 +18231,7 @@ test03MethodsWithoutTypeAnnotationsGenerateAnAlert
 	self assert: typeChecker errorsIsEmpty.
 	self assert: typeChecker warningsIsEmpty! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test04AlertsDetectIfNone
 
 	| typeChecker alert |
@@ -18243,7 +18243,7 @@ test04AlertsDetectIfNone
 	self assert: alert receiver isTemp.
 	self assert: alert selector key equals: #date! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test05AlertsDetectIfNoneValuesIfNoneWhenNoAlertFound
 
 	| typeChecker |
@@ -18252,7 +18252,7 @@ test05AlertsDetectIfNoneValuesIfNoneWhenNoAlertFound
 
 	self assert: (typeChecker alertsDetect: [ :anAlert | true ] ifNone: [ #none ]) equals: #none! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test06WarningsCollectsAllTypeCheckersWarnings
 
 	| typeChecker |
@@ -18261,7 +18261,7 @@ test06WarningsCollectsAllTypeCheckersWarnings
 
 	self assert: typeChecker warnings notEmpty! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test07ErrorsDetectIfNone
 
 	| typeChecker error |
@@ -18271,7 +18271,7 @@ test07ErrorsDetectIfNone
 	error := typeChecker errorsDetect: [ :anError | true ] ifNone: [ self fail ].
 	self assert: error selector key equals: #date! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test08ErrorsDetectIfNoneValuesIfNoneWhenNoErrorFound
 
 	| typeChecker |
@@ -18280,7 +18280,7 @@ test08ErrorsDetectIfNoneValuesIfNoneWhenNoErrorFound
 
 	self assert: (typeChecker errorsDetect: [ :anError | true ] ifNone: [ #none ]) equals: #none! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test09AlertsCollectsAllTypeCheckersAlerts
 
 	| typeChecker |
@@ -18289,7 +18289,7 @@ test09AlertsCollectsAllTypeCheckersAlerts
 
 	self assert: typeChecker alerts notEmpty! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 test10WarningsDetectIfNone
 
 	| typeChecker warning |
@@ -18300,7 +18300,7 @@ test10WarningsDetectIfNone
 	self assert: warning receiver isMessageNode.
 	self assert: warning selector key equals: #first! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
 test11WarningsDetectIfNoneValuesIfNoneWhenNoWarningFound
 
 	| typeChecker |
@@ -18309,39 +18309,39 @@ test11WarningsDetectIfNoneValuesIfNoneWhenNoWarningFound
 
 	self assert: (typeChecker warningsDetect: [ :aWarning | true ] ifNone: [ #none ]) equals: #none! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
 test12HasErrorsReturnsTrueIfATypeCheckerHasErrors
 
 	self assert: (self typeCheckerForAll: #(#methodWithTypeError)) hasErrors! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
 test13HasErrorsReturnsFalseWhenNoErrorFound
 
 	self deny: (self typeCheckerForAll: #(#methodWithoutTypeErrors)) hasErrors! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
 test14ErrorsCollectsAllTypeCheckersErrors
 
 	self assert: (self typeCheckerForAll: #(#methodWithTypeError)) errors notEmpty! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
 test15HasErrorsOrWarnings
 
 	self assert: (self typeCheckerForAll: #(#methodWithTypeError)) hasErrorsOrWarnings! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test16HasAlertsWhenATypeCheckerHasAlerts
 
 	self assert: (self typeCheckerForAll: #(#methodWithReceiverWithNoTypes)) hasAlerts.
 	self deny: (self typeCheckerForAll: #(#methodWithoutTypeErrors)) hasAlerts! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test17HasNoErrorsAndWarningsWhenNoTypeCheckerHasThem
 
 	self assert: (self typeCheckerForAll: #(#methodWithoutTypeErrors)) hasNoErrorsAndWarnings.
 	self deny: (self typeCheckerForAll: #(#methodWithTypeError)) hasNoErrorsAndWarnings! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test18ErrorsAndWarningsAreListedUnderTheReferenceOfTheirMethod
 
 	| typeChecker listed |
@@ -18350,37 +18350,37 @@ test18ErrorsAndWarningsAreListedUnderTheReferenceOfTheirMethod
 	listed := typeChecker errorsAndWarningsAsMethodReferencesWithAlerts: false.
 
 	self assert: listed size equals: 2.
-	self assert: listed first equals: (ManyTypeCheckerDragonTestMethods >> #methodWithTypeError) asMethodReference.
+	self assert: listed first equals: (ManyMethodsTypeCheckerTestMethods >> #methodWithTypeError) asMethodReference.
 	self assert: listed second displayStringOrText equals: '  Error: #date not implemented in SmallInteger'! !
 
-!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test19AllTheClassesOfACollectionCanBeTypeChecked
 
 	| typeChecker |
 
-	typeChecker := (ManyMethodsTypeChecker forAllClasses: { ManyTypeCheckerDragonTestMethods. TypeCheckerDragonTestMethods }) value.
+	typeChecker := (ManyMethodsTypeChecker forAllClasses: { ManyMethodsTypeCheckerTestMethods. MethodTypeCheckerIssuesTestMethods }) value.
 
 	self
 		assert: typeChecker errorsSize
-		equals: (ManyMethodsTypeChecker forClass: ManyTypeCheckerDragonTestMethods) value errorsSize
-			+ (ManyMethodsTypeChecker forClass: TypeCheckerDragonTestMethods) value errorsSize! !
+		equals: (ManyMethodsTypeChecker forClass: ManyMethodsTypeCheckerTestMethods) value errorsSize
+			+ (ManyMethodsTypeChecker forClass: MethodTypeCheckerIssuesTestMethods) value errorsSize! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
 
 	aClass new perform: aSelector.
 
 	self typeCheckOn: aClass >> aSelector andAssert: anAssertionBlock! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 performMethodWithSelector: aSelector typeCheckAndAssert: anAssertionBlock
 
 	self
-		performMethodWithClass: TypeCheckerDragonTestMethods
+		performMethodWithClass: MethodTypeCheckerIssuesTestMethods
 		andSelector: aSelector
 		typeCheckAndAssert: anAssertionBlock! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
 typeCheckOn: aCompiledMethod andAssert: anAssertionBlock
 
 	| typeChecker |
@@ -18389,28 +18389,28 @@ typeCheckOn: aCompiledMethod andAssert: anAssertionBlock
 
 	anAssertionBlock value: typeChecker value: aCompiledMethod! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 typeCheckWithSelector: aSelector andAssert: anAssertionBlock
 
-	self typeCheckOn: TypeCheckerDragonTestMethods >> aSelector andAssert: anAssertionBlock! !
+	self typeCheckOn: MethodTypeCheckerIssuesTestMethods >> aSelector andAssert: anAssertionBlock! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test01MethodTypedCorrectlyDoesNotGenerateIssues
 
 	self typeCheckWithSelector: #methodTypedCorrectlyEnableTyping andAssert: [ :typeChecker :methodChecked |
 		self deny: typeChecker hasIssues.
 		self assert: typeChecker method equals: methodChecked.
-		self assert: typeChecker methodClass equals: TypeCheckerDragonTestMethods.
+		self assert: typeChecker methodClass equals: MethodTypeCheckerIssuesTestMethods.
 		self assert: typeChecker methodReference equals: methodChecked asMethodReference.
 		self assert: typeChecker methodSelector equals: methodChecked selector.
 		self assert: typeChecker classAndSelector equals: methodChecked classAndSelector ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test02MethodThatDoesNotAnnotateTypesGeneratesAnIssue
 
 	| methodToCheck |
 
-	methodToCheck := TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping.
+	methodToCheck := MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping.
 	methodToCheck removeProperties.
 
 	self typeCheckOn: methodToCheck andAssert: [ :typeChecker :methodChecked |
@@ -18420,13 +18420,13 @@ test02MethodThatDoesNotAnnotateTypesGeneratesAnIssue
 			equals: MethodNotAnnotatingTypesIssue problemDescription.
 		self assert: typeChecker issues anyOne compiledMethod equals: methodToCheck ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 test03PrimitiveMethodsAreNotTypeChecked
 
 	self typeCheckWithSelector: #methodWithPrimitive andAssert: [ :typeChecker :methodChecked |
 		self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 test04MethodWithMessageNotUnderstoodByReceiverGeneratesError
 
 	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked | | error |
@@ -18438,7 +18438,7 @@ test04MethodWithMessageNotUnderstoodByReceiverGeneratesError
 		self assert: error selector key equals: #not.
 		self assert: error notImplementedTypes includes: String ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test05MethodWithTypeErrorOnMessageReceiverGeneratesAWarning
 
 	self typeCheckWithSelector: #methodWithMessageNestedNotUnderstoodOnReceiver andAssert: [ :typeChecker :methodChecked | | warning |
@@ -18452,7 +18452,7 @@ test05MethodWithTypeErrorOnMessageReceiverGeneratesAWarning
 		self assert: warning compiledMethod equals: methodChecked.
 		self assert: warning selector key equals: #not ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 test06MethodWithManyTypeErrorsOnMessageGeneratesAnErrorAndAWarning
 
 	self typeCheckWithSelector: #methodWithManyMessageNotUnderstood andAssert: [ :typeChecker :methodChecked | | warning |
@@ -18464,7 +18464,7 @@ test06MethodWithManyTypeErrorsOnMessageGeneratesAnErrorAndAWarning
 		self assert: warning receiver selector key equals: #not.
 		self assert: warning selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
 
 	self typeCheckWithSelector: #methodWithReceiverWithNoTypes andAssert: [ :typeChecker :methodChecked | | alert |
@@ -18477,7 +18477,7 @@ test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
 		self assert: alert receiver key equals: 'nilVariableWithNoType'.
 		self assert: alert selector key equals: #size ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 test08MethodWithMessageNotUnderstoodInArgumentsGeneratesAnErrorForEachOne
 
 	self typeCheckWithSelector: #methodWithMessageArgumentToResolve andAssert: [ :typeChecker :methodChecked |
@@ -18488,23 +18488,23 @@ test08MethodWithMessageNotUnderstoodInArgumentsGeneratesAnErrorForEachOne
 		self assert: typeChecker errors second receiver key equals: '5'.
 		self assert: typeChecker errors second selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 test09MethodThatSignalsAnExceptionWhenRunDoesNotGenerateIssues
 
 	self typeCheckWithSelector: #methodInstanceNotIndexable andAssert: [ :typeChecker :methodChecked |
 		self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:22:47 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test10_1TypeCheckingAgainDoesNotRepeatTheIssues
 
 	| typeChecker |
 
-	typeChecker := MethodTypeChecker for: TypeCheckerDragonTestMethods >> #methodWithMessageNotUnderstood.
+	typeChecker := MethodTypeChecker for: MethodTypeCheckerIssuesTestMethods >> #methodWithMessageNotUnderstood.
 	typeChecker value; value.
 
 	self assert: typeChecker issues size equals: 1! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAnAlert
 
 	self typeCheckWithSelector: #methodWithMessageWithNoReturnTypes andAssert: [ :typeChecker :methodChecked | | alert |
@@ -18515,7 +18515,7 @@ test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAnAlert
 		self assert: alert receiver selector key equals: #methodSumsNumber:anotherNumber:.
 		self assert: alert selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
 
 	self performMethodWithSelector: #methodWithCollectionWithNoTypeError typeCheckAndAssert: [ :typeChecker :methodChecked | | alert |
@@ -18527,7 +18527,7 @@ test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
 		self assert: alert receiver key equals: 'item'.
 		self assert: alert selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 test12MethodWithVariableWithManyTypesGeneratesAnErrorNamingEachUnsupportedType
 
 	self performMethodWithSelector: #methodWithVariableWithManyTypes typeCheckAndAssert: [ :typeChecker :methodChecked | | error |
@@ -18542,7 +18542,7 @@ test12MethodWithVariableWithManyTypesGeneratesAnErrorNamingEachUnsupportedType
 		self assert: error notImplementedTypes includes: String.
 		self assert: error notImplementedTypes includes: OrderedCollection ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 test13TypeCastIfTrueCorrectlyAppliesCastedType
 
 	self
@@ -18550,7 +18550,7 @@ test13TypeCastIfTrueCorrectlyAppliesCastedType
 		andSelector: #typeCastIfTrue
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test14TypeCastIfFalseReturnsAllTypesButRejected
 
 	self
@@ -18558,7 +18558,7 @@ test14TypeCastIfFalseReturnsAllTypesButRejected
 		andSelector: #typeCastIfFalse
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test15TypeCastIfTrueIfFalseCorrectlyAppliesAndRejectsCastedType
 
 	#(#typeCastIfTrueIfFalse #typeCastIfFalseIfTrue) do: [ :aSelector |
@@ -18567,7 +18567,7 @@ test15TypeCastIfTrueIfFalseCorrectlyAppliesAndRejectsCastedType
 			andSelector: aSelector
 			typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ] ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test16TypeCastNestedRejectionsRejectsEachLevelCastedType
 
 	self
@@ -18575,7 +18575,7 @@ test16TypeCastNestedRejectionsRejectsEachLevelCastedType
 		andSelector: #typeCastIfFalseNested
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test17TypeCastManyVariablesNestedRejectionsRejectsEachLevelCastedTypeForEachVariable
 
 	self
@@ -18583,7 +18583,7 @@ test17TypeCastManyVariablesNestedRejectionsRejectsEachLevelCastedTypeForEachVari
 		andSelector: #typeCastIfTrueIfFalseNestedManyVariables
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test18GuardClauseWithReturnRejectsTheTypeInTheMessagesThatFollow
 
 	self
@@ -18591,7 +18591,7 @@ test18GuardClauseWithReturnRejectsTheTypeInTheMessagesThatFollow
 		andSelector: #ifNilMessageWithReturn
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test19BlockOfConjunctionIsTypeCheckedInTheContextOfTheConditionBeforeIt
 
 	self
@@ -18599,7 +18599,7 @@ test19BlockOfConjunctionIsTypeCheckedInTheContextOfTheConditionBeforeIt
 		andSelector: #conjunctionWithNotNil
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test20BlockOfDisjunctionIsTypeCheckedInTheContextOfTheConditionBeforeItRejected
 
 	self
@@ -18607,14 +18607,14 @@ test20BlockOfDisjunctionIsTypeCheckedInTheContextOfTheConditionBeforeItRejected
 		andSelector: #disjunctionWithIsNil
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test21MessageSentToTheResultOfOneSentToACastedVariableGeneratesNoWarning
 
 	self
 		performMethodWithSelector: #methodWithMessageSentToTheResultOfOneSentToACastedVariable
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test22MessagesOfACascadeAreTypeChecked
 
 	self typeCheckWithSelector: #methodWithMessageNotUnderstoodInCascade andAssert: [ :typeChecker :methodChecked | | error |
@@ -18624,7 +18624,7 @@ test22MessagesOfACascadeAreTypeChecked
 		self assert: error receiver key equals: 'false'.
 		self assert: error selector key equals: #not ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
 test23IfNotNilInACascadeIsTypeCheckedRejectingNil
 
 	self
@@ -18632,7 +18632,7 @@ test23IfNotNilInACascadeIsTypeCheckedRejectingNil
 		andSelector: #ifNotNilMessageInCascade
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
 test24ArgumentOfIfNotNilThatIsNotABlockIsTypeCheckedWithNil
 
 	self performMethodWithSelector: #methodWithIfNotNilWithoutBlock typeCheckAndAssert: [ :typeChecker :methodChecked |
@@ -18641,7 +18641,7 @@ test24ArgumentOfIfNotNilThatIsNotABlockIsTypeCheckedWithNil
 			assert: typeChecker errors anyOne problemDescription
 			equals: '#+ not implemented in UndefinedObject' ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 test25UnaryMessageAnsweredWithALiteralBooleanIsTypeCheckedAsATypeTest
 
 	self
@@ -18649,29 +18649,29 @@ test25UnaryMessageAnsweredWithALiteralBooleanIsTypeCheckedAsATypeTest
 		andSelector: #unaryMessageAnsweredWithALiteralBoolean
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:38:43 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:38:43 pm (UTC)'!
 test26IssueOfAMessageSendKnowsTheSourceCodeRangeOfTheMessage
 
 	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked | | range |
 		range := typeChecker errors anyOne sourceCodeRange first.
 		self assert: (methodChecked sourceCode copyFrom: range first to: range last) equals: 'not' ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test27IssueOfAMethodNotAnnotatingTypesHasNoSourceCodeRange
 
 	| issue |
 
-	issue := MethodNotAnnotatingTypesIssue for: TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping.
+	issue := MethodNotAnnotatingTypesIssue for: MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping.
 
 	self assert: issue sourceCodeRange isEmpty! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test28IssueKnowsTheReferenceOfItsMethod
 
 	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked |
 		self assert: typeChecker errors anyOne methodReference equals: methodChecked asMethodReference ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test29ErrorIsDisplayedWithItsKindAndItsDescription
 
 	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked |
@@ -18679,7 +18679,7 @@ test29ErrorIsDisplayedWithItsKindAndItsDescription
 			assert: typeChecker errors anyOne displayStringOrText
 			equals: 'Error: #not not implemented in String' ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test30WarningIsDisplayedWithItsKindAndItsDescription
 
 	self typeCheckWithSelector: #methodWithMessageNestedNotUnderstoodOnReceiver andAssert: [ :typeChecker :methodChecked |
@@ -18687,7 +18687,7 @@ test30WarningIsDisplayedWithItsKindAndItsDescription
 			assert: typeChecker warnings anyOne displayStringOrText
 			equals: 'Warning: Can not deduce receiver''s type because: #not not implemented in String' ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test31AlertIsDisplayedWithItsKindAndItsDescription
 
 	self typeCheckWithSelector: #methodWithReceiverWithNoTypes andAssert: [ :typeChecker :methodChecked |
@@ -18695,16 +18695,16 @@ test31AlertIsDisplayedWithItsKindAndItsDescription
 			assert: typeChecker alerts anyOne displayStringOrText
 			equals: 'Alert: No type information on receiver collected' ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 test32IssueOfAMethodNotAnnotatingTypesIsDisplayedAsAnAlert
 
 	| issue |
 
-	issue := MethodNotAnnotatingTypesIssue for: TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping.
+	issue := MethodNotAnnotatingTypesIssue for: MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping.
 
 	self assert: issue displayStringOrText equals: 'Alert: Method is not annotating types'! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test33ErrorsAndWarningsAreListedAsMethodReferences
 
 	self typeCheckWithSelector: #methodWithMessageNestedNotUnderstoodOnReceiver andAssert: [ :typeChecker :methodChecked | | listed |
@@ -18713,7 +18713,7 @@ test33ErrorsAndWarningsAreListedAsMethodReferences
 			assert: (listed collect: [ :aMethodReference | aMethodReference displayStringOrText ]) asArray
 			equals: #('Error: #not not implemented in String' 'Warning: Can not deduce receiver''s type because: #not not implemented in String') ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 test34AlertsAreListedAsMethodReferencesWhenAsked
 
 	self typeCheckWithSelector: #methodWithReceiverWithNoTypes andAssert: [ :typeChecker :methodChecked | | listed |
@@ -18723,13 +18723,13 @@ test34AlertsAreListedAsMethodReferencesWhenAsked
 			assert: (listed collect: [ :aMethodReference | aMethodReference displayStringOrText ]) asArray
 			equals: #('Alert: No type information on receiver collected') ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 setUp
 
 	"A test removes the type information of the first method, and the second one must have no return types."
 
-	(TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping) initializeTypeInformation.
-	(TypeCheckerDragonTestMethods >> #methodSumsNumber:anotherNumber:) initializeTypeInformation! !
+	(MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping) initializeTypeInformation.
+	(MethodTypeCheckerIssuesTestMethods >> #methodSumsNumber:anotherNumber:) initializeTypeInformation! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:17:40 am (UTC)'!
 README
