@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:21 pm'!
-'Description Create the type checker of a method, which answers the method it checks and has no issues yet'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:35 pm'!
+'Description Add failing test for a method that does not annotate types generating an issue'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19171,6 +19171,28 @@ test01MethodTypedCorrectlyDoesNotGenerateIssues
 		self assert: typeChecker methodReference equals: methodChecked asMethodReference.
 		self assert: typeChecker methodSelector equals: methodChecked selector.
 		self assert: typeChecker classAndSelector equals: methodChecked classAndSelector ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+test02MethodThatDoesNotAnnotateTypesGeneratesAnIssue
+
+	| methodToCheck |
+
+	methodToCheck := TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping.
+	methodToCheck removeProperties.
+
+	self typeCheckOn: methodToCheck andAssert: [ :typeChecker :methodChecked |
+		self assert: typeChecker issues size equals: 1.
+		self
+			assert: typeChecker issues anyOne problemDescription
+			equals: MethodNotAnnotatingTypesIssue problemDescription.
+		self assert: typeChecker issues anyOne compiledMethod equals: methodToCheck ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+setUp
+
+	"A test removes the type information of this method, so it is set again before each one."
+
+	(TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping) initializeTypeInformation! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:17:40 am (UTC)'!
 README
