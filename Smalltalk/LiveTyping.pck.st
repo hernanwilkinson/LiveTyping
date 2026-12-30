@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:40 pm'!
-'Description Add failing test for detecting an alert among the ones of many methods'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:44 pm'!
+'Description Detect an alert among the ones of a type checker'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9893,6 +9893,11 @@ warningsSize
 alerts
 
 	self subclassResponsibility! !
+
+!TypeCheckerDragon methodsFor: 'alerts' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+alertsDetect: aCondition ifNone: aNoneBlock
+
+	^self alerts detect: aCondition ifNone: aNoneBlock! !
 
 !TypeCheckerDragon methodsFor: 'alerts' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 alertsSize
