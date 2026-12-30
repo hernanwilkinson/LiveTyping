@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:35 pm'!
-'Description Add failing test for a method that does not annotate types generating an issue'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:47 pm'!
+'Description Report an issue for a method that is not annotating types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -956,6 +956,16 @@ Object subclass: #TypeCheckerTestMethods
 TypeCheckerTestMethods class
 	instanceVariableNames: ''!
 
+!classDefinition: #MethodNotAnnotatingTypesIssue category: #'LiveTyping-TypeCheckingDragon'!
+Object subclass: #MethodNotAnnotatingTypesIssue
+	instanceVariableNames: 'compiledMethod'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'MethodNotAnnotatingTypesIssue class' category: #'LiveTyping-TypeCheckingDragon'!
+MethodNotAnnotatingTypesIssue class
+	instanceVariableNames: ''!
+
 !classDefinition: #MethodTypeCheckerDragon category: #'LiveTyping-TypeCheckingDragon'!
 Object subclass: #MethodTypeCheckerDragon
 	instanceVariableNames: 'compiledMethod issues'
@@ -1569,6 +1579,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !TypesWithContextAppliersTestMethods commentStamp: '<historical>'!
 I hold the example methods TypesWithContextAppliersTest asks the types of.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!MethodNotAnnotatingTypesIssue commentStamp: '<historical>'!
+I am the issue the type checker reports for a method that is not annotating types, which can not be type checked.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -9602,6 +9617,31 @@ classMethodWithTypeError
 
 	1 date! !
 
+!MethodNotAnnotatingTypesIssue methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+initializeFor: aCompiledMethod
+
+	compiledMethod := aCompiledMethod! !
+
+!MethodNotAnnotatingTypesIssue methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+compiledMethod
+
+	^compiledMethod! !
+
+!MethodNotAnnotatingTypesIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+problemDescription
+
+	^self class problemDescription! !
+
+!MethodNotAnnotatingTypesIssue class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+for: aCompiledMethod
+
+	^self new initializeFor: aCompiledMethod! !
+
+!MethodNotAnnotatingTypesIssue class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+problemDescription
+
+	^'Method is not annotating types'! !
+
 !MethodTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 initializeFor: aCompiledMethod
 
@@ -9611,12 +9651,20 @@ initializeFor: aCompiledMethod
 !MethodTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 value
 
+	compiledMethod isAnnotatingTypes ifFalse: [
+		issues add: (MethodNotAnnotatingTypesIssue for: compiledMethod) ].
+
 	^self! !
 
 !MethodTypeCheckerDragon methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 hasIssues
 
 	^issues notEmpty! !
+
+!MethodTypeCheckerDragon methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+issues
+
+	^issues copy! !
 
 !MethodTypeCheckerDragon methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 classAndSelector
