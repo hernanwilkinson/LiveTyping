@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:22 pm'!
-'Description Add test for a message a variable with many types does not understand generating an error naming each type'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:26 pm'!
+'Description Add test for a type cast in an ifTrue: generating no issues'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19748,6 +19748,14 @@ test12MethodWithVariableWithManyTypesGeneratesAnErrorNamingEachUnsupportedType
 		self assert: error notImplementedTypes size equals: 2.
 		self assert: error notImplementedTypes includes: String.
 		self assert: error notImplementedTypes includes: OrderedCollection ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+test13TypeCastIfTrueCorrectlyAppliesCastedType
+
+	self
+		performMethodWithClass: TypesWithContextAppliersTestMethods
+		andSelector: #typeCastIfTrue
+		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
