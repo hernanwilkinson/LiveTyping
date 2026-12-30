@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:05 pm'!
-'Description Keep in the issues of a message send the method node, to answer the source code range of the message'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:09 pm'!
+'Description Add failing test for the issue of a method not annotating types having no source code range'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20357,6 +20357,15 @@ test26IssueOfAMessageSendKnowsTheSourceCodeRangeOfTheMessage
 	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked | | range |
 		range := typeChecker errors anyOne sourceCodeRange first.
 		self assert: (methodChecked sourceCode copyFrom: range first to: range last) equals: 'not' ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+test27IssueOfAMethodNotAnnotatingTypesHasNoSourceCodeRange
+
+	| issue |
+
+	issue := MethodNotAnnotatingTypesIssue for: TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping.
+
+	self assert: issue sourceCodeRange isEmpty! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
