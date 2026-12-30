@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:36 pm'!
-'Description Answer the alerts of all the methods type checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:40 pm'!
+'Description Add failing test for detecting an alert among the ones of many methods'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10189,6 +10189,15 @@ methodWithManyTypeErrors
 	'hello' factorial! !
 
 !ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+methodWithReceiverWithNoTypes
+
+	| temp1 |
+
+	false ifTrue: [
+		temp1 := 1.
+		temp1 date ]! !
+
+!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodWithTypeError
 
 	1 date! !
@@ -19835,6 +19844,18 @@ test03MethodsWithoutTypeAnnotationsGenerateAnAlert
 	self assert: typeChecker alertsSize equals: 1.
 	self assert: typeChecker errorsIsEmpty.
 	self assert: typeChecker warningsIsEmpty! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test04AlertsDetectIfNone
+
+	| typeChecker alert |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithReceiverWithNoTypes).
+
+	self assert: typeChecker alertsSize equals: 1.
+	alert := typeChecker alertsDetect: [ :anAlert | true ] ifNone: [ self fail ].
+	self assert: alert receiver isTemp.
+	self assert: alert selector key equals: #date! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
