@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:40 am'!
-'Description Add test for an is message no type of the variable answers true to removing them all'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:50 am'!
+'Description Add failing test for an is message that is not answered with a literal boolean keeping the types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6592,6 +6592,16 @@ isIsMessageDifferentTypes
 	v1 := 'test'.
 
 	v1 isInteger ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isIsMessageNotAnsweredWithALiteralBoolean
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'test'.
+
+	v1 isEmpty ifTrue: [ v1 size ] ifFalse: [ v1 first ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 isIsMessageOnADifferentVariable
@@ -13274,6 +13284,19 @@ test30IsIsTypeMessageOnDifferentVariableShouldNotFilter
 			self assert: types size equals: 2.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+test31_2IsTypeMessageNotAnsweredWithALiteralBooleanKeepsTheTypes
+
+	#('[ v1 size. ]' '[ v1 first. ]') do: [ :aBlockSourceCode |
+		self
+			withMessageName: #isIsMessageNotAnsweredWithALiteralBoolean
+			calculateTypesOfNode: 'v1'
+			withinBlockWithCode: aBlockSourceCode
+			asserting: [ :types |
+				self assert: types size equals: 2.
+				self assert: types includes: OrderedCollection.
+				self assert: types includes: String ] ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 test31IsIsTypeMessageOnDifferentTypesShouldRemoveAll
