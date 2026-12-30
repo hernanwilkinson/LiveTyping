@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:56:43 pm'!
-'Description Add failing test for a disjunction of class comparisons collecting the classes of both'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:57:12 pm'!
+'Description Give a variable under a disjunction the classes each of its conditions casts it to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -522,6 +522,16 @@ CastingRejectingContextApplier subclass: #IsTypeMessageContextApplier
 	category: 'LiveTyping-ContextAppliers'!
 !classDefinition: 'IsTypeMessageContextApplier class' category: #'LiveTyping-ContextAppliers'!
 IsTypeMessageContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #DisjunctionContextApplier category: #'LiveTyping-ContextAppliers'!
+TypeContextApplier subclass: #DisjunctionContextApplier
+	instanceVariableNames: 'contextAppliers previousContext'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'DisjunctionContextApplier class' category: #'LiveTyping-ContextAppliers'!
+DisjunctionContextApplier class
 	instanceVariableNames: ''!
 
 !classDefinition: #EqualsToLiteralContextApplier category: #'LiveTyping-ContextAppliers'!
@@ -1459,6 +1469,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 I am the context of a block guarded by a message whose name begins with is, as in: anObject isString ifTrue: [ ... ]. I look at how each type the object had answers that message: casting keeps the types that can answer true and rejecting the ones that can answer false. When no type the object had can answer true, the object is cast to the classes whose method answers true.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!DisjunctionContextApplier commentStamp: '<historical>'!
+I am the context of a block that is reached when any of several conditions holds, as in: (anObject isString or: [ anObject isSymbol ]) ifTrue: [ ... ]. The type I give a node has the classes of the types that the context of each condition gives it.
+
+I come from the LogicalContextApplier of TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !EqualsToLiteralContextApplier commentStamp: '<historical>'!
 I am the context of a block guarded by the comparison of an object with a literal, as in: anObject = 5 ifTrue: [ ... ]. Where they are equal the object has the type of the literal; where they are not, nothing is known, so its types are the ones it had.
@@ -5860,6 +5875,16 @@ contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejec
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+contextFor: aCondition whenLogicalOperatorWithBlockRejecting: aBlockIsRejecting
+
+	| contextAppliers |
+
+	contextAppliers := aCondition logicalOperands collect: [ :anOperand |
+		self contextFor: anOperand withBlockRejecting: aBlockIsRejecting ].
+
+	^DisjunctionContextApplier withAll: contextAppliers withPreviousContext: self! !
+
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting
 
@@ -5869,13 +5894,16 @@ contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejec
 		isRejecting: aBlockIsRejecting
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
 
 	aCondition isNegated ifTrue: [
 		^self contextFor: aCondition receiver withBlockRejecting: aBlockIsRejecting not ].
+
+	aCondition isOr ifTrue: [
+		^self contextFor: aCondition whenLogicalOperatorWithBlockRejecting: aBlockIsRejecting ].
 
 	aCondition isComparingEqualityForClassWithObjectClass ifTrue: [
 		^self
@@ -6150,6 +6178,42 @@ with: aMessageSelector on: anObjectToCast isRejecting: aTypeShouldBeFiltered wit
 		on: anObjectToCast
 		isRejecting: aTypeShouldBeFiltered
 		withPreviousContext: aContextApplier! !
+
+!DisjunctionContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+initializeWithAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier
+
+	contextAppliers := aCollectionOfContextAppliers.
+	previousContext := aContextApplier! !
+
+!DisjunctionContextApplier methodsFor: 'updating / restoration' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+previous
+
+	^previousContext! !
+
+!DisjunctionContextApplier methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| liveTypes |
+
+	liveTypes := contextAppliers collect: [ :aContextApplier |
+		aContextApplier
+			liveTypeFor: aParseNode
+			in: aCompiledMethod
+			addingIncompleteTypeInfoTo: aCollectionOfReasons ].
+
+	^LiveType for: (self classesOfAll: liveTypes)! !
+
+!DisjunctionContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+classesOfAll: aCollectionOfLiveTypes
+
+	^(aCollectionOfLiveTypes
+		inject: #()
+		into: [ :classes :aLiveType | classes, aLiveType classes ]) withoutDuplicates! !
+
+!DisjunctionContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+withAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier
+
+	^self new initializeWithAll: aCollectionOfContextAppliers withPreviousContext: aContextApplier! !
 
 !EqualsToLiteralContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
@@ -19429,6 +19493,13 @@ isReceiverNil
 isReceiverSymbol
 
 	^receiver isLiteralNode and: [ receiver key isSymbol ]! !
+
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+logicalOperands
+
+	"The compiler rewrites the arguments of and: and or:, so the blocks as they were written are asked for."
+
+	^{ receiver }, (self originalArguments collect: [ :aBlockNode | aBlockNode statements last ])! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:40:34 am (UTC)'!
 nodeTypePrintString
