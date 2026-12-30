@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:37 pm'!
-'Description Add failing test for the errors and the warnings of many methods being listed under the reference of their method'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:42 pm'!
+'Description List the errors and the warnings of many methods under the reference of their method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9998,6 +9998,29 @@ alerts
 
 	^self issuesThatEachTypeCheckerAnswersTo: [ :aTypeChecker | aTypeChecker alerts ]! !
 
+!ManyMethodsTypeCheckerDragon methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed
+
+	| listed |
+
+	listed := OrderedCollection new.
+	self sortedTypeCheckers do: [ :aTypeChecker | | issuesListed |
+		issuesListed := aTypeChecker
+			errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed
+			prefixing: '  '.
+		issuesListed ifNotEmpty: [
+			listed
+				add: aTypeChecker methodReference;
+				addAll: issuesListed ] ].
+
+	^listed! !
+
+!ManyMethodsTypeCheckerDragon methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+sortedTypeCheckers
+
+	^typeCheckers sorted: [ :aTypeChecker :anotherTypeChecker |
+		aTypeChecker methodReference <= anotherTypeChecker methodReference ]! !
+
 !ManyMethodsTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 forAll: aCollectionOfMethods
 
@@ -10092,13 +10115,18 @@ typeCheckWhenNotAnnotatingTypes
 !MethodTypeCheckerDragon methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed
 
+	^self errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed prefixing: ''! !
+
+!MethodTypeCheckerDragon methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed prefixing: aPrefix
+
 	| issuesToList |
 
 	issuesToList := anAlertShouldBeListed
 		ifTrue: [ self errors, self warnings, self alerts ]
 		ifFalse: [ self errors, self warnings ].
 
-	^issuesToList collect: [ :anIssue | TypeCheckingProblemToMethodReferenceAdapter of: anIssue prefixing: '' ]! !
+	^issuesToList collect: [ :anIssue | TypeCheckingProblemToMethodReferenceAdapter of: anIssue prefixing: aPrefix ]! !
 
 !MethodTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 for: aCompiledMethod
