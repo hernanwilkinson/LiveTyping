@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 29 December 2026 at 7:10:04 pm'!
-'Description Add test for the branches of an if that is the argument of a message being casted'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:29:21 am'!
+'Description Add test for a variable compared with a literal in an ifFalse: keeping its types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6184,6 +6184,17 @@ typeCastWithBranchAsMessageReceiver
 			v1 factorial.
 			self ]
 		ifFalse: [ self ]) someMessage! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to literal context' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+typeCastEqualsToLiteralIfFalse
+
+	| v1 |
+
+	v1 := 6.
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+
+	v1 = 5 ifFalse: [ v1 isEmpty ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12651,6 +12662,19 @@ test24_2BlockAfterAConditionThatIsNotCastingInsideATypeCastPreservesTheCastedTyp
 		withinBlockWithCode: '[ v1 sqrt. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to literal type context' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+test19ObjectEqualsToLiteralIfFalseReturnsPreviousTypes
+
+	self
+		withMessageName: #typeCastEqualsToLiteralIfFalse
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 3.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String.
 			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
