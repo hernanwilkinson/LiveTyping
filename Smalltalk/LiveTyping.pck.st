@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:27 pm'!
-'Description Add test for a unary message answered with a literal boolean being type checked as a type test'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:38:16 pm'!
+'Description Add failing test for the issue of a message send knowing the source code range of the message'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20326,6 +20326,13 @@ test25UnaryMessageAnsweredWithALiteralBooleanIsTypeCheckedAsATypeTest
 		performMethodWithClass: TypesWithContextAppliersTestMethods
 		andSelector: #unaryMessageAnsweredWithALiteralBoolean
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:38:43 pm (UTC)'!
+test26IssueOfAMessageSendKnowsTheSourceCodeRangeOfTheMessage
+
+	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked | | range |
+		range := typeChecker errors anyOne sourceCodeRange first.
+		self assert: (methodChecked sourceCode copyFrom: range first to: range last) equals: 'not' ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
