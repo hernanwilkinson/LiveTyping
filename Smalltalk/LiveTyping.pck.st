@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:34 am'!
-'Description Cast a variable to the kinds of the class it is asked to be a kind of'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:46 am'!
+'Description Add failing test for isKindOf: casting and rejecting the class of the variable too'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6422,6 +6422,16 @@ isKindOfCastForChildType
 	v1 := 'true'.
 
 	(v1 isKindOf: String) ifTrue: [ v1 first ] ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'is kind of context' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+isKindOfCastForParseNodeClass
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+
+	(v1 isKindOf: String) ifTrue: [ v1 class ] ifFalse: [ v1 class name ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -12977,6 +12987,24 @@ test23LiteralDistinctToObjectCastCorrectlyBothBranches
 			self assert: types includes: SmallInteger.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isKindOf context' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+test25_1IsKindOfCastsAndRejectsTheClassOfTheVariableToo
+
+	self
+		withMessageName: #isKindOfCastForParseNodeClass
+		calculateTypesOfNode: '{v1 class}'
+		withinBlockWithCode: '[ v1 class. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String class ].
+	self
+		withMessageName: #isKindOfCastForParseNodeClass
+		calculateTypesOfNode: '{v1 class}'
+		withinBlockWithCode: '[ v1 class name. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: OrderedCollection class ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'isKindOf context' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 test25IsKindOfForChildTypesFixesType
