@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:20:00 pm'!
-'Description Type an assignment with the type its value has in the context'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:20:12 pm'!
+'Description Add failing test for ifNotNil: in a cascade rejecting nil in its block'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6927,6 +6927,16 @@ ifNilMessageCast
 	v1 := nil.
 
 	v1 ifNil: [ v1 := Array new ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+ifNotNilMessageInCascade
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 printString; ifNotNil: [ v1 + 1 ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 ifNotNilMessageRejects
@@ -14271,6 +14281,17 @@ test41_2IfNotNilWithBlockArgumentRejectsNilFromTheVariableToo
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: Array ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+test41_3IfNotNilInACascadeRejectsNil
+
+	self
+		withMessageName: #ifNotNilMessageInCascade
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 + 1. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 test41IfNotNilKeepsPreviousTypes
