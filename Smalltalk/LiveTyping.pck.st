@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:42 pm'!
-'Description List the errors and the warnings of many methods under the reference of their method'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:46 pm'!
+'Description Add failing test for all the classes of a collection being type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20179,6 +20179,18 @@ test18ErrorsAndWarningsAreListedUnderTheReferenceOfTheirMethod
 	self assert: listed size equals: 2.
 	self assert: listed first equals: (ManyTypeCheckerDragonTestMethods >> #methodWithTypeError) asMethodReference.
 	self assert: listed second displayStringOrText equals: '  Error: #date not implemented in SmallInteger'! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+test19AllTheClassesOfACollectionCanBeTypeChecked
+
+	| typeChecker |
+
+	typeChecker := (ManyMethodsTypeCheckerDragon forAllClasses: { ManyTypeCheckerDragonTestMethods. TypeCheckerDragonTestMethods }) value.
+
+	self
+		assert: typeChecker errorsSize
+		equals: (ManyMethodsTypeCheckerDragon forClass: ManyTypeCheckerDragonTestMethods) value errorsSize
+			+ (ManyMethodsTypeCheckerDragon forClass: TypeCheckerDragonTestMethods) value errorsSize! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
