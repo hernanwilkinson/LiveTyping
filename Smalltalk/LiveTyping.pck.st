@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:31 pm'!
-'Description Add failing test for a method without type annotations generating an alert when many are checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:36 pm'!
+'Description Answer the alerts of all the methods type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9865,6 +9865,11 @@ errors
 	self subclassResponsibility! !
 
 !TypeCheckerDragon methodsFor: 'errors' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+errorsIsEmpty
+
+	^self errors isEmpty! !
+
+!TypeCheckerDragon methodsFor: 'errors' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 errorsSize
 
 	^self errors size! !
@@ -9875,9 +9880,24 @@ warnings
 	self subclassResponsibility! !
 
 !TypeCheckerDragon methodsFor: 'warnings' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+warningsIsEmpty
+
+	^self warnings isEmpty! !
+
+!TypeCheckerDragon methodsFor: 'warnings' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 warningsSize
 
 	^self warnings size! !
+
+!TypeCheckerDragon methodsFor: 'alerts' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+alerts
+
+	self subclassResponsibility! !
+
+!TypeCheckerDragon methodsFor: 'alerts' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+alertsSize
+
+	^self alerts size! !
 
 !ManyMethodsTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 initializeForAll: aCollectionOfMethods
@@ -9896,16 +9916,24 @@ value
 !ManyMethodsTypeCheckerDragon methodsFor: 'errors' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 errors
 
-	^typeCheckers
-		inject: OrderedCollection new
-		into: [ :errors :aTypeChecker | errors addAll: aTypeChecker errors; yourself ]! !
+	^self issuesThatEachTypeCheckerAnswersTo: [ :aTypeChecker | aTypeChecker errors ]! !
 
 !ManyMethodsTypeCheckerDragon methodsFor: 'warnings' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 warnings
 
+	^self issuesThatEachTypeCheckerAnswersTo: [ :aTypeChecker | aTypeChecker warnings ]! !
+
+!ManyMethodsTypeCheckerDragon methodsFor: 'issues - private' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+issuesThatEachTypeCheckerAnswersTo: aBlock
+
 	^typeCheckers
 		inject: OrderedCollection new
-		into: [ :warnings :aTypeChecker | warnings addAll: aTypeChecker warnings; yourself ]! !
+		into: [ :issues :aTypeChecker | issues addAll: (aBlock value: aTypeChecker); yourself ]! !
+
+!ManyMethodsTypeCheckerDragon methodsFor: 'alerts' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+alerts
+
+	^self issuesThatEachTypeCheckerAnswersTo: [ :aTypeChecker | aTypeChecker alerts ]! !
 
 !ManyMethodsTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 forAll: aCollectionOfMethods
