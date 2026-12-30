@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:42 pm'!
-'Description Add test for nested type casts over many variables generating no issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:46 pm'!
+'Description Add test for a guard clause with a return generating no issues in the messages that follow'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19799,6 +19799,14 @@ test17TypeCastManyVariablesNestedRejectionsRejectsEachLevelCastedTypeForEachVari
 	self
 		performMethodWithClass: TypesWithContextAppliersTestMethods
 		andSelector: #typeCastIfTrueIfFalseNestedManyVariables
+		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test18GuardClauseWithReturnRejectsTheTypeInTheMessagesThatFollow
+
+	self
+		performMethodWithClass: TypesWithContextAppliersTestMethods
+		andSelector: #ifNilMessageWithReturn
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
