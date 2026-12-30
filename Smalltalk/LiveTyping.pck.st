@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:23:57 pm'!
-'Description Move the type checker and its tests back to the LiveTyping-TypeChecking categories'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:24:34 pm'!
+'Description Rename TypeCheckingProblemToMethodReferenceAdapter to TypeCheckingIssueToMethodReferenceAdapter'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -764,14 +764,14 @@ TypeCheckingMessageSendIssue subclass: #TypeCheckingWarning
 TypeCheckingWarning class
 	instanceVariableNames: ''!
 
-!classDefinition: #TypeCheckingProblemToMethodReferenceAdapter category: #'LiveTyping-TypeChecking'!
-Object subclass: #TypeCheckingProblemToMethodReferenceAdapter
-	instanceVariableNames: 'typeCheckingProblem prefix'
+!classDefinition: #TypeCheckingIssueToMethodReferenceAdapter category: #'LiveTyping-TypeChecking'!
+Object subclass: #TypeCheckingIssueToMethodReferenceAdapter
+	instanceVariableNames: 'issue prefix'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeChecking'!
-!classDefinition: 'TypeCheckingProblemToMethodReferenceAdapter class' category: #'LiveTyping-TypeChecking'!
-TypeCheckingProblemToMethodReferenceAdapter class
+!classDefinition: 'TypeCheckingIssueToMethodReferenceAdapter class' category: #'LiveTyping-TypeChecking'!
+TypeCheckingIssueToMethodReferenceAdapter class
 	instanceVariableNames: ''!
 
 !classDefinition: #ManyMethodsTypeCheckerTestMethods category: #'LiveTyping-TypeChecking-Tests'!
@@ -7725,7 +7725,7 @@ errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed
 
 	^self errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed prefixing: ''! !
 
-!MethodTypeChecker methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodTypeChecker methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
 errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed prefixing: aPrefix
 
 	| issuesToList |
@@ -7734,7 +7734,7 @@ errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed prefixing: 
 		ifTrue: [ self errors, self warnings, self alerts ]
 		ifFalse: [ self errors, self warnings ].
 
-	^issuesToList collect: [ :anIssue | TypeCheckingProblemToMethodReferenceAdapter of: anIssue prefixing: aPrefix ]! !
+	^issuesToList collect: [ :anIssue | TypeCheckingIssueToMethodReferenceAdapter of: anIssue prefixing: aPrefix ]! !
 
 !MethodTypeChecker class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 for: aCompiledMethod
@@ -7975,43 +7975,41 @@ canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessa
 		of: aMethodNode
 		reason: (self canNotDeduceReceiverTypeDueToDescription: aReasonDescription)! !
 
-!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+!TypeCheckingIssueToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
 actualClass
 
-	^typeCheckingProblem methodReference actualClass! !
+	^issue methodReference actualClass! !
 
-!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+!TypeCheckingIssueToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
 methodSymbol
 
-	^typeCheckingProblem methodReference methodSymbol! !
+	^issue methodReference methodSymbol! !
 
-!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 18/Jul/2019, 9:30:18 pm (UTC)'!
+!TypeCheckingIssueToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
 sourceCodeRange
 
-	^typeCheckingProblem sourceCodeRange ! !
+	^issue sourceCodeRange ! !
 
-!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'printing' stamp: 'HAW 18/Jul/2019, 9:30:58 pm (UTC)'!
+!TypeCheckingIssueToMethodReferenceAdapter methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
 displayStringOrText
 
-	^prefix, typeCheckingProblem displayStringOrText! !
+	^prefix, issue displayStringOrText! !
 
-!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'initialization' stamp: 'HAW 18/Jul/2019, 9:27:00 pm (UTC)'!
-initializeOf: aTypeCheckingProblem prefixing: aHeader
+!TypeCheckingIssueToMethodReferenceAdapter methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
+initializeOf: aTypeCheckingIssue prefixing: aHeader
 
-	typeCheckingProblem := aTypeCheckingProblem.
-	prefix := aHeader ! !
+	issue := aTypeCheckingIssue.
+	prefix := aHeader! !
 
-!TypeCheckingProblemToMethodReferenceAdapter class methodsFor: 'instance creation' stamp: 'HAW 18/Jul/2019, 9:26:08 pm (UTC)'!
-of: aTypeCheckingProblem
+!TypeCheckingIssueToMethodReferenceAdapter class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
+of: aTypeCheckingIssue
 
-	^self of: aTypeCheckingProblem prefixing: ''! !
+	^self of: aTypeCheckingIssue prefixing: ''! !
 
-!TypeCheckingProblemToMethodReferenceAdapter class methodsFor: 'instance creation' stamp: 'HAW 18/Jul/2019, 9:26:37 pm (UTC)'!
-of: aTypeCheckingProblem prefixing: aHeader
+!TypeCheckingIssueToMethodReferenceAdapter class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
+of: aTypeCheckingIssue prefixing: aHeader
 
-	^self new initializeOf: aTypeCheckingProblem prefixing: aHeader
-
-! !
+	^self new initializeOf: aTypeCheckingIssue prefixing: aHeader! !
 
 !ManyMethodsTypeCheckerTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodNotAnnotatingTypes
