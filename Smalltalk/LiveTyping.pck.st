@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:19:51 pm'!
-'Description Add failing test for an assignment being typed with the type its value has in the context'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:20:00 pm'!
+'Description Type an assignment with the type its value has in the context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19757,6 +19757,14 @@ evaluatesToSameObjectAs: aVariableNode
 
 	^(variable evaluatesToSameObjectAs: aVariableNode)
 		or: [ value evaluatesToSameObjectAs: aVariableNode ]! !
+
+!AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons within: aContextApplier
+
+	^value
+		liveTypeIn: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons
+		within: aContextApplier! !
 
 !AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Mar/2019, 5:58:21 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
