@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:09 am'!
-'Description Add failing test for an is message in an ifFalse: rejecting the types that answer true to it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:45:19 am'!
+'Description Keep the types that answer false to the is message a variable is sent where it is rejected'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6025,6 +6025,12 @@ implementorsReturningTrue
 		collect: [ :aMethodReference | aMethodReference actualClass ]! !
 
 !IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isAnsweredFalseBy: aClass
+
+	^(aClass canUnderstand: messageSelector)
+		and: [ (aClass lookupSelector: messageSelector) isReturnSpecialFalse ]! !
+
+!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 isAnsweredTrueBy: aClass
 
 	^(aClass canUnderstand: messageSelector)
@@ -6042,6 +6048,18 @@ liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInf
 	castedClasses := originalLiveType classes select: [ :aClass | self isAnsweredTrueBy: aClass ].
 
 	^LiveType for: (castedClasses ifEmpty: [ self implementorsReturningTrue ])! !
+
+!IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| originalLiveType |
+
+	originalLiveType := self
+		previousLiveTypeFor: aParseNode
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons.
+
+	^LiveType for: (originalLiveType classes select: [ :aClass | self isAnsweredFalseBy: aClass ])! !
 
 !IsTypeMessageContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 with: aMessageSelector on: anObjectToCast isRejecting: aTypeShouldBeFiltered withPreviousContext: aContextApplier
