@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:08 pm'!
-'Description Add failing test for a correctly typed method generating no issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:37:21 pm'!
+'Description Create the type checker of a method, which answers the method it checks and has no issues yet'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13,6 +13,7 @@ SystemOrganization addCategory: #'LiveTyping-TypeChecking-Tests'!
 SystemOrganization addCategory: #'LiveTyping-ContextAppliers-Tests'!
 SystemOrganization addCategory: #'LiveTyping-ContextAppliers'!
 SystemOrganization addCategory: #'LiveTyping-TypeCheckingDragon-Tests'!
+SystemOrganization addCategory: #'LiveTyping-TypeCheckingDragon'!
 
 
 !classDefinition: #ActualMessageSendsCollector category: #LiveTyping!
@@ -955,6 +956,16 @@ Object subclass: #TypeCheckerTestMethods
 TypeCheckerTestMethods class
 	instanceVariableNames: ''!
 
+!classDefinition: #MethodTypeCheckerDragon category: #'LiveTyping-TypeCheckingDragon'!
+Object subclass: #MethodTypeCheckerDragon
+	instanceVariableNames: 'compiledMethod issues'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'MethodTypeCheckerDragon class' category: #'LiveTyping-TypeCheckingDragon'!
+MethodTypeCheckerDragon class
+	instanceVariableNames: ''!
+
 !classDefinition: #TypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
 Object subclass: #TypeCheckerDragonTestMethods
 	instanceVariableNames: ''
@@ -1558,6 +1569,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !TypesWithContextAppliersTestMethods commentStamp: '<historical>'!
 I hold the example methods TypesWithContextAppliersTest asks the types of.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!MethodTypeCheckerDragon commentStamp: '<historical>'!
+I type check a method: I look at each message it sends and report an issue when a type its receiver can have does not understand it. The types are the ones LiveTyping collected, as the conditions of the method leave them where the message is sent.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -9585,6 +9601,52 @@ methodWithWarningForError
 classMethodWithTypeError
 
 	1 date! !
+
+!MethodTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+initializeFor: aCompiledMethod
+
+	compiledMethod := aCompiledMethod.
+	issues := OrderedCollection new! !
+
+!MethodTypeCheckerDragon methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+value
+
+	^self! !
+
+!MethodTypeCheckerDragon methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+hasIssues
+
+	^issues notEmpty! !
+
+!MethodTypeCheckerDragon methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+classAndSelector
+
+	^compiledMethod classAndSelector! !
+
+!MethodTypeCheckerDragon methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+method
+
+	^compiledMethod! !
+
+!MethodTypeCheckerDragon methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+methodClass
+
+	^compiledMethod methodClass! !
+
+!MethodTypeCheckerDragon methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+methodReference
+
+	^compiledMethod asMethodReference! !
+
+!MethodTypeCheckerDragon methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+methodSelector
+
+	^compiledMethod selector! !
+
+!MethodTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+for: aCompiledMethod
+
+	^self new initializeFor: aCompiledMethod! !
 
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 methodTypedCorrectlyEnableTyping
