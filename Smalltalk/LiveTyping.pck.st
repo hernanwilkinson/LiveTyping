@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:16 pm'!
-'Description Add test for the block of a conjunction being in the context of an is message before it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:26 pm'!
+'Description Add test for the last block of a conjunction of many conditions being in the context of all of them'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7313,6 +7313,18 @@ disjunctionWithIsNil
 
 	^v1 isNil or: [ v1 odd ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'blocks of disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+manyConjunctionWithNotNil
+
+	| v1 v2 |
+
+	v1 := nil.
+	v1 := 1.
+	v2 := nil.
+	v2 := 2.
+
+	^v1 notNil and: [ v2 notNil ] and: [ v1 + v2 > 2 ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -14487,6 +14499,18 @@ test63BlockOfConjunctionIsInTheContextOfAnIsTypeMessageBeforeIt
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'blocks of disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+test64LastBlockOfManyConjunctionIsInTheContextOfAllTheConditionsBeforeIt
+
+	#('v1' 'v2') do: [ :aVariableName |
+		self
+			withMessageName: #manyConjunctionWithNotNil
+			calculateTypesOfNode: aVariableName
+			withinBlockWithCode: '[ v1 + v2 > 2. ]'
+			asserting: [ :types |
+				self assert: types size equals: 1.
+				self assert: types includes: SmallInteger ] ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
