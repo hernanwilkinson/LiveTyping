@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:15:49 am'!
-'Description Add test for an is message redefined in a middle class affecting its subclasses'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:16 am'!
+'Description Add test for isNil in an ifTrue: casting the variable to nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6725,6 +6725,15 @@ isIsMessageReject
 
 	v1 isString ifFalse: [ v1 factorial ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:16:09 pm (UTC)'!
+isNilMessageCast
+
+	| v1 |
+
+	v1 := nil.
+
+	v1 isNil ifTrue: [ v1 := Array new ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -13446,6 +13455,17 @@ test31IsIsTypeMessageOnDifferentTypesShouldRemoveAll
 			self assert: types size equals: 2.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 2:16:09 pm (UTC)'!
+test32IsNilMessageIfTrueCastToNil
+
+	self
+		withMessageName: #isNilMessageCast
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 := Array new. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: UndefinedObject ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
