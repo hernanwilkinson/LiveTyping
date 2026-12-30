@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:48 pm'!
-'Description Add test for a disjunction with a return rejecting all its conditions in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:58 pm'!
+'Description Add failing test for an ifNil: with its block in a variable keeping the types in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7153,6 +7153,18 @@ disjunctionWithReturn
 
 	(v1 isNil or: [ v2 isNil ]) ifTrue: [ ^self ].
 	v1 + v2 size! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+ifNilMessageWithItsBlockInAVariable
+
+	| v1 v2 |
+
+	v1 := nil.
+	v1 := 1.
+	v2 := [ self someMessage ].
+
+	v1 ifNil: v2.
+	v1 + 1! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:55:34 pm (UTC)'!
 ifNilMessageWithReturn
@@ -14383,6 +14395,18 @@ test59DisjunctionWithReturnRejectsAllItsConditionsInNextStatements
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: String ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+test60IfNilWithItsBlockInAVariableKeepsPreviousTypesInNextStatements
+
+	self
+		withMessageName: #ifNilMessageWithItsBlockInAVariable
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + 1'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: SmallInteger.
+			self assert: types includes: UndefinedObject ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
