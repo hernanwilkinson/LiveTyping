@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:44:15 pm'!
-'Description Add failing tests: the tests of the method type checker ask the new checker for alerts'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:44:20 pm'!
+'Description Type check with the new checker from the methods, the classes, the browser and the result window'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -118,7 +118,7 @@ ActualSendersMessageSet class
 
 !classDefinition: #TypeCheckingResultSet category: #'LiveTyping-TypeChecking'!
 MethodSet subclass: #TypeCheckingResultSet
-	instanceVariableNames: 'methodTypeChecker showProblems'
+	instanceVariableNames: 'typeChecker showAlerts'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeChecking'!
@@ -1546,16 +1546,6 @@ TestCase subclass: #VariableTypeInfoTest
 VariableTypeInfoTest class
 	instanceVariableNames: ''!
 
-!classDefinition: #ManyMethodsTypeCheckerTest category: #'LiveTyping-TypeChecking-Tests'!
-TestCase subclass: #ManyMethodsTypeCheckerTest
-	instanceVariableNames: ''
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping-TypeChecking-Tests'!
-!classDefinition: 'ManyMethodsTypeCheckerTest class' category: #'LiveTyping-TypeChecking-Tests'!
-ManyMethodsTypeCheckerTest class
-	instanceVariableNames: ''!
-
 !classDefinition: #MethodTypeCheckerTest category: #'LiveTyping-TypeChecking-Tests'!
 TestCase subclass: #MethodTypeCheckerTest
 	instanceVariableNames: ''
@@ -2840,24 +2830,22 @@ messageList: messageList sentImplementors: sentImplementors
 	newInstance := self messageList: messageList.
 	^newInstance initializeSentImplementors: sentImplementors! !
 
-!TypeCheckingResultSet methodsFor: 'list' stamp: 'HAW 9/Aug/2019, 1:36:26 pm (UTC)'!
+!TypeCheckingResultSet methodsFor: 'list' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 calculateList
 
-	messageList := methodTypeChecker errorsAndWarningsAsMethodReferencesWithProblems: showProblems.
-	self reformulateList.
-	! !
+	messageList := typeChecker errorsAndWarningsAsMethodReferencesWithAlerts: showAlerts.
+	self reformulateList! !
 
-!TypeCheckingResultSet methodsFor: 'accessing' stamp: 'HAW 18/Jul/2019, 10:27:36 pm (UTC)'!
+!TypeCheckingResultSet methodsFor: 'accessing' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 contents: aString notifying: aRequestor
 
 	| result |
 
 	result := super contents: aString notifying: aRequestor.
-	methodTypeChecker := methodTypeChecker value.
+	typeChecker value.
 	self calculateList.
 
-	^result
-! !
+	^result! !
 
 !TypeCheckingResultSet methodsFor: 'source code ranges' stamp: 'HAW 18/Jul/2019, 3:13:44 am (UTC)'!
 messageSendsRangesOf: aSelector
@@ -2867,21 +2855,20 @@ messageSendsRangesOf: aSelector
 		ifNotNil: [ selectedMessage sourceCodeRange ]
 ! !
 
-!TypeCheckingResultSet methodsFor: 'initialization' stamp: 'HAW 27/Apr/2023, 9:14:48 pm (UTC)'!
-initializeFor: aMethodTypeChecker showingProblems: showingProblems
+!TypeCheckingResultSet methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+initializeFor: aTypeChecker showingAlerts: anAlertShouldBeListed
 
-	methodTypeChecker := aMethodTypeChecker.
-	showProblems := showingProblems.
+	typeChecker := aTypeChecker.
+	showAlerts := anAlertShouldBeListed.
 	self calculateList.
 
-	"It does not matter the methodSelector, it is just a symbol that flags that ranges should be look for selecting - Hernan"
-	self autoHighlightString: methodTypeChecker methodSelector allOccurrences: false! !
+	"Any string turns the highlighting on; the ranges come from the selected issue, see messageSendsRangesOf:."
+	self autoHighlightString: 'type checking' allOccurrences: false! !
 
-!TypeCheckingResultSet class methodsFor: 'instance creation' stamp: 'HAW 9/Aug/2019, 1:29:20 pm (UTC)'!
-for: aMethodTypeChecker showingProblems: showingProblems
+!TypeCheckingResultSet class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+for: aTypeChecker showingAlerts: anAlertShouldBeListed
 
-	^self new initializeFor: aMethodTypeChecker showingProblems: showingProblems
-! !
+	^self new initializeFor: aTypeChecker showingAlerts: anAlertShouldBeListed! !
 
 !ActualImplementorsFinder methodsFor: 'implementors' stamp: 'HAW 4/Apr/2019, 1:07:09 pm (UTC)'!
 implementorsIsEmpty
@@ -8947,15 +8934,15 @@ for: aMethod
 
 	^self new initializeFor: aMethod ! !
 
-!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 18/Jul/2019, 9:27:36 pm (UTC)'!
+!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 actualClass
 
-	^typeCheckingProblem method actualClass! !
+	^typeCheckingProblem methodReference actualClass! !
 
-!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 18/Jul/2019, 9:27:53 pm (UTC)'!
+!TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 methodSymbol
 
-	^typeCheckingProblem method methodSymbol ! !
+	^typeCheckingProblem methodReference methodSymbol! !
 
 !TypeCheckingProblemToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 18/Jul/2019, 9:30:18 pm (UTC)'!
 sourceCodeRange
@@ -9962,6 +9949,18 @@ hasNoErrorsAndWarnings
 
 	^self hasErrorsOrWarnings not! !
 
+!TypeCheckerDragon methodsFor: 'showing results' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+showResultsWith: aLabelTrail
+
+	| showAlerts |
+
+	showAlerts := self hasAlerts and: [
+		self confirm: 'Type checking has generated alerts.\Do you want to see them' withNewLines ].
+	(showAlerts not and: [ self hasNoErrorsAndWarnings ]) ifTrue: [
+		^self inform: 'There are no type errors or warnings' ].
+
+	TypeCheckingResultWindow openFor: self labelTrail: aLabelTrail showingAlerts: showAlerts! !
+
 !ManyMethodsTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 initializeForAll: aCollectionOfMethods
 
@@ -10248,6 +10247,21 @@ initializeOn: aCompiledMethod by: aMessageNode of: aMethodNode notImplemented: a
 	methodNode := aMethodNode.
 	notImplemented := aCollectionOfNotImplementedMethods! !
 
+!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+notImplemented
+
+	^notImplemented copy! !
+
+!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+notImplementedIncludesType: aType
+
+	^self notImplementedTypes includes: aType! !
+
+!TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+notImplementedSize
+
+	^notImplemented size! !
+
 !TypeCheckingDragonError methodsFor: 'not implemented types' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 notImplementedTypes
 
@@ -10513,17 +10527,16 @@ messageListMenu
 
 	^ aMenu! !
 
-!TypeCheckingResultWindow class methodsFor: 'instance creation' stamp: 'HAW 12/Aug/2019, 2:28:38 am (UTC)'!
-openFor: aTypeChecker labelTrail: aLabelTrail showingProblems: showingProblems
+!TypeCheckingResultWindow class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
+openFor: aTypeChecker labelTrail: aLabelTrail showingAlerts: anAlertShouldBeListed
 
 	| window model |
 
-	model := TypeCheckingResultSet for: aTypeChecker showingProblems: showingProblems.
+	model := TypeCheckingResultSet for: aTypeChecker showingAlerts: anAlertShouldBeListed.
 	window := super open: model label: 'Type checking result for ', aLabelTrail.
 	model messageListIndex: 1.
 
-	^window
-	! !
+	^window! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 3/May/2020, 10:30:12 pm (UTC)'!
 addCommonMessagesStartingWith: prefixedSelectors
@@ -19212,194 +19225,6 @@ createInstanceVariableRawTypesFor: anInstVarName
 
 	^super createInstanceVariableRawTypesFor: anInstVarName! !
 
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 12:56:12 am (UTC)'!
-test01ManyMethodsCanBeTypeChecked
-
-	| methodWithManyTypeErrorsTypeChecker methodWithTypeErrorTypeChecker typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithTypeError. TypeCheckerTestMethods >> #methodWithManyTypeErrors }.
-
-	typeChecker value.
-
-	methodWithTypeErrorTypeChecker := (TypeCheckerTestMethods >> #methodWithTypeError) typeCheck.
-	methodWithManyTypeErrorsTypeChecker := (TypeCheckerTestMethods >> #methodWithManyTypeErrors) typeCheck.
-
-	self assert: typeChecker errorsSize equals: methodWithTypeErrorTypeChecker errorsSize + methodWithManyTypeErrorsTypeChecker errorsSize.
-	self assert: typeChecker warningsSize equals: methodWithTypeErrorTypeChecker warningsSize + methodWithManyTypeErrorsTypeChecker warningsSize.
-! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 12:56:30 am (UTC)'!
-test02ClassesCanBeTypeChecked
-
-	| typeChecker typeCheckers |
-
-	typeChecker := MethodTypeCheckerTest typeCheck.
-
-	typeChecker value.
-
-	typeCheckers := MethodTypeCheckerTest selectors collect: [ :aSelector |  (MethodTypeCheckerTest >> aSelector) typeCheck].
-	typeCheckers := typeCheckers, (MethodTypeCheckerTest class selectors collect: [ :aSelector | (MethodTypeCheckerTest >> aSelector) typeCheck ]).
-
-	self assert: typeChecker errorsSize equals: (typeCheckers sum: [ :aTypeCheker | aTypeCheker errorsSize ]).
-	self assert: typeChecker warningsSize equals: (typeCheckers sum: [ :aTypeCheker | aTypeCheker warningsSize ]).
-! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 12:57:20 am (UTC)'!
-test03MethodsWithoutTypeAnnotationsLogsAProblem
-
-	| typeChecker methodToCheck  |
-
-	methodToCheck := TypeCheckerTestMethods >> #methodNotAnnotatingTypes.
-	typeChecker := ManyMethodsTypeChecker forAll: { methodToCheck }.
-	methodToCheck removeProperties.
-
-	typeChecker value.
-
-	self assert: 1 equals: typeChecker problemsSize.
-	self assert: typeChecker errorsIsEmpty.
-	self assert: typeChecker warningsIsEmpty.
-! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 1:41:57 am (UTC)'!
-test04ProblemsDetectIfNone
-
-	| typeCheckProblem typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithNoReturnTypes }.
-	typeChecker := typeChecker value.
-
-	self assert: 1 equals: typeChecker problemsSize.
-
-	typeCheckProblem := typeChecker problemsDetect: [ :aTypeCheckProblem | true ] ifNone: [ self fail ].
-	self assert: typeCheckProblem receiver isMessageNode.
-	self assert: #printString equals: typeCheckProblem selector key.
-! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 1:45:37 am (UTC)'!
-test05ProblemsDetectIfNoneValuesIfNoneWhenNoProblemFound
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithoutTypeErrors }.
-	typeChecker value.
-
-	typeChecker problemsDetect: [ :aTypeCheckProblem | true ] ifNone: [ ^self ].
-
-	self fail! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 1:47:48 am (UTC)'!
-test06WarningsCollectsAllTypeCheckersWarnings
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithWarningForError }.
-	typeChecker value.
-
-	self assert: typeChecker warnings notEmpty! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 1:56:07 am (UTC)'!
-test07ErrorsDetectIfNone
-
-	| typeChecker error |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithManyTypeErrors }.
-	typeChecker value.
-
-	error := typeChecker errorsDetect: [ :anError | true ] ifNone: [ self fail ].
-	self assert: #date equals: error selector key ! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 1:56:47 am (UTC)'!
-test08ErrorsDetectIfNoneValuesIfNoneWhenNoProblemFound
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithoutTypeErrors }.
-	typeChecker value.
-
-	typeChecker errorsDetect: [ :aTypeCheckProblem | true ] ifNone: [ ^self ].
-
-	self fail
-
-	! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 2:01:04 am (UTC)'!
-test09ProblemsCollectsTypeCheckersProblems
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithNoReturnTypes }.
-	typeChecker := typeChecker value.
-
-	self assert: typeChecker problems notEmpty
-! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 2:05:32 am (UTC)'!
-test10WarningsDetectIfNone
-
-	| typeChecker typeWarning |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithWarningForError. }.
-	typeChecker value.
-
-	typeWarning := typeChecker warningsDetect: [ :aTypeWarning | true ] ifNone: [ self fail ].
-	self assert: typeWarning receiver isMessageNode.
-	self assert: #first equals: typeWarning selector key.
-! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 2:06:37 am (UTC)'!
-test11WarningsDetectIfNoneValuesIfNoneWhenNoProblemFound
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithoutTypeErrors }.
-	typeChecker value.
-
-	typeChecker warningsDetect: [ :aTypeCheckProblem | true ] ifNone: [ ^self ].
-
-	self fail
-
-	! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 2:08:37 am (UTC)'!
-test12HasErrorsReturnsTrueIfATypeCheckerHasErrors
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithTypeError }.
-	typeChecker value.
-
-	self assert: typeChecker hasErrors ! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 2:09:53 am (UTC)'!
-test13HasErrorsReturnsFalseWhenNoErrorFound
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithoutTypeErrors }.
-	typeChecker value.
-
-	self deny: typeChecker hasErrors ! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 2:12:26 am (UTC)'!
-test14ErrorsCollectsAllTypeCheckersErrors
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithTypeError }.
-	typeChecker value.
-
-	self assert: typeChecker errors notEmpty ! !
-
-!ManyMethodsTypeCheckerTest methodsFor: 'tests' stamp: 'HAW 12/Aug/2019, 2:15:01 am (UTC)'!
-test15HasErrorsOrWarnings
-
-	| typeChecker |
-
-	typeChecker := ManyMethodsTypeChecker forAll: { TypeCheckerTestMethods >> #methodWithTypeError }.
-	typeChecker value.
-
-	self assert: typeChecker hasErrorsOrWarnings ! !
-
 !MethodTypeCheckerTest methodsFor: 'tests - casting' stamp: 'HAW 2/Aug/2019, 6:42:49 pm (UTC)'!
 test11IfNotNilFiltersUndefinedObjectType
 
@@ -22187,10 +22012,10 @@ methodVariablesTypesOf: aMethod
 
 	^MethodVariablesTypes of: aMethod ! !
 
-!Behavior methodsFor: '*LiveTyping' stamp: 'HAW 18/Jul/2019, 7:35:15 pm (UTC)'!
+!Behavior methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 typeCheck
 
-	^(ManyMethodsTypeChecker forClass: self) value! !
+	^(ManyMethodsTypeCheckerDragon forClass: self) value! !
 
 !Behavior methodsFor: '*LiveTyping' stamp: 'HAW 21/Aug/2019, 3:54:47 pm (UTC)'!
 withAllSubclassesImplementing: aSelector addTo: implementors
@@ -23092,10 +22917,10 @@ typeAnnotationsHolder
 
 ! !
 
-!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 18/Jul/2019, 8:44:11 pm (UTC)'!
+!CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 typeCheck
 
-	^(MethodTypeChecker for: self) value! !
+	^(MethodTypeCheckerDragon for: self) value! !
 
 !CompiledMethod methodsFor: '*LiveTyping' stamp: 'HAW 6/Dec/2018, 9:08:13 pm (UTC)'!
 typeInfoOfVariableNamed: aVarName
@@ -23810,17 +23635,15 @@ resetClassType
 			ifTrue: [ aSelectedClass initializeTypeInformationWithAllInstances ]
 			ifFalse: [ aSelectedClass initializeTypeInformation ] ]! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 13/Aug/2022, 7:20:46 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 typeCheckCategory
 
 	| typeChecker |
 
 	selectedSystemCategory ifNotNil: [
-		typeChecker := ManyMethodsTypeChecker forAllClasses: (systemOrganizer allClassesAt: selectedSystemCategory).
+		typeChecker := ManyMethodsTypeCheckerDragon forAllClasses: (systemOrganizer allClassesAt: selectedSystemCategory).
 		typeChecker value.
-		typeChecker showResultsWith: selectedSystemCategory name ]
-
-	! !
+		typeChecker showResultsWith: selectedSystemCategory name ]! !
 
 !Browser methodsFor: '*LiveTyping' stamp: 'HAW 10/Aug/2019, 9:51:08 pm (UTC)'!
 typeCheckClass
