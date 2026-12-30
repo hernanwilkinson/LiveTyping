@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:46:53 pm'!
-'Description Add failing test for an assigned ifNil: that returns rejecting nil in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:02 pm'!
+'Description Follow an assignment with the context its value leaves'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5838,19 +5838,10 @@ buildContextForReceiverBeingNilIn: aMessageNode rejecting: aBlockIsRejecting
 		shouldFilterType: aBlockIsRejecting
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
 contextAfter: aStatement
 
-	"The statements that follow an if with a branch that returns are reached only through the other branch."
-
-	aStatement isMessageNode ifFalse: [ ^self ].
-
-	(aStatement isIfNil and: [ aStatement arguments first isBlockThatAlwaysReturns ]) ifTrue: [
-		^self buildContextForReceiverBeingNilIn: aStatement rejecting: true ].
-
-	aStatement isIfWithMessageNodeAsCondition ifTrue: [ ^self contextAfterIf: aStatement ].
-
-	^self! !
+	^aStatement typeContextAfterEvaluatingIn: self! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
 contextAfterIf: aMessageNode
@@ -5863,6 +5854,18 @@ contextAfterIf: aMessageNode
 	^self
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: returningBlocks first asRejectingArgumentIn: aMessageNode) not! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
+contextAfterMessage: aMessageNode
+
+	"The statements that follow an if with a branch that returns are reached only through the other branch."
+
+	(aMessageNode isIfNil and: [ aMessageNode arguments first isBlockThatAlwaysReturns ]) ifTrue: [
+		^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: true ].
+
+	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [ ^self contextAfterIf: aMessageNode ].
+
+	^self! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
 contextFor: aMessageNode visiting: aBlockNode
@@ -19679,6 +19682,11 @@ nodeTypePrintString
 
 	^''! !
 
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
+typeContextAfterEvaluatingIn: aContextApplier
+
+	^aContextApplier! !
+
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 3/Dec/2018, 2:41:46 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 
@@ -19817,6 +19825,11 @@ liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons wit
 		liveTypeIn: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons
 		within: aContextApplier! !
+
+!AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
+typeContextAfterEvaluatingIn: aContextApplier
+
+	^value typeContextAfterEvaluatingIn: aContextApplier! !
 
 !AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Mar/2019, 5:58:21 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
@@ -20497,6 +20510,11 @@ returnTypesWhenSentToAll: aCollectionOfReceiverTypes addingIncompleteTypeInfoTo:
 							messageReturnTypes addAll:
 								(returnTypes collect: [ :aType | aType asTypeFor: aReceiverType ]) ] ].
 			messageReturnTypes ]! !
+
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
+typeContextAfterEvaluatingIn: aContextApplier
+
+	^aContextApplier contextAfterMessage: self! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 21/Aug/2019, 5:19:01 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
