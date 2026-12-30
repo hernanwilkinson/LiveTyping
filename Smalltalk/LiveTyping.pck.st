@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:41:24 am'!
-'Description Add test for a literal compared with ~~ with a variable casting it in both branches'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:41:34 am'!
+'Description Add test for a condition that is not casting preserving the previous types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6227,6 +6227,16 @@ typeCastObjectClassNameEqualsNonexistentClassSymbol
 	v1 := 'true'.
 
 	v1 class name = #DONTCREATETHISCLASSPLEASE ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
+branchWithNoEffectOverVariables
+
+	| v1 |
+
+	v1 := Date today.
+	v1 := 14.
+
+	v1 > 1 ifTrue: [ v1 factorial ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'general' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
 branchWithNoEffectOverVariablesInsideATypeCast
@@ -12794,6 +12804,18 @@ test24_2BlockAfterAConditionThatIsNotCastingInsideATypeCastPreservesTheCastedTyp
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'general cases' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
+test24WhenConditionIsNotCastingPreservePreviousTypes
+
+	self
+		withMessageName: #branchWithNoEffectOverVariables
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 factorial. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: SmallInteger.
+			self assert: types includes: Date ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals to literal type context' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 test19ObjectEqualsToLiteralIfFalseReturnsPreviousTypes
