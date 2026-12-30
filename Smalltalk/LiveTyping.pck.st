@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:17 pm'!
-'Description Add failing test for an issue knowing the reference of its method'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:21 pm'!
+'Description Answer the reference of the method of an issue'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10088,6 +10088,11 @@ for: aCompiledMethod
 compiledMethod
 
 	^compiledMethod! !
+
+!TypeCheckingDragonIssue methodsFor: 'method' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+methodReference
+
+	^compiledMethod asMethodReference! !
 
 !TypeCheckingDragonIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 problemDescription
