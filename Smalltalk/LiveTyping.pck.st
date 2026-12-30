@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:44:20 pm'!
-'Description Type check with the new checker from the methods, the classes, the browser and the result window'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:46:34 pm'!
+'Description Type a message send without going through the casting variant of its types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -21904,11 +21904,6 @@ nodeTypePrintString
 
 	^'message'! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 21/Aug/2019, 5:19:01 pm (UTC)'!
-receiverTypesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
-
-	^self receiverTypesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: NoTypeCastApplier new! !
-
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 22/Aug/2019, 1:29:41 am (UTC)'!
 receiverTypesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
 
@@ -21944,10 +21939,16 @@ typeContextAfterEvaluatingIn: aContextApplier
 
 	^aContextApplier contextAfterMessage: self! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 21/Aug/2019, 5:19:01 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 10:43:56 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 
-	^self typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: NoTypeCastApplier new! !
+	| receiverTypes |
+
+	receiverTypes := self receiverOrCascadeReceiver
+		typesIn: aCompiledMethod
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
+
+	^self returnTypesWhenSentToAll: receiverTypes addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:14:58 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
