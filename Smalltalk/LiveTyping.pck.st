@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:20:12 pm'!
-'Description Add failing test for ifNotNil: in a cascade rejecting nil in its block'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:20:22 pm'!
+'Description Reject nil in the block of an ifNotNil: that is part of a cascade'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1974,6 +1974,11 @@ visitMessageNodeArguments: aMessageNode
 				anArgument accept: self.
 				self restorePreviousContext ]
 			ifNotUpdated: [ anArgument accept: self ] ]! !
+
+!ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+visitMessageNodeInCascade: aMessageNode
+
+	self visitMessageNodeArguments: aMessageNode! !
 
 !ParseNodeContextAdaptedVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
 visitStatement: aStatement
@@ -5817,15 +5822,6 @@ shouldApplyTo: aParseNode
 
 	self subclassResponsibility! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:55:34 pm (UTC)'!
-buildContextForIfNilMessage: aMessageNode rejecting: aBlockIsRejecting
-
-	^EqualsClassTypeContextApplier
-		to: UndefinedObject
-		on: aMessageNode receiver
-		shouldFilterType: aBlockIsRejecting
-		withPreviousContext: self! !
-
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 
@@ -5833,7 +5829,16 @@ buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: aBlockNode asRejectingArgumentIn: aMessageNode)! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+buildContextForReceiverBeingNilIn: aMessageNode rejecting: aBlockIsRejecting
+
+	^EqualsClassTypeContextApplier
+		to: UndefinedObject
+		on: aMessageNode receiverOrCascadeReceiver
+		shouldFilterType: aBlockIsRejecting
+		withPreviousContext: self! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
 contextAfter: aStatement
 
 	"The statements that follow an if with a branch that returns are reached only through the other branch."
@@ -5841,7 +5846,7 @@ contextAfter: aStatement
 	aStatement isMessageNode ifFalse: [ ^self ].
 
 	(aStatement isIfNil and: [ aStatement arguments first isBlockThatAlwaysReturns ]) ifTrue: [
-		^self buildContextForIfNilMessage: aStatement rejecting: true ].
+		^self buildContextForReceiverBeingNilIn: aStatement rejecting: true ].
 
 	aStatement isIfWithMessageNodeAsCondition ifTrue: [ ^self contextAfterIf: aStatement ].
 
@@ -5859,13 +5864,17 @@ contextAfterIf: aMessageNode
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: returningBlocks first asRejectingArgumentIn: aMessageNode) not! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
 contextFor: aMessageNode visiting: aBlockNode
+
+	"The compiler rewrites ifNotNil: as an if, except in a cascade."
 
 	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [
 		^self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode ].
 
-	aMessageNode isIfNil ifTrue: [ ^self buildContextForIfNilMessage: aMessageNode rejecting: false ].
+	aMessageNode isIfNil ifTrue: [ ^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: false ].
+
+	aMessageNode isIfNotNil ifTrue: [ ^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: true ].
 
 	aMessageNode isLogicalOperator ifTrue: [
 		^self contextInside: aBlockNode ofLogicalOperator: aMessageNode ].
