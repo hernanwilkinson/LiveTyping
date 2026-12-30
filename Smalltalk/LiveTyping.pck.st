@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:54:04 pm'!
-'Description Apply a casting context to the variable assigned to another one too'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:55:29 pm'!
+'Description Add test for ifNotNil: keeping the types the variable had'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6764,6 +6764,15 @@ ifNilMessageCast
 	v1 := nil.
 
 	v1 ifNil: [ v1 := Array new ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
+ifNotNilMessageRejects
+
+	| v1 |
+
+	v1 := Array new.
+
+	v1 ifNotNil: [ v1 isEmpty ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
 ifNotNilMessageWithBlockArgument
@@ -13723,6 +13732,17 @@ test41_2IfNotNilWithBlockArgumentRejectsNilFromTheVariableToo
 		withinBlockWithCode: '[ :v2 |
 	v1 isEmpty.
 	v2 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: Array ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
+test41IfNotNilKeepsPreviousTypes
+
+	self
+		withMessageName: #ifNotNilMessageRejects
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: Array ]! !
