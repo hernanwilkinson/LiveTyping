@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:15 pm'!
-'Description Add failing test for a message send being typed with the type its receiver has in the context'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:16:25 pm'!
+'Description Type a message send with the type its receiver has in the context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2023,13 +2023,13 @@ types
 
 	^types! !
 
-!ContextAppliersMethodVisitor methodsFor: 'evaluating - private' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+!ContextAppliersMethodVisitor methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
 liveTypeInContext
 
-	^contextApplier
-		liveTypeFor: parseNode
-		in: compiledMethod
-		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
+	^parseNode
+		liveTypeIn: compiledMethod
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
+		within: contextApplier! !
 
 !ContextAppliersMethodVisitor methodsFor: 'evaluating - private' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
 rememberTypesInContext
@@ -19533,6 +19533,14 @@ liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReason
 
 	^LiveType for: (self typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons)! !
 
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
+liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons within: aContextApplier
+
+	^aContextApplier
+		liveTypeFor: self
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
+
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:35:25 am (UTC)'!
 nodeTypeAndIdentifierPrintString
 
@@ -20283,6 +20291,20 @@ isReceiverNil
 isReceiverSymbol
 
 	^receiver isLiteralNode and: [ receiver key isSymbol ]! !
+
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
+liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons within: aContextApplier
+
+	| receiverLiveType |
+
+	receiverLiveType := self receiverOrCascadeReceiver
+		liveTypeIn: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons
+		within: aContextApplier.
+
+	^LiveType for: (self
+		returnTypesWhenSentToAll: receiverLiveType classes
+		addingIncompleteTypeInfoTo: aCollectionOfReasons)! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
 logicalOperands
