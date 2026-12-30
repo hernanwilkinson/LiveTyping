@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:54 pm'!
-'Description Add test for the block of a disjunction being type checked in the context of the condition before it rejected'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:58 pm'!
+'Description Add test for a message sent to the result of one sent to a casted variable generating no warning'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10063,6 +10063,16 @@ methodWithMessageNotUnderstood
 
 	'false' not! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+methodWithMessageSentToTheResultOfOneSentToACastedVariable
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	^v1 ifNil: [ 'no number' ] ifNotNil: [ v1 odd printString ]! !
+
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 methodWithMessageWithNoReturnTypes
 
@@ -19823,6 +19833,13 @@ test20BlockOfDisjunctionIsTypeCheckedInTheContextOfTheConditionBeforeItRejected
 	self
 		performMethodWithClass: TypesWithContextAppliersTestMethods
 		andSelector: #disjunctionWithIsNil
+		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test21MessageSentToTheResultOfOneSentToACastedVariableGeneratesNoWarning
+
+	self
+		performMethodWithSelector: #methodWithMessageSentToTheResultOfOneSentToACastedVariable
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
