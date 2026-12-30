@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:50 pm'!
-'Description Add test for the block of a conjunction being type checked in the context of the condition before it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:54 pm'!
+'Description Add test for the block of a disjunction being type checked in the context of the condition before it rejected'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19815,6 +19815,14 @@ test19BlockOfConjunctionIsTypeCheckedInTheContextOfTheConditionBeforeIt
 	self
 		performMethodWithClass: TypesWithContextAppliersTestMethods
 		andSelector: #conjunctionWithNotNil
+		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test20BlockOfDisjunctionIsTypeCheckedInTheContextOfTheConditionBeforeItRejected
+
+	self
+		performMethodWithClass: TypesWithContextAppliersTestMethods
+		andSelector: #disjunctionWithIsNil
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
