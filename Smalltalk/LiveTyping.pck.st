@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:45 pm'!
-'Description Cast to nil in the statements that follow an ifNotNil: that returns in a cascade'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:48:32 pm'!
+'Description Add failing test for the live type of a variable at a statement being the one the context leaves it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13868,6 +13868,20 @@ withMessageName: aMethodSelector calculateTypesOfNode: aNodeName withinNodeWithC
 
 	anAssertionBlock value: types value: incompleteTypeInfoReasons! !
 
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
+withMessageName: aMethodSelector liveTypeOfNode: aNodeName withinNodeWithCode: aSourceCode
+
+	| compiledMethod methodNode |
+
+	compiledMethod := self withPerformingCompiledMethodName: aMethodSelector.
+	methodNode := compiledMethod methodNode.
+
+	^compiledMethod
+		liveTypeOf: (methodNode variableNodeNamed: aNodeName)
+		withNode: methodNode
+		within: (self nodeWithSourceCode: aSourceCode on: methodNode)
+		addingIncompleteTypeInfoTo: OrderedCollection new! !
+
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 withPerformingCompiledMethodName: aMethodSelector
 
@@ -14752,6 +14766,13 @@ test71AssignmentIsTypedWithTheTypeItsValueHasInTheContext
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
+test75LiveTypeOfAVariableAtAStatementIsTheOneTheContextLeavesIt
+
+	self
+		assert: (self withMessageName: #ifNilMessageWithReturn liveTypeOfNode: 'v1' withinNodeWithCode: 'v1 + 1')
+		equals: (LiveType for: { SmallInteger })! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
