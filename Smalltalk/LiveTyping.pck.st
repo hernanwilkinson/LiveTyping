@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:17:40 am'!
-'Description Recognize nil as the receiver of the comparison with a variable'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:17:51 am'!
+'Description Add test for a variable distinct to nil rejecting nil in the ifTrue: and casting to nil in the ifFalse:'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6751,6 +6751,17 @@ isNilMessageCast
 	v1 := nil.
 
 	v1 isNil ifTrue: [ v1 := Array new ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
+typeCastDistinctNil
+
+	| v1 |
+
+	v1 := nil.
+	v1 := Array new.
+	v1 := OrderedCollection new.
+
+	v1 ~= nil ifTrue: [ v1 isEmpty ] ifFalse: [ v1 subclasses ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:16:09 pm (UTC)'!
 typeCastEqualsNil
@@ -13547,6 +13558,25 @@ test35NilEqualsToObjectCastToNil
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
+test36ObjectDistinctToNilCastOnFalseRejectsOnTrue
+
+	self
+		withMessageName: #typeCastDistinctNil
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 subclasses. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: UndefinedObject ].
+	self
+		withMessageName: #typeCastDistinctNil
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: Array.
+			self assert: types includes: OrderedCollection ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
