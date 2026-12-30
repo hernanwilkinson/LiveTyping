@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:42:39 pm'!
-'Description Type check the messages of a cascade'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:42:51 pm'!
+'Description Add test for ifNotNil: in a cascade being type checked rejecting nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19862,6 +19862,14 @@ test22MessagesOfACascadeAreTypeChecked
 		self assert: error problemDescription equals: '#not not implemented in String'.
 		self assert: error receiver key equals: 'false'.
 		self assert: error selector key equals: #not ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test23IfNotNilInACascadeIsTypeCheckedRejectingNil
+
+	self
+		performMethodWithClass: TypesWithContextAppliersTestMethods
+		andSelector: #ifNotNilMessageInCascade
+		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
