@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:14:18 pm'!
-'Description Give the context of a message only to the arguments that are blocks'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:11 pm'!
+'Description Add failing test for a message sent to the result of a method with no return types generating an alert'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20129,15 +20129,16 @@ test10_1TypeCheckingAgainDoesNotRepeatTheIssues
 
 	self assert: typeChecker issues size equals: 1! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
-test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAWarning
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAnAlert
 
-	self typeCheckWithSelector: #methodWithMessageWithNoReturnTypes andAssert: [ :typeChecker :methodChecked | | warning |
-		self assert: typeChecker warnings size equals: 1.
-		warning := typeChecker warnings anyOne.
-		self assert: warning compiledMethod equals: methodChecked.
-		self assert: warning receiver selector key equals: #methodSumsNumber:anotherNumber:.
-		self assert: warning selector key equals: #factorial ]! !
+	self typeCheckWithSelector: #methodWithMessageWithNoReturnTypes andAssert: [ :typeChecker :methodChecked | | alert |
+		self assert: typeChecker warnings isEmpty.
+		self assert: typeChecker alerts size equals: 1.
+		alert := typeChecker alerts anyOne.
+		self assert: alert compiledMethod equals: methodChecked.
+		self assert: alert receiver selector key equals: #methodSumsNumber:anotherNumber:.
+		self assert: alert selector key equals: #factorial ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
