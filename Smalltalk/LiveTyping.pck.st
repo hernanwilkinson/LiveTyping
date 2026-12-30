@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:19:38 pm'!
-'Description Type a cascade with the type its receiver has in the context'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:19:51 pm'!
+'Description Add failing test for an assignment being typed with the type its value has in the context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7322,6 +7322,16 @@ manyDisjunctionWithIsNil
 	^v1 isNil or: [ v2 isNil ] or: [ v1 + v2 > 2 ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+assignmentOfMessageSendToCastedVariable
+
+	| v1 v2 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 ifNotNil: [ v2 := v1 yourself ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
 cascadeToCastedVariable
 
 	| v1 |
@@ -14626,6 +14636,17 @@ test70CascadeIsTypedWithTheTypeItsReceiverHasInTheContext
 	v1
 		printString;
 		yourself. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'message sends context' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+test71AssignmentIsTypedWithTheTypeItsValueHasInTheContext
+
+	self
+		withMessageName: #assignmentOfMessageSendToCastedVariable
+		calculateTypesOfNode: '{v2 := v1 yourself}'
+		withinBlockWithCode: '[ v2 := v1 yourself. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
