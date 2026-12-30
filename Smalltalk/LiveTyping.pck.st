@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:46:43 pm'!
-'Description Remove the old type checker'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:46:47 pm'!
+'Description Remove the casting variants of the types of a node'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19456,11 +19456,6 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 
 	self subclassResponsibility ! !
 
-!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 21/Aug/2019, 5:20:02 pm (UTC)'!
-typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
-
-	^aTypeCastApplier applyTo: self with: (self typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons)! !
-
 !Encoder methodsFor: '*LiveTyping' stamp: 'HAW 18/Aug/2019, 3:22:35 pm (UTC)'!
 actualMessageSendKeywordAndParameterPositionsOfAll: compiledMethods
 		at: aParameterIndex
@@ -19599,12 +19594,6 @@ typeContextAfterEvaluatingIn: aContextApplier
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 
 	^value typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons ! !
-
-!AssignmentNode methodsFor: '*LiveTyping' stamp: 'HAW 22/Aug/2019, 12:29:58 am (UTC)'!
-typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
-
-	^value typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
-! !
 
 !BacktickNode methodsFor: '*LiveTyping' stamp: 'HAW 22/Jun/2020, 6:45:04 pm (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
@@ -20243,11 +20232,6 @@ nodeTypePrintString
 
 	^'message'! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 22/Aug/2019, 1:29:41 am (UTC)'!
-receiverTypesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
-
-	^self receiverOrCascadeReceiver typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier ! !
-
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:14:58 pm (UTC)'!
 returnTypesWhenSentToAll: aCollectionOfReceiverTypes addingIncompleteTypeInfoTo: aCollectionOfReasons
 
@@ -20285,18 +20269,6 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 
 	receiverTypes := self receiverOrCascadeReceiver
 		typesIn: aCompiledMethod
-		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
-
-	^self returnTypesWhenSentToAll: receiverTypes addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
-
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:14:58 pm (UTC)'!
-typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons castingWith: aTypeCastApplier
-
-	| receiverTypes |
-
-	receiverTypes := aTypeCastApplier
-		receiverTypesFor: self
-		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
 
 	^self returnTypesWhenSentToAll: receiverTypes addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
