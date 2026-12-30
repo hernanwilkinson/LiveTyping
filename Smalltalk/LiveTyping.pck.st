@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:27 pm'!
-'Description Type check the methods of a class and of its metaclass'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:31 pm'!
+'Description Add failing test for a method without type annotations generating an alert when many are checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10150,6 +10150,11 @@ canNotDeduceReceiverTypeDueToDescription: aReasonDescription
 	^'Can not deduce receiver''s type because: ', aReasonDescription! !
 
 !ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+methodNotAnnotatingTypes
+
+	'something' size! !
+
+!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodWithManyTypeErrors
 
 	1 date.
@@ -19789,6 +19794,19 @@ test02ClassesCanBeTypeChecked
 	self
 		assert: typeChecker warningsSize
 		equals: (typeCheckers sum: [ :aTypeChecker | aTypeChecker warningsSize ])! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test03MethodsWithoutTypeAnnotationsGenerateAnAlert
+
+	| typeChecker |
+
+	(ManyTypeCheckerDragonTestMethods >> #methodNotAnnotatingTypes) removeProperties.
+
+	typeChecker := self typeCheckerForAll: #(#methodNotAnnotatingTypes).
+
+	self assert: typeChecker alertsSize equals: 1.
+	self assert: typeChecker errorsIsEmpty.
+	self assert: typeChecker warningsIsEmpty! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
