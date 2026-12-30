@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:58:09 pm'!
-'Description Give a variable under a rejected disjunction the classes all its conditions leave it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:58:34 pm'!
+'Description Add failing test for a conjunction keeping the classes all its conditions cast the variable to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6972,6 +6972,17 @@ typeCastNilEqualsObject
 
 	nil = v1 ifTrue: [ v1 subclasses ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:58:30 pm (UTC)'!
+conjunctionCastDifferentTypes
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'some string'.
+	v1 := 1.
+
+	(v1 isCollection and: [ v1 class = String ]) ifTrue: [ v1 isEmpty ]! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 disjunctionCastDifferentTypes
 
@@ -13900,6 +13911,17 @@ test44NegatedDisjunctionRejectsCastedTypes
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:58:30 pm (UTC)'!
+test45ConjunctionOnDifferentTypesCollectsThemAndRejectsRemaining
+
+	self
+		withMessageName: #conjunctionCastDifferentTypes
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
