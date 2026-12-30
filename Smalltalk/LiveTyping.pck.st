@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:35 pm'!
-'Description Add test for the last block of a disjunction of many conditions being in the context of all of them rejected'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:13:49 pm'!
+'Description Add test for a conjunction that is the condition of an if casting in its block and in the one of the if'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7304,6 +7304,16 @@ conjunctionWithNotNil
 	^v1 notNil and: [ v1 odd ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'blocks of disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+conjunctionWithNotNilAsCondition
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	(v1 notNil and: [ v1 odd ]) ifTrue: [ v1 + 1 ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'blocks of disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
 disjunctionWithIsNil
 
 	| v1 |
@@ -14532,6 +14542,18 @@ test65LastBlockOfManyDisjunctionIsInTheContextOfAllTheConditionsBeforeItRejected
 			withMessageName: #manyDisjunctionWithIsNil
 			calculateTypesOfNode: aVariableName
 			withinBlockWithCode: '[ v1 + v2 > 2. ]'
+			asserting: [ :types |
+				self assert: types size equals: 1.
+				self assert: types includes: SmallInteger ] ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'blocks of disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
+test66ConjunctionThatIsTheConditionOfAnIfCastsInItsBlockAndInTheOneOfTheIf
+
+	#('[ v1 odd. ]' '[ v1 + 1. ]') do: [ :aBlockSourceCode |
+		self
+			withMessageName: #conjunctionWithNotNilAsCondition
+			calculateTypesOfNode: 'v1'
+			withinBlockWithCode: aBlockSourceCode
 			asserting: [ :types |
 				self assert: types size equals: 1.
 				self assert: types includes: SmallInteger ] ]! !
