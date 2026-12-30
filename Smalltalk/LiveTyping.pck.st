@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:09 pm'!
-'Description Add test for the statements before an ifNil: that returns keeping the types the variable had'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:17 pm'!
+'Description Add test for a return in one branch of ifTrue:ifFalse: applying the other branch to the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7172,6 +7172,17 @@ ifNilMessageWithoutReturn
 	v1 + 1! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+isIsMessageWithReturnInOneBranch
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 1.
+
+	v1 isCollection ifTrue: [ ^self ] ifFalse: [ v1 printString ].
+	v1 + 1! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 isIsMessageWithReturnOnIfFalse
 
 	| v1 |
@@ -14303,6 +14314,17 @@ test56StatementsBeforeAnIfNilWithReturnKeepPreviousTypes
 			self assert: types size equals: 2.
 			self assert: types includes: SmallInteger.
 			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+test57ReturnInOneBranchOfIfTrueIfFalseAppliesTheOtherBranchToNextStatements
+
+	self
+		withMessageName: #isIsMessageWithReturnInOneBranch
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + 1'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
