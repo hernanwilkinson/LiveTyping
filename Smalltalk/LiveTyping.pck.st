@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:18:52 am'!
-'Description Reject nil from a variable that answers true to notNil and cast it to nil when it answers false'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:19:03 am'!
+'Description Add test for notNil in an ifFalse: casting the variable to nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6771,6 +6771,15 @@ notNilMessageCast
 	v1 := Array new.
 
 	v1 notNil ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
+notNilMessageReject
+
+	| v1 |
+
+	v1 := nil.
+
+	v1 notNil ifFalse: [ v1 := Array new ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:17:37 pm (UTC)'!
 typeCastDistinctNil
@@ -13619,6 +13628,17 @@ test38NotNilMessageIfTrueRejectsNil
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: Array ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
+test39NotNilMessageIfFalseCastToNil
+
+	self
+		withMessageName: #notNilMessageReject
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 := Array new. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: UndefinedObject ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
