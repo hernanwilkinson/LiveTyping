@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:46:47 pm'!
-'Description Remove the casting variants of the types of a node'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:46:51 pm'!
+'Description Remove the message node predicates only the old type checker used'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19904,11 +19904,6 @@ isClassComparedToObjectClass
 
 	^self isFirstArgumentClassMessageSend and: [ self isReceiverLiteralBehavior ]! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:30:58 pm (UTC)'!
-isClassEqualOrIdenticalToObjectClass
-
-	^self isEqualOrIdentical and: [ self isReceiverLiteralBehavior and: [ self isFirstArgumentClassMessageSend ]]! !
-
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:27:35 pm (UTC)'!
 isClassMessageSend
 
@@ -19918,11 +19913,6 @@ isClassMessageSend
 isClassNameComparedToObjectClassName
 
 	^self isFirstArgumentClassNameMessageSend and: [ self isReceiverNameOfLiteralBehavior ]! !
-
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:43:43 pm (UTC)'!
-isClassNotEqualOrNotIdenticalToObjectClass
-
-	^self isNotEqualOrNotIdentical and: [ self isReceiverLiteralBehavior and: [ self isFirstArgumentClassMessageSend ]]! !
 
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
 isClassSymbolComparedToObjectClassName
@@ -19977,11 +19967,6 @@ isDisjunction
 isEqualOrIdentical
 
 	^self selectorSymbol = #== or: [ self selectorSymbol = #= ]! !
-
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:20:48 pm (UTC)'!
-isEqualOrIdenticalToNil
-
-	^self isEqualOrIdentical and: [ self isFirstArgumentNil ]! !
 
 !MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:54:29 pm (UTC)'!
 isFirstArgumentAClassNameSymbol
@@ -20050,11 +20035,6 @@ isIsKindOfWithLiteralBehavior
 
 	^self selectorSymbol = #isKindOf: and: [ self isFirstArgumentLiteralBehavior ]! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:16:09 pm (UTC)'!
-isIsNil
-
-	^self selectorSymbol = #isNil! !
-
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 isLiteralComparedToObject
 
@@ -20087,26 +20067,10 @@ isNegated
 
 	^self selectorSymbol = #not! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:23:21 pm (UTC)'!
-isNilEqualOrIdenticalTo
-
-	^self isEqualOrIdentical and: [ self isReceiverNil ]! !
-
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:39:30 pm (UTC)'!
-isNilNotEqualOrNotIdenticalTo
-
-	^self isNotEqualOrNotIdentical and: [ self isReceiverNil ]! !
-
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:37:53 pm (UTC)'!
 isNotEqualOrNotIdentical
 
 	^self selectorSymbol = #~~ or: [ self selectorSymbol = #~= ]! !
-
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:37:10 pm (UTC)'!
-isNotEqualOrNotIdenticalToNil
-
-	^self isNotEqualOrNotIdentical and: [ self isFirstArgumentNil ]
-	! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:18:20 pm (UTC)'!
 isNotNil
@@ -20118,13 +20082,6 @@ isObjectClassComparedToClass
 
 	^self isReceiverClassMessageSend and: [ self isFirstArgumentLiteralBehavior ]! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:30:24 pm (UTC)'!
-isObjectClassEqualOrIdenticalToClass
-
-	^self isEqualOrIdentical and: [ self isReceiverClassMessageSend and: [ self isFirstArgumentLiteralBehavior ]]
-
-	! !
-
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 10:08:08 pm (UTC)'!
 isObjectClassNameComparedToClassName
 
@@ -20134,13 +20091,6 @@ isObjectClassNameComparedToClassName
 isObjectClassNameComparedToClassSymbol
 
 	^self isReceiverClassNameMessageSend and: [ self isFirstArgumentAClassNameSymbol ]! !
-
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:42:04 pm (UTC)'!
-isObjectClassNotEqualOrNotIdenticalToClass
-
-	^self isNotEqualOrNotIdentical and: [ self isReceiverClassMessageSend and: [ self isFirstArgumentLiteralBehavior ]]
-
-	! !
 
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 isObjectComparedToLiteral
