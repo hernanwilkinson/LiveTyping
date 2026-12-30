@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:29:31 am'!
-'Description Add failing test for a variable compared with a literal in an ifTrue: having the type of the literal'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:29:43 am'!
+'Description Cast a variable to the type of the literal it is equal to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -502,6 +502,16 @@ CastingRejectingContextApplier subclass: #EqualsClassTypeContextApplier
 	category: 'LiveTyping-ContextAppliers'!
 !classDefinition: 'EqualsClassTypeContextApplier class' category: #'LiveTyping-ContextAppliers'!
 EqualsClassTypeContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #EqualsToLiteralContextApplier category: #'LiveTyping-ContextAppliers'!
+TypeContextApplier subclass: #EqualsToLiteralContextApplier
+	instanceVariableNames: 'type objectToApply shouldFilter previousContext'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'EqualsToLiteralContextApplier class' category: #'LiveTyping-ContextAppliers'!
+EqualsToLiteralContextApplier class
 	instanceVariableNames: ''!
 
 !classDefinition: #GeneralContextApplier category: #'LiveTyping-ContextAppliers'!
@@ -1377,6 +1387,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !EqualsClassTypeContextApplier commentStamp: '<historical>'!
 I am the context of a block guarded by the comparison of the class of an object with a class, as in: anObject class = String ifTrue: [ ... ]
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!EqualsToLiteralContextApplier commentStamp: '<historical>'!
+I am the context of a block guarded by the comparison of an object with a literal, as in: anObject = 5 ifTrue: [ ... ]. Where they are equal the object has the type of the literal; where they are not, nothing is known, so its types are the ones it had.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -5704,7 +5719,16 @@ contextFor: aCondition whenComparingClassWithObjectClassWithBlockRejecting: aBlo
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 10:07:11 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+contextFor: aCondition whenComparingLiteralWithObjectWithBlockRejecting: aBlockIsRejecting
+
+	^EqualsToLiteralContextApplier
+		to: aCondition arguments first literalValue class
+		on: aCondition receiver
+		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
+		withPreviousContext: self! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -5726,6 +5750,11 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 		^self
 			contextFor: aCondition
 			whenComparingClassSymbolWithObjectClassNameWithBlockRejecting: aBlockIsRejecting ].
+
+	aCondition isComparingEqualityForLiteralWithObject ifTrue: [
+		^self
+			contextFor: aCondition
+			whenComparingLiteralWithObjectWithBlockRejecting: aBlockIsRejecting ].
 
 	^self! !
 
@@ -5839,6 +5868,54 @@ typeFor: aParseNode
 		ifFalse: [ type ]! !
 
 !EqualsClassTypeContextApplier class methodsFor: 'instance creation' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	^self new
+		initializeToApply: aType
+		on: anObjectToCast
+		shouldFilterType: aTypeShouldBeFiltered
+		withPreviousContext: aContextApplier! !
+
+!EqualsToLiteralContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	type := aType.
+	objectToApply := anObjectToApply.
+	shouldFilter := aTypeShouldBeFiltered.
+	previousContext := aContextApplier! !
+
+!EqualsToLiteralContextApplier methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^((self shouldApplyTo: aParseNode) and: [ self isEquals ])
+		ifTrue: [ LiveType for: { type } ]
+		ifFalse: [
+			previousContext
+				liveTypeFor: aParseNode
+				in: aCompiledMethod
+				addingIncompleteTypeInfoTo: aCollectionOfReasons ]! !
+
+!EqualsToLiteralContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+isEquals
+
+	^self shouldFilter not! !
+
+!EqualsToLiteralContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+previous
+
+	^previousContext! !
+
+!EqualsToLiteralContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+shouldApplyTo: aParseNode
+
+	^aParseNode isVariableNode and: [ objectToApply = aParseNode ]! !
+
+!EqualsToLiteralContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+shouldFilter
+
+	^shouldFilter! !
+
+!EqualsToLiteralContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
 
 	^self new
@@ -18114,6 +18191,11 @@ isComparingEqualityForClassWithObjectClass
 	^self isAnyEqualityComparison
 		and: [ self isObjectClassComparedToClass or: [ self isClassComparedToObjectClass ] ]! !
 
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+isComparingEqualityForLiteralWithObject
+
+	^self isAnyEqualityComparison and: [ self isObjectComparedToLiteral ]! !
+
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:22 pm (UTC)'!
 isEqualOrIdentical
 
@@ -18140,6 +18222,11 @@ isFirstArgumentClassNameMessageSend
 	^self isFirstArgumentNameMessageSend
 		and: [ arguments first receiver isMessageNode ]
 		and: [ arguments first receiver isClassMessageSend ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+isFirstArgumentLiteral
+
+	^arguments first isLiteralNode! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:30:24 pm (UTC)'!
 isFirstArgumentLiteralBehavior
@@ -18255,6 +18342,11 @@ isObjectClassNotEqualOrNotIdenticalToClass
 	^self isNotEqualOrNotIdentical and: [ self isReceiverClassMessageSend and: [ self isFirstArgumentLiteralBehavior ]]
 
 	! !
+
+!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+isObjectComparedToLiteral
+
+	^self isFirstArgumentLiteral! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 22/Aug/2019, 2:19:20 am (UTC)'!
 isOr
