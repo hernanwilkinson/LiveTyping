@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:41:34 am'!
-'Description Add test for a condition that is not casting preserving the previous types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:41:48 am'!
+'Description Keep the type of a class comparison in its own context applier'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -486,7 +486,7 @@ TypeContextApplier class
 
 !classDefinition: #CastingRejectingContextApplier category: #'LiveTyping-ContextAppliers'!
 TypeContextApplier subclass: #CastingRejectingContextApplier
-	instanceVariableNames: 'type objectToApply shouldFilter previousContext'
+	instanceVariableNames: 'objectToApply shouldFilter previousContext'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-ContextAppliers'!
@@ -496,7 +496,7 @@ CastingRejectingContextApplier class
 
 !classDefinition: #EqualsClassTypeContextApplier category: #'LiveTyping-ContextAppliers'!
 CastingRejectingContextApplier subclass: #EqualsClassTypeContextApplier
-	instanceVariableNames: ''
+	instanceVariableNames: 'type'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-ContextAppliers'!
@@ -5801,20 +5801,12 @@ shouldFilter
 
 	^shouldFilter! !
 
-!CastingRejectingContextApplier methodsFor: 'initialization' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
-initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
-
-	type := aType.
-	objectToApply := anObjectToApply.
-	shouldFilter := aTypeShouldBeFiltered.
-	previousContext := aContextApplier! !
-
-!CastingRejectingContextApplier methodsFor: 'live type' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+!CastingRejectingContextApplier methodsFor: 'live type' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
 liveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	(self shouldApplyTo: aParseNode) ifFalse: [
-		^previousContext
-			liveTypeFor: aParseNode
+		^self
+			previousLiveTypeFor: aParseNode
 			in: aCompiledMethod
 			addingIncompleteTypeInfoTo: aCollectionOfReasons ].
 
@@ -5840,6 +5832,14 @@ liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeI
 
 	self subclassResponsibility! !
 
+!CastingRejectingContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
+previousLiveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^previousContext
+		liveTypeFor: aParseNode
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
+
 !EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isParseNodeClassMessageSend: aParseNode
 
@@ -5858,24 +5858,32 @@ liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInf
 
 	^LiveType for: { self typeFor: aParseNode }! !
 
-!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 10:06:03 pm (UTC)'!
+!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
 liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	| originalLiveType |
 
-	originalLiveType := previousContext
-		liveTypeFor: aParseNode
+	originalLiveType := self
+		previousLiveTypeFor: aParseNode
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
 
 	^LiveType for: (originalLiveType classes copyWithout: (self typeFor: aParseNode))! !
 
-!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 10:06:03 pm (UTC)'!
+!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
 typeFor: aParseNode
 
 	^(self isParseNodeClassMessageSend: aParseNode)
 		ifTrue: [ type class ]
 		ifFalse: [ type ]! !
+
+!EqualsClassTypeContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
+initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	type := aType.
+	objectToApply := anObjectToApply.
+	shouldFilter := aTypeShouldBeFiltered.
+	previousContext := aContextApplier! !
 
 !EqualsClassTypeContextApplier class methodsFor: 'instance creation' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
