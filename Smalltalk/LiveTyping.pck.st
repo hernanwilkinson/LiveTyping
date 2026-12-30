@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:59:55 pm'!
-'Description Add failing test for a disjunction of many conditions collecting the classes of each one'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:00:05 pm'!
+'Description Build the context of a disjunction of many conditions'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5926,7 +5926,7 @@ contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejec
 		isRejecting: aBlockIsRejecting
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:58:30 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -5934,7 +5934,7 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 	aCondition isNegated ifTrue: [
 		^self contextFor: aCondition receiver withBlockRejecting: aBlockIsRejecting not ].
 
-	(aCondition isOr or: [ aCondition isAnd ]) ifTrue: [
+	(aCondition isDisjunction or: [ aCondition isAnd ]) ifTrue: [
 		^self contextFor: aCondition whenLogicalOperatorWithBlockRejecting: aBlockIsRejecting ].
 
 	aCondition isComparingEqualityForClassWithObjectClass ifTrue: [
@@ -19426,6 +19426,11 @@ isComparingToNil
 
 	^self isComparingEqualityToNil or: [ self isNotNil ]! !
 
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
+isDisjunction
+
+	^self isOr or: [ self isManyOr ]! !
+
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:21:22 pm (UTC)'!
 isEqualOrIdentical
 
@@ -19519,6 +19524,11 @@ isLiteralComparedToObject
 	"Comparing a literal with another literal says nothing about types."
 
 	^self isReceiverLiteral and: [ self isFirstArgumentLiteral not ]! !
+
+!MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
+isManyOr
+
+	^#(#or:or: #or:or:or: #or:or:or:or:) includes: self selectorSymbol! !
 
 !MessageNode methodsFor: '*LiveTyping-checking' stamp: 'HAW 29/Dec/2026, 9:53:50 pm (UTC)'!
 isNameMessageSend
