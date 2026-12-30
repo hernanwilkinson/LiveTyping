@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:30 pm'!
-'Description Add test for a type cast in an ifFalse: generating no issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:34 pm'!
+'Description Add test for a type cast in both branches of an if generating no issues'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6779,6 +6779,17 @@ typeCastIfTrue
 	v1 := 'true'.
 
 	v1 class = SmallInteger ifTrue: [ v1 factorial ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+typeCastIfTrueIfFalse
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	v1 class = SmallInteger ifTrue: [ v1 factorial ] ifFalse: [ v1 isEmpty ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 typeCastIfTrueIfFalseManyVariables
@@ -19764,6 +19775,15 @@ test14TypeCastIfFalseReturnsAllTypesButRejected
 		performMethodWithClass: TypesWithContextAppliersTestMethods
 		andSelector: #typeCastIfFalse
 		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test15TypeCastIfTrueIfFalseCorrectlyAppliesAndRejectsCastedType
+
+	#(#typeCastIfTrueIfFalse #typeCastIfFalseIfTrue) do: [ :aSelector |
+		self
+			performMethodWithClass: TypesWithContextAppliersTestMethods
+			andSelector: aSelector
+			typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ] ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
