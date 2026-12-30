@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:10:46 pm'!
-'Description Add test for detecting a warning evaluating the none block when there is none'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:10:50 pm'!
+'Description Add failing test for a checker of many methods having errors when one of them has'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19947,6 +19947,11 @@ test11WarningsDetectIfNoneValuesIfNoneWhenNoWarningFound
 	typeChecker := self typeCheckerForAll: #(#methodWithoutTypeErrors).
 
 	self assert: (typeChecker warningsDetect: [ :aWarning | true ] ifNone: [ #none ]) equals: #none! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:10:36 pm (UTC)'!
+test12HasErrorsReturnsTrueIfATypeCheckerHasErrors
+
+	self assert: (self typeCheckerForAll: #(#methodWithTypeError)) hasErrors! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
