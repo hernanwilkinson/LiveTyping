@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:22 am'!
-'Description Add failing test for isKindOf: casting a variable to the kinds of the class and rejecting them'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:42:34 am'!
+'Description Cast a variable to the kinds of the class it is asked to be a kind of'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -502,6 +502,16 @@ CastingRejectingContextApplier subclass: #EqualsClassTypeContextApplier
 	category: 'LiveTyping-ContextAppliers'!
 !classDefinition: 'EqualsClassTypeContextApplier class' category: #'LiveTyping-ContextAppliers'!
 EqualsClassTypeContextApplier class
+	instanceVariableNames: ''!
+
+!classDefinition: #IsKindOfTypeContextApplier category: #'LiveTyping-ContextAppliers'!
+CastingRejectingContextApplier subclass: #IsKindOfTypeContextApplier
+	instanceVariableNames: 'type'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'IsKindOfTypeContextApplier class' category: #'LiveTyping-ContextAppliers'!
+IsKindOfTypeContextApplier class
 	instanceVariableNames: ''!
 
 !classDefinition: #EqualsToLiteralContextApplier category: #'LiveTyping-ContextAppliers'!
@@ -1387,6 +1397,11 @@ I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Unive
 
 !EqualsClassTypeContextApplier commentStamp: '<historical>'!
 I am the context of a block guarded by the comparison of the class of an object with a class, as in: anObject class = String ifTrue: [ ... ]
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!IsKindOfTypeContextApplier commentStamp: '<historical>'!
+I am the context of a block guarded by asking an object whether it is a kind of a class, as in: (anObject isKindOf: Collection) ifTrue: [ ... ]. Casting keeps the types the object had that are that class or inherit from it, and rejecting takes them away.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -5738,7 +5753,7 @@ contextFor: aCondition whenComparingLiteralWithObjectWithBlockRejecting: aBlockI
 		shouldFilterType: (self shouldFilterTypeFor: aCondition knowing: aBlockIsRejecting)
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -5765,6 +5780,13 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 		^self
 			contextFor: aCondition
 			whenComparingLiteralWithObjectWithBlockRejecting: aBlockIsRejecting ].
+
+	aCondition isIsKindOfWithLiteralBehavior ifTrue: [
+		^IsKindOfTypeContextApplier
+			to: aCondition arguments first key value
+			on: aCondition receiver
+			shouldFilterType: aBlockIsRejecting
+			withPreviousContext: self ].
 
 	^self! !
 
@@ -5886,6 +5908,52 @@ initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFilt
 	previousContext := aContextApplier! !
 
 !EqualsClassTypeContextApplier class methodsFor: 'instance creation' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	^self new
+		initializeToApply: aType
+		on: anObjectToCast
+		shouldFilterType: aTypeShouldBeFiltered
+		withPreviousContext: aContextApplier! !
+
+!IsKindOfTypeContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
+
+	type := aType.
+	objectToApply := anObjectToApply.
+	shouldFilter := aTypeShouldBeFiltered.
+	previousContext := aContextApplier! !
+
+!IsKindOfTypeContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+shouldApplyTo: aParseNode
+
+	^aParseNode isVariableNode and: [ objectToApply = aParseNode ]! !
+
+!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| originalLiveType |
+
+	originalLiveType := self
+		previousLiveTypeFor: aParseNode
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons.
+
+	^LiveType for: (originalLiveType classes select: [ :aClass | aClass includesBehavior: type ])! !
+
+!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| originalLiveType |
+
+	originalLiveType := self
+		previousLiveTypeFor: aParseNode
+		in: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons.
+
+	^LiveType for: (originalLiveType classes reject: [ :aClass | aClass includesBehavior: type ])! !
+
+!IsKindOfTypeContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
 
 	^self new
