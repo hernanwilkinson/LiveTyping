@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:40:47 pm'!
-'Description Add failing test for a message whose receiver has no types generating an alert'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:40:58 pm'!
+'Description Report an alert for a message whose receiver has no types collected'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1016,6 +1016,16 @@ TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonError
 TypeCheckingDragonError class
 	instanceVariableNames: ''!
 
+!classDefinition: #TypeCheckingDragonIncompleteInformation category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonIncompleteInformation
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon'!
+!classDefinition: 'TypeCheckingDragonIncompleteInformation class' category: #'LiveTyping-TypeCheckingDragon'!
+TypeCheckingDragonIncompleteInformation class
+	instanceVariableNames: ''!
+
 !classDefinition: #TypeCheckingDragonWarning category: #'LiveTyping-TypeCheckingDragon'!
 TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonWarning
 	instanceVariableNames: 'reason'
@@ -1662,6 +1672,11 @@ I am the issue the type checker reports for a message that some of the types its
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
+!TypeCheckingDragonIncompleteInformation commentStamp: '<historical>'!
+I am the issue the type checker reports for a message whose receiver has no types collected, so nothing can be said about it.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
 !TypeCheckingDragonWarning commentStamp: '<historical>'!
 I am the issue the type checker reports for a message whose receiver could not be given a type, with the reason.
 
@@ -2234,7 +2249,9 @@ typeCheck: aMessageNode
 		within: contextApplier.
 
 	incompleteTypeInfoReasons do: [ :aReason | aReason addTo: self node: aMessageNode ].
-	self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType! !
+	(receiverLiveType classes isEmpty and: [ incompleteTypeInfoReasons isEmpty ])
+		ifTrue: [ issues add: (TypeCheckingDragonIncompleteInformation on: compiledMethod by: aMessageNode) ]
+		ifFalse: [ self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType ]! !
 
 !TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 addWarning: anIncompleteTypeInfo node: aMessageNode
@@ -9766,6 +9783,11 @@ value
 
 	^self! !
 
+!MethodTypeCheckerDragon methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+alerts
+
+	^issues select: [ :anIssue | anIssue isAlert ]! !
+
 !MethodTypeCheckerDragon methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 errors
 
@@ -9844,6 +9866,11 @@ problemDescription
 	self subclassResponsibility! !
 
 !TypeCheckingDragonIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+isAlert
+
+	^false! !
+
+!TypeCheckingDragonIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isError
 
 	^false! !
@@ -9862,6 +9889,11 @@ initializeFor: aCompiledMethod
 problemDescription
 
 	^self class problemDescription! !
+
+!MethodNotAnnotatingTypesIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+isAlert
+
+	^true! !
 
 !MethodNotAnnotatingTypesIssue class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 for: aCompiledMethod
@@ -9912,6 +9944,32 @@ forNotImplemented: aCollectionOfNotImplementedMethods on: aCompiledMethod by: aM
 		initializeOn: aCompiledMethod
 		by: aMessageNode
 		notImplemented: aCollectionOfNotImplementedMethods! !
+
+!TypeCheckingDragonIncompleteInformation methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+initializeOn: aCompiledMethod by: aMessageNode
+
+	compiledMethod := aCompiledMethod.
+	messageNode := aMessageNode! !
+
+!TypeCheckingDragonIncompleteInformation methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+problemDescription
+
+	^self class problemDescription! !
+
+!TypeCheckingDragonIncompleteInformation methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+isAlert
+
+	^true! !
+
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+on: aCompiledMethod by: aMessageNode
+
+	^self new initializeOn: aCompiledMethod by: aMessageNode! !
+
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+problemDescription
+
+	^'No type information on receiver collected'! !
 
 !TypeCheckingDragonWarning methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 initializeOn: aCompiledMethod by: aMessageNode reason: aReasonDescription
