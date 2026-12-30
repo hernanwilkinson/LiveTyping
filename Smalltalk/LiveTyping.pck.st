@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:24 pm'!
-'Description Answer whether a type checker has alerts'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:40:28 pm'!
+'Description Add failing test for a checker of many methods having no errors and warnings when none of them has'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20128,6 +20128,12 @@ test16HasAlertsWhenATypeCheckerHasAlerts
 
 	self assert: (self typeCheckerForAll: #(#methodWithReceiverWithNoTypes)) hasAlerts.
 	self deny: (self typeCheckerForAll: #(#methodWithoutTypeErrors)) hasAlerts! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+test17HasNoErrorsAndWarningsWhenNoTypeCheckerHasThem
+
+	self assert: (self typeCheckerForAll: #(#methodWithoutTypeErrors)) hasNoErrorsAndWarnings.
+	self deny: (self typeCheckerForAll: #(#methodWithTypeError)) hasNoErrorsAndWarnings! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
