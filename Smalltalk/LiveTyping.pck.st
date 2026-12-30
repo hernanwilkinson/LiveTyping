@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:11 pm'!
-'Description Add failing test for a message sent to the result of a method with no return types generating an alert'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:15 pm'!
+'Description Report an alert for a message sent to the result of a method with no return types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1038,7 +1038,7 @@ TypeCheckingDragonError class
 
 !classDefinition: #TypeCheckingDragonIncompleteInformation category: #'LiveTyping-TypeCheckingDragon'!
 TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonIncompleteInformation
-	instanceVariableNames: ''
+	instanceVariableNames: 'description'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeCheckingDragon'!
@@ -1723,7 +1723,7 @@ I am the issue the type checker reports for a message that some of the types its
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !TypeCheckingDragonIncompleteInformation commentStamp: '<historical>'!
-I am the issue the type checker reports for a message whose receiver has no types collected, so nothing can be said about it.
+I am the issue the type checker reports for a message whose receiver nothing can be said about, because no types were collected for it or because what it depends on has no return types.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -2319,12 +2319,13 @@ typeCheck: aMessageNode
 		ifTrue: [ issues add: (TypeCheckingDragonIncompleteInformation on: compiledMethod by: aMessageNode) ]
 		ifFalse: [ self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType ]! !
 
-!TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+!TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 addProblem: anIncompleteTypeInfo node: aMessageNode
 
-	"Hernán's checker separates the problems from the warnings; here both are warnings."
-
-	self addWarning: anIncompleteTypeInfo node: aMessageNode! !
+	issues add: (TypeCheckingDragonIncompleteInformation
+		canNotDeduceReceiverTypeDueTo: anIncompleteTypeInfo reasonDescription
+		on: compiledMethod
+		by: aMessageNode)! !
 
 !TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 addWarning: anIncompleteTypeInfo node: aMessageNode
@@ -10118,6 +10119,11 @@ selector
 
 	^messageNode selector! !
 
+!TypeCheckingDragonMessageSendIssue class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+canNotDeduceReceiverTypeDueToDescription: aReasonDescription
+
+	^'Can not deduce receiver''s type because: ', aReasonDescription! !
+
 !TypeCheckingDragonError methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 initializeOn: aCompiledMethod by: aMessageNode notImplemented: aCollectionOfNotImplementedMethods
 
@@ -10148,29 +10154,43 @@ forNotImplemented: aCollectionOfNotImplementedMethods on: aCompiledMethod by: aM
 		by: aMessageNode
 		notImplemented: aCollectionOfNotImplementedMethods! !
 
-!TypeCheckingDragonIncompleteInformation methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
-initializeOn: aCompiledMethod by: aMessageNode
+!TypeCheckingDragonIncompleteInformation methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+initializeOn: aCompiledMethod by: aMessageNode describedAs: aDescription
 
 	compiledMethod := aCompiledMethod.
-	messageNode := aMessageNode! !
+	messageNode := aMessageNode.
+	description := aDescription! !
 
-!TypeCheckingDragonIncompleteInformation methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingDragonIncompleteInformation methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 problemDescription
 
-	^self class problemDescription! !
+	^description! !
 
 !TypeCheckingDragonIncompleteInformation methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isAlert
 
 	^true! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessageNode
+
+	^self
+		on: aCompiledMethod
+		by: aMessageNode
+		describedAs: (self canNotDeduceReceiverTypeDueToDescription: aReasonDescription)! !
+
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 on: aCompiledMethod by: aMessageNode
 
-	^self new initializeOn: aCompiledMethod by: aMessageNode! !
+	^self on: aCompiledMethod by: aMessageNode describedAs: self noTypesCollectedDescription! !
 
-!TypeCheckingDragonIncompleteInformation class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
-problemDescription
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+on: aCompiledMethod by: aMessageNode describedAs: aDescription
+
+	^self new initializeOn: aCompiledMethod by: aMessageNode describedAs: aDescription! !
+
+!TypeCheckingDragonIncompleteInformation class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
+noTypesCollectedDescription
 
 	^'No type information on receiver collected'! !
 
@@ -10198,11 +10218,6 @@ canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessa
 		initializeOn: aCompiledMethod
 		by: aMessageNode
 		reason: (self canNotDeduceReceiverTypeDueToDescription: aReasonDescription)! !
-
-!TypeCheckingDragonWarning class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
-canNotDeduceReceiverTypeDueToDescription: aReasonDescription
-
-	^'Can not deduce receiver''s type because: ', aReasonDescription! !
 
 !ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
 methodNotAnnotatingTypes
@@ -20089,7 +20104,7 @@ test06MethodWithManyTypeErrorsOnMessageGeneratesAnErrorAndAWarning
 		self assert: warning receiver selector key equals: #not.
 		self assert: warning selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
 
 	self typeCheckWithSelector: #methodWithReceiverWithNoTypes andAssert: [ :typeChecker :methodChecked | | alert |
@@ -20097,7 +20112,7 @@ test07MethodWithMessageWithNoReceiverTypeGeneratesAnAlert
 		alert := typeChecker alerts anyOne.
 		self
 			assert: alert problemDescription
-			equals: TypeCheckingDragonIncompleteInformation problemDescription.
+			equals: TypeCheckingDragonIncompleteInformation noTypesCollectedDescription.
 		self assert: alert compiledMethod equals: methodChecked.
 		self assert: alert receiver key equals: 'nilVariableWithNoType'.
 		self assert: alert selector key equals: #size ]! !
@@ -20140,7 +20155,7 @@ test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAnAlert
 		self assert: alert receiver selector key equals: #methodSumsNumber:anotherNumber:.
 		self assert: alert selector key equals: #factorial ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
 
 	self performMethodWithSelector: #methodWithCollectionWithNoTypeError typeCheckAndAssert: [ :typeChecker :methodChecked | | alert |
@@ -20148,7 +20163,7 @@ test11MethodWithCollectionItemsGeneratesAnAlertForTheBlockArgument
 		alert := typeChecker alerts anyOne.
 		self
 			assert: alert problemDescription
-			equals: TypeCheckingDragonIncompleteInformation problemDescription.
+			equals: TypeCheckingDragonIncompleteInformation noTypesCollectedDescription.
 		self assert: alert receiver key equals: 'item'.
 		self assert: alert selector key equals: #factorial ]! !
 
