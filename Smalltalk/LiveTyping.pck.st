@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:51 pm'!
-'Description Add failing test for the issue of a method not annotating types being displayed as an alert'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:39:56 pm'!
+'Description Display the issue of a method not annotating types as an alert'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10133,6 +10133,11 @@ initializeFor: aCompiledMethod
 problemDescription
 
 	^self class problemDescription! !
+
+!MethodNotAnnotatingTypesIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+problemTypeIdentifierString
+
+	^'Alert'! !
 
 !MethodNotAnnotatingTypesIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isAlert
