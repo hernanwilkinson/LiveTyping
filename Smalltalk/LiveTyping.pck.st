@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:19 pm'!
-'Description Add failing test for a unary message answered with a literal boolean being a type test'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 6:35:23 pm'!
+'Description Take any unary message as a type test, not only the ones that begin with is'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1633,7 +1633,7 @@ I am the context of a block guarded by asking an object whether it is a kind of 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
 !IsTypeMessageContextApplier commentStamp: '<historical>'!
-I am the context of a block guarded by a message whose name begins with is, as in: anObject isString ifTrue: [ ... ]. I look at how each type the object had answers that message: casting keeps the types that can answer true and rejecting the ones that can answer false. When no type the object had can answer true, the object is cast to the classes whose method answers true.
+I am the context of a block guarded by a unary message sent to an object, as in: anObject isString ifTrue: [ ... ]. I look at how each type the object had answers that message: casting keeps the types that can answer true and rejecting the ones that can answer false, so a type that answers with a literal boolean is left out of one of the branches. When no type the object had can answer true, the object is cast to the classes whose method answers true.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -6290,7 +6290,7 @@ contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejec
 		isRejecting: aBlockIsRejecting
 		withPreviousContext: self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 9:34:48 pm (UTC)'!
 contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 
 	aCondition isMessageNode ifFalse: [ ^self ].
@@ -6331,7 +6331,7 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 	aCondition isComparingToNil ifTrue: [
 		^self contextFor: aCondition whenComparingObjectToNilWithBlockRejecting: aBlockIsRejecting ].
 
-	aCondition isIsTypeMessage ifTrue: [
+	aCondition isUnaryMessageSend ifTrue: [
 		^self contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting ].
 
 	^self! !
@@ -21661,11 +21661,6 @@ isIsKindOfWithLiteralBehavior
 isIsNil
 
 	^self selectorSymbol = #isNil! !
-
-!MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
-isIsTypeMessage
-
-	^self selectorSymbol beginsWith: 'is'! !
 
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 isLiteralComparedToObject
