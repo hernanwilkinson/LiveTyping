@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:41:40 pm'!
-'Description Add failing test for a message sent to the result of a method with no return types generating a warning'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:41:50 pm'!
+'Description Report a warning for a message sent to the result of a method with no return types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2252,6 +2252,13 @@ typeCheck: aMessageNode
 	(receiverLiveType classes isEmpty and: [ incompleteTypeInfoReasons isEmpty ])
 		ifTrue: [ issues add: (TypeCheckingDragonIncompleteInformation on: compiledMethod by: aMessageNode) ]
 		ifFalse: [ self checkMessageSentIn: aMessageNode isImplementedIn: receiverLiveType ]! !
+
+!TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+addProblem: anIncompleteTypeInfo node: aMessageNode
+
+	"Hernán's checker separates the problems from the warnings; here both are warnings."
+
+	self addWarning: anIncompleteTypeInfo node: aMessageNode! !
 
 !TypeCheckerDragonMethodVisitor methodsFor: 'issues' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 addWarning: anIncompleteTypeInfo node: aMessageNode
