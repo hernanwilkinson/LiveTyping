@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:35 pm'!
-'Description Add failing test for an ifNotNil: that returns in a cascade casting to nil in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:47:45 pm'!
+'Description Cast to nil in the statements that follow an ifNotNil: that returns in a cascade'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5855,13 +5855,16 @@ contextAfterIf: aMessageNode
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: returningBlocks first asRejectingArgumentIn: aMessageNode) not! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:46:48 pm (UTC)'!
 contextAfterMessage: aMessageNode
 
-	"The statements that follow an if with a branch that returns are reached only through the other branch."
+	"The statements that follow an if with a branch that returns are reached only through the other branch. The compiler rewrites ifNotNil: as an if, except in a cascade."
 
 	(aMessageNode isIfNil and: [ aMessageNode arguments first isBlockThatAlwaysReturns ]) ifTrue: [
 		^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: true ].
+
+	(aMessageNode isIfNotNil and: [ aMessageNode arguments first isBlockThatAlwaysReturns ]) ifTrue: [
+		^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: false ].
 
 	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [ ^self contextAfterIf: aMessageNode ].
 
