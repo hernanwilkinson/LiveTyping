@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:16 am'!
-'Description Add test for isNil in an ifTrue: casting the variable to nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:33 am'!
+'Description Add failing test for a variable equal to nil in an ifTrue: being cast to nil'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6734,6 +6734,16 @@ isNilMessageCast
 
 	v1 isNil ifTrue: [ v1 := Array new ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:16:09 pm (UTC)'!
+typeCastEqualsNil
+
+	| v1 |
+
+	v1 := Array new.
+	v1 := nil.
+
+	v1 = nil ifTrue: [ v1 subclasses ]! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -13463,6 +13473,17 @@ test32IsNilMessageIfTrueCastToNil
 		withMessageName: #isNilMessageCast
 		calculateTypesOfNode: 'v1'
 		withinBlockWithCode: '[ v1 := Array new. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 2:16:09 pm (UTC)'!
+test33ObjectEqualsToNilCastToNil
+
+	self
+		withMessageName: #typeCastEqualsNil
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 subclasses. ]'
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: UndefinedObject ]! !
