@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:56:26 pm'!
-'Description Add failing test for an is message with a return in its ifTrue: rejecting the type in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:56:35 pm'!
+'Description Give the statements that follow an if with a branch that returns the context of the other branch'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5829,17 +5829,31 @@ buildContextForIfWithMessageNodeAsCondition: aMessageNode over: aBlockNode
 		contextFor: aMessageNode receiverOrCascadeReceiver
 		withBlockRejecting: (self is: aBlockNode asRejectingArgumentIn: aMessageNode)! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:55:34 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
 contextAfter: aStatement
 
-	"The statements that follow an ifNil: whose block returns are reached only when the object is not nil."
+	"The statements that follow an if with a branch that returns are reached only through the other branch."
 
 	aStatement isMessageNode ifFalse: [ ^self ].
 
 	(aStatement isIfNil and: [ aStatement arguments first returns ]) ifTrue: [
 		^self buildContextForIfNilMessage: aStatement rejecting: true ].
 
+	aStatement isIfWithMessageNodeAsCondition ifTrue: [ ^self contextAfterIf: aStatement ].
+
 	^self! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
+contextAfterIf: aMessageNode
+
+	| returningBlocks |
+
+	returningBlocks := aMessageNode arguments select: [ :anArgument | anArgument isBlockThatAlwaysReturns ].
+	returningBlocks size = 1 ifFalse: [ ^self ].
+
+	^self
+		contextFor: aMessageNode receiverOrCascadeReceiver
+		withBlockRejecting: (self is: returningBlocks first asRejectingArgumentIn: aMessageNode) not! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 5:55:34 pm (UTC)'!
 contextFor: aMessageNode visiting: aBlockNode
@@ -19130,6 +19144,11 @@ identifierPrintString
 
 	^String streamContents: [ :stream | self printOn: stream indent: 0 ]! !
 
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
+isBlockThatAlwaysReturns
+
+	^false! !
+
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 9/Aug/2019, 11:27:21 pm (UTC)'!
 isNotNil
 
@@ -19340,6 +19359,11 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 asLogicalOperand
 
 	^statements last! !
+
+!BlockNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 5:56:21 pm (UTC)'!
+isBlockThatAlwaysReturns
+
+	^self returns! !
 
 !BlockNode methodsFor: '*LiveTyping' stamp: 'HAW 4/May/2020, 3:00:12 am (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
