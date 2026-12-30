@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:41:30 pm'!
-'Description Add test for a message that is understood but signals an exception generating no issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:41:40 pm'!
+'Description Add failing test for a message sent to the result of a method with no return types generating a warning'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10036,6 +10036,11 @@ methodWithMessageNotUnderstood
 
 	'false' not! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+methodWithMessageWithNoReturnTypes
+
+	(self methodSumsNumber: 1 anotherNumber: 1) factorial! !
+
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 methodWithPrimitive
 
@@ -19655,12 +19660,23 @@ test09MethodThatSignalsAnExceptionWhenRunDoesNotGenerateIssues
 	self typeCheckWithSelector: #methodInstanceNotIndexable andAssert: [ :typeChecker :methodChecked |
 		self deny: typeChecker hasIssues ]! !
 
-!MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
+test10MessageSentToTheResultOfAMethodWithNoReturnTypesGeneratesAWarning
+
+	self typeCheckWithSelector: #methodWithMessageWithNoReturnTypes andAssert: [ :typeChecker :methodChecked | | warning |
+		self assert: typeChecker warnings size equals: 1.
+		warning := typeChecker warnings anyOne.
+		self assert: warning compiledMethod equals: methodChecked.
+		self assert: warning receiver selector key equals: #methodSumsNumber:anotherNumber:.
+		self assert: warning selector key equals: #factorial ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
 
-	"A test removes the type information of this method, so it is set again before each one."
+	"A test removes the type information of the first method, and the second one must have no return types."
 
-	(TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping) initializeTypeInformation! !
+	(TypeCheckerDragonTestMethods >> #methodTypedCorrectlyEnableTyping) initializeTypeInformation.
+	(TypeCheckerDragonTestMethods >> #methodSumsNumber:anotherNumber:) initializeTypeInformation! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:17:40 am (UTC)'!
 README
