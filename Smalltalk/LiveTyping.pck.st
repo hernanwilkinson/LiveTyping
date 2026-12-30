@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:18:11 pm'!
-'Description Add failing test for a cascade being typed with the type its receiver has in the context'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:19:38 pm'!
+'Description Type a cascade with the type its receiver has in the context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19550,10 +19550,10 @@ asLogicalOperand
 
 	^self! !
 
-!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:19:38 pm (UTC)'!
 evaluatesToSameObjectAs: aVariableNode
 
-	^self = aVariableNode! !
+	^self isSameAs: aVariableNode! !
 
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 27/Nov/2018, 8:56:18 am (UTC)'!
 identifierPrintString
@@ -19766,6 +19766,14 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 	"elements
 		inject: Set new
 		addingAll: [ :aParseNode | aParseNode typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons ]"! !
+
+!CascadeNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:18:11 pm (UTC)'!
+liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons within: aContextApplier
+
+	^messages last
+		liveTypeIn: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons
+		within: aContextApplier! !
 
 !CascadeNode methodsFor: '*LiveTyping' stamp: 'HAW 3/Apr/2019, 1:22:19 am (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
