@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:00:05 pm'!
-'Description Build the context of a disjunction of many conditions'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 1:00:17 pm'!
+'Description Add failing test for a conjunction of many conditions keeping the classes all of them leave'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7025,6 +7025,21 @@ disjunctionNegated
 	(v1 class = OrderedCollection or: [ v1 isString ]) not ifTrue: [ v1 factorial ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+manyConjunctionCastDifferentTypes
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'some string'.
+	v1 := Array new.
+	v1 := Set new.
+	v1 := 1.
+	v1 := Date today.
+
+	((v1 class = Date) not and: [ (v1 class = SmallInteger) not ] and: [ (v1 class = String) not ])
+		ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
 manyDisjunctionCastDifferentTypes
 
 	| v1 |
@@ -13981,6 +13996,19 @@ test47ManyDisjunctionCollectsEachOneAndRejectsRemaining
 			self assert: types size equals: 4.
 			self assert: types includes: OrderedCollection.
 			self assert: types includes: String.
+			self assert: types includes: Array.
+			self assert: types includes: Set ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:59:34 pm (UTC)'!
+test48ManyConjunctionCollectsCommonTypesAndRejectsRemaining
+
+	self
+		withMessageName: #manyConjunctionCastDifferentTypes
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 3.
+			self assert: types includes: OrderedCollection.
 			self assert: types includes: Array.
 			self assert: types includes: Set ]! !
 
