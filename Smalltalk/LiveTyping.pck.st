@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:55:29 pm'!
-'Description Add test for ifNotNil: keeping the types the variable had'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:56:43 pm'!
+'Description Add failing test for a disjunction of class comparisons collecting the classes of both'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6862,6 +6862,17 @@ typeCastNilEqualsObject
 	v1 := nil.
 
 	nil = v1 ifTrue: [ v1 subclasses ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'disjunction / conjunction contexts' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
+disjunctionCastDifferentTypes
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'some string'.
+	v1 := 1.
+
+	(v1 class = String or: [ v1 class = OrderedCollection ]) ifTrue: [ v1 isEmpty ]! !
 
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
@@ -13746,6 +13757,18 @@ test41IfNotNilKeepsPreviousTypes
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: Array ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
+test42DisjunctionOnDifferentTypesCollectsThemAndRejectsRemaining
+
+	self
+		withMessageName: #disjunctionCastDifferentTypes
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 isEmpty. ]'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
