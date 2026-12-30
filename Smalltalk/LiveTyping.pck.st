@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:17:27 pm'!
-'Description Answer for the class of a variable the classes of the type the context gives the variable'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 12:17:59 pm'!
+'Description Share among the casting contexts the nodes they apply to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5947,6 +5947,12 @@ previous
 
 	^previousContext! !
 
+!CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 3:17:52 pm (UTC)'!
+shouldApplyTo: aParseNode
+
+	^(aParseNode isVariableNode and: [ objectToApply = aParseNode ])
+		or: [ self isParseNodeClassMessageSend: aParseNode ]! !
+
 !CastingRejectingContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 shouldFilter
 
@@ -6009,25 +6015,12 @@ previousLiveTypeFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: 
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
 
-!EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
-isParseNodeClassMessageSend: aParseNode
-
-	^aParseNode isMessageNode
-		and: [ aParseNode isClassMessageSend ]
-		and: [ self shouldApplyTo: aParseNode receiver ]! !
-
-!EqualsClassTypeContextApplier methodsFor: 'checking' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
-shouldApplyTo: aParseNode
-
-	^(aParseNode isVariableNode and: [ objectToApply = aParseNode ])
-		or: [ self isParseNodeClassMessageSend: aParseNode ]! !
-
-!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 29/Dec/2026, 10:06:03 pm (UTC)'!
+!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:17:52 pm (UTC)'!
 liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
-	^LiveType for: { self typeFor: aParseNode }! !
+	^LiveType for: { type }! !
 
-!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
+!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:17:52 pm (UTC)'!
 liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	| originalLiveType |
@@ -6037,14 +6030,7 @@ liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeI
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
 
-	^LiveType for: (originalLiveType classes copyWithout: (self typeFor: aParseNode))! !
-
-!EqualsClassTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
-typeFor: aParseNode
-
-	^(self isParseNodeClassMessageSend: aParseNode)
-		ifTrue: [ type class ]
-		ifFalse: [ type ]! !
+	^LiveType for: (originalLiveType classes copyWithout: type)! !
 
 !EqualsClassTypeContextApplier methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
 initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
@@ -6071,20 +6057,7 @@ initializeToApply: aType on: anObjectToApply shouldFilterType: aTypeShouldBeFilt
 	shouldFilter := aTypeShouldBeFiltered.
 	previousContext := aContextApplier! !
 
-!IsKindOfTypeContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
-isParseNodeClassMessageSend: aParseNode
-
-	^aParseNode isMessageNode
-		and: [ aParseNode isClassMessageSend ]
-		and: [ self shouldApplyTo: aParseNode receiver ]! !
-
-!IsKindOfTypeContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
-shouldApplyTo: aParseNode
-
-	^(aParseNode isVariableNode and: [ objectToApply = aParseNode ])
-		or: [ self isParseNodeClassMessageSend: aParseNode ]! !
-
-!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:17:52 pm (UTC)'!
 liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	| originalLiveType |
@@ -6094,9 +6067,9 @@ liveTypeCastingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInf
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
 
-	^LiveType for: (originalLiveType classes select: [ :aClass | aClass includesBehavior: (self typeFor: aParseNode) ])! !
+	^LiveType for: (originalLiveType classes select: [ :aClass | aClass includesBehavior: type ])! !
 
-!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
+!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 3:17:52 pm (UTC)'!
 liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	| originalLiveType |
@@ -6106,14 +6079,7 @@ liveTypeRejectingObjectFor: aParseNode in: aCompiledMethod addingIncompleteTypeI
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons.
 
-	^LiveType for: (originalLiveType classes reject: [ :aClass | aClass includesBehavior: (self typeFor: aParseNode) ])! !
-
-!IsKindOfTypeContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
-typeFor: aParseNode
-
-	^(self isParseNodeClassMessageSend: aParseNode)
-		ifTrue: [ type class ]
-		ifFalse: [ type ]! !
+	^LiveType for: (originalLiveType classes reject: [ :aClass | aClass includesBehavior: type ])! !
 
 !IsKindOfTypeContextApplier class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 12:42:17 pm (UTC)'!
 to: aType on: anObjectToCast shouldFilterType: aTypeShouldBeFiltered withPreviousContext: aContextApplier
@@ -6131,11 +6097,6 @@ initializeWith: aMessageSelector on: anObjectToCast isRejecting: aTypeShouldBeFi
 	objectToApply := anObjectToCast.
 	shouldFilter := aTypeShouldBeFiltered.
 	previousContext := aContextApplier! !
-
-!IsTypeMessageContextApplier methodsFor: 'checking' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
-shouldApplyTo: aParseNode
-
-	^aParseNode isVariableNode and: [ objectToApply = aParseNode ]! !
 
 !IsTypeMessageContextApplier methodsFor: 'live type - private' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
 canBeAnsweredFalseBy: aClass
