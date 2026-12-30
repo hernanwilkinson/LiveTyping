@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:34 pm'!
-'Description Add test for a type cast in both branches of an if generating no issues'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:41:38 pm'!
+'Description Add test for nested type casts generating no issues'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19784,6 +19784,14 @@ test15TypeCastIfTrueIfFalseCorrectlyAppliesAndRejectsCastedType
 			performMethodWithClass: TypesWithContextAppliersTestMethods
 			andSelector: aSelector
 			typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ] ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
+test16TypeCastNestedRejectionsRejectsEachLevelCastedType
+
+	self
+		performMethodWithClass: TypesWithContextAppliersTestMethods
+		andSelector: #typeCastIfFalseNested
+		typeCheckAndAssert: [ :typeChecker :methodChecked | self deny: typeChecker hasIssues ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 setUp
