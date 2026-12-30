@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:57:43 pm'!
-'Description Add test for an is message with a return in its ifFalse: casting the type in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:57:51 pm'!
+'Description Add test for a class comparison with a return in its ifTrue: rejecting the class in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7181,6 +7181,17 @@ isIsMessageWithReturnOnIfTrue
 	v1 isCollection ifTrue: [ ^self ].
 	v1 + 1! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+typeCastWithReturnOnIfTrue
+
+	| v1 |
+
+	v1 := 1.
+	v1 := 'hello'.
+
+	v1 class = SmallInteger ifTrue: [ ^self ].
+	v1 first! !
+
 !ClosureTypeExamples methodsFor: 'as yet unclassified' stamp: 'HAW 31/Dec/2018, 6:36:06 pm (UTC)'!
 inject: thisValue into: binaryBlock
 	"Accumulate a running value associated with evaluating the argument,
@@ -14235,6 +14246,17 @@ test53IsTypeMessageWithReturnOnIfFalseCastsTypeInNextStatements
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+test54TypeCastWithReturnOnIfTrueRejectsTypeInNextStatements
+
+	self
+		withMessageName: #typeCastWithReturnOnIfTrue
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 first'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
