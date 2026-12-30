@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:09:38 pm'!
-'Description Add failing test for a conjunction with its block in a variable ignoring that condition'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:09:48 pm'!
+'Description Take as a condition of and: and or: only a block written in place'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -18993,6 +18993,11 @@ createMethodReturnTypeInfoOf: aMethod
 	^super createMethodReturnTypeInfoOf: aMethod
 ! !
 
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
+asLogicalOperand
+
+	^self! !
+
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 3:53:26 pm (UTC)'!
 evaluatesToSameObjectAs: aVariableNode
 
@@ -19208,6 +19213,11 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 	^[ lastMessage typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons ]
 		ensure: [ lastMessage receiver: nil ]
 	! !
+
+!BlockNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
+asLogicalOperand
+
+	^statements last! !
 
 !BlockNode methodsFor: '*LiveTyping' stamp: 'HAW 4/May/2020, 3:00:12 am (UTC)'!
 typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
@@ -19758,12 +19768,12 @@ isReceiverSymbol
 
 	^receiver isLiteralNode and: [ receiver key isSymbol ]! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 3:57:05 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 5:09:23 pm (UTC)'!
 logicalOperands
 
-	"The compiler rewrites the arguments of and: and or:, so the blocks as they were written are asked for."
+	"The compiler rewrites the arguments of and: and or:, so the arguments as they were written are asked for."
 
-	^{ receiver }, (self originalArguments collect: [ :aBlockNode | aBlockNode statements last ])! !
+	^{ receiver }, (self originalArguments collect: [ :anArgument | anArgument asLogicalOperand ])! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:40:34 am (UTC)'!
 nodeTypePrintString
