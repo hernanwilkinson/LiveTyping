@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:46:51 pm'!
-'Description Remove the message node predicates only the old type checker used'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 7:48:21 pm'!
+'Description Remove a message node predicate that was left without senders'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20066,11 +20066,6 @@ isNameMessageSend
 isNegated
 
 	^self selectorSymbol = #not! !
-
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:37:53 pm (UTC)'!
-isNotEqualOrNotIdentical
-
-	^self selectorSymbol = #~~ or: [ self selectorSymbol = #~= ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:18:20 pm (UTC)'!
 isNotNil
