@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:30:12 am'!
-'Description Cast a variable to the type of the literal that is compared with it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:41:24 am'!
+'Description Add test for a literal compared with ~~ with a variable casting it in both branches'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6304,6 +6304,17 @@ typeCastEqualsToLiteralIfTrue
 	v1 := 5.
 
 	v1 = 5 ifTrue: [ v1 + 10 ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to literal context' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
+typeCastLiteralDistinctToObject
+
+	| v1 |
+
+	v1 := OrderedCollection new.
+	v1 := 'true'.
+	v1 := 5.
+
+	5 ~~ v1 ifTrue: [ v1 + 5 ] ifFalse: [ v1 + 10 ]! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to literal context' stamp: 'HAW 30/Dec/2026, 12:29:21 pm (UTC)'!
 typeCastLiteralEqualsToObjectIfTrue
@@ -12838,6 +12849,26 @@ test22LiteralEqualsToObjectIfTrueReturnsLiteralType
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to literal type context' stamp: 'HAW 30/Dec/2026, 12:41:24 pm (UTC)'!
+test23LiteralDistinctToObjectCastCorrectlyBothBranches
+
+	self
+		withMessageName: #typeCastLiteralDistinctToObject
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 + 10. ]'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ].
+	self
+		withMessageName: #typeCastLiteralDistinctToObject
+		calculateTypesOfNode: 'v1'
+		withinBlockWithCode: '[ v1 + 5. ]'
+		asserting: [ :types |
+			self assert: types size equals: 3.
+			self assert: types includes: SmallInteger.
+			self assert: types includes: OrderedCollection.
+			self assert: types includes: String ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
