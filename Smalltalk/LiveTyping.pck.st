@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:37 pm'!
-'Description End the context that follows a guard with the block the guard is a statement of'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:48 pm'!
+'Description Add test for a disjunction with a return rejecting all its conditions in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7140,6 +7140,19 @@ manyDisjunctionCastDifferentTypes
 
 	(v1 class = String or: [ v1 class = OrderedCollection ] or: [ v1 class = Array ] or: [ v1 class = Set ])
 		ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+disjunctionWithReturn
+
+	| v1 v2 |
+
+	v1 := nil.
+	v1 := 1.
+	v2 := nil.
+	v2 := 'hello'.
+
+	(v1 isNil or: [ v2 isNil ]) ifTrue: [ ^self ].
+	v1 + v2 size! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:55:34 pm (UTC)'!
 ifNilMessageWithReturn
@@ -14352,6 +14365,24 @@ test58IfNilWithReturnInsideALoopKeepsPreviousTypesAfterTheLoop
 			self assert: types size equals: 2.
 			self assert: types includes: SmallInteger.
 			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+test59DisjunctionWithReturnRejectsAllItsConditionsInNextStatements
+
+	self
+		withMessageName: #disjunctionWithReturn
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + v2 size'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ].
+	self
+		withMessageName: #disjunctionWithReturn
+		calculateTypesOfNode: 'v2'
+		atStatementWithCode: 'v1 + v2 size'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: String ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
