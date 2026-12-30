@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:02 am'!
-'Description Keep in both branches the types that compute their answer to an is message'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:13 am'!
+'Description Add test for an is message a type does not understand leaving that type out'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6599,6 +6599,16 @@ isIsMessageNotAnsweredWithALiteralBoolean
 	| v1 |
 
 	v1 := OrderedCollection new.
+	v1 := 'test'.
+
+	v1 isEmpty ifTrue: [ v1 size ] ifFalse: [ v1 first ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+isIsMessageNotUnderstoodByAType
+
+	| v1 |
+
+	v1 := 5.
 	v1 := 'test'.
 
 	v1 isEmpty ifTrue: [ v1 size ] ifFalse: [ v1 first ]! !
@@ -13296,6 +13306,18 @@ test31_2IsTypeMessageNotAnsweredWithALiteralBooleanKeepsTheTypes
 			asserting: [ :types |
 				self assert: types size equals: 2.
 				self assert: types includes: OrderedCollection.
+				self assert: types includes: String ] ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
+test31_3IsTypeMessageNotUnderstoodByATypeLeavesThatTypeOut
+
+	#('[ v1 size. ]' '[ v1 first. ]') do: [ :aBlockSourceCode |
+		self
+			withMessageName: #isIsMessageNotUnderstoodByAType
+			calculateTypesOfNode: 'v1'
+			withinBlockWithCode: aBlockSourceCode
+			asserting: [ :types |
+				self assert: types size equals: 1.
 				self assert: types includes: String ] ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'isType message context' stamp: 'HAW 30/Dec/2026, 12:44:31 pm (UTC)'!
