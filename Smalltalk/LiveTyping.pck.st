@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:23 pm'!
-'Description Add failing test for the methods of a class being type checked'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:48:27 pm'!
+'Description Type check the methods of a class and of its metaclass'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9911,6 +9911,11 @@ warnings
 forAll: aCollectionOfMethods
 
 	^self new initializeForAll: aCollectionOfMethods! !
+
+!ManyMethodsTypeCheckerDragon class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+forClass: aClass
+
+	^self forAll: aClass theNonMetaClass methodDictionary values, aClass theMetaClass methodDictionary values! !
 
 !MethodTypeCheckerDragon methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 initializeFor: aCompiledMethod
