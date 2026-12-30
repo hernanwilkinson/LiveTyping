@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:20:22 pm'!
-'Description Reject nil in the block of an ifNotNil: that is part of a cascade'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 3:46:53 pm'!
+'Description Add failing test for an assigned ifNil: that returns rejecting nil in the next statements'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7150,6 +7150,17 @@ manyDisjunctionCastDifferentTypes
 
 	(v1 class = String or: [ v1 class = OrderedCollection ] or: [ v1 class = Array ] or: [ v1 class = Set ])
 		ifTrue: [ v1 isEmpty ]! !
+
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
+assignmentOfIfNilMessageWithReturn
+
+	| v1 v2 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v2 := v1 ifNil: [ ^self ].
+	v1 + v2! !
 
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 disjunctionWithReturn
@@ -14552,6 +14563,17 @@ test60IfNilWithItsBlockInAVariableKeepsPreviousTypesInNextStatements
 			self assert: types size equals: 2.
 			self assert: types includes: SmallInteger.
 			self assert: types includes: UndefinedObject ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 6:46:47 pm (UTC)'!
+test72AssignedIfNilWithReturnRejectsNilInNextStatements
+
+	self
+		withMessageName: #assignmentOfIfNilMessageWithReturn
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 + v2'
+		asserting: [ :types |
+			self assert: types size equals: 1.
+			self assert: types includes: SmallInteger ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'blocks of disjunction / conjunction context' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
 test61BlockOfConjunctionIsInTheContextOfTheConditionBeforeIt
