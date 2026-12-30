@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:42:51 pm'!
-'Description Add test for ifNotNil: in a cascade being type checked rejecting nil'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 5:47:55 pm'!
+'Description Add failing test for many methods being type checked'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1036,6 +1036,16 @@ TypeCheckingDragonMessageSendIssue subclass: #TypeCheckingDragonWarning
 TypeCheckingDragonWarning class
 	instanceVariableNames: ''!
 
+!classDefinition: #ManyTypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
+Object subclass: #ManyTypeCheckerDragonTestMethods
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon-Tests'!
+!classDefinition: 'ManyTypeCheckerDragonTestMethods class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+ManyTypeCheckerDragonTestMethods class
+	instanceVariableNames: ''!
+
 !classDefinition: #TypeCheckerDragonTestMethods category: #'LiveTyping-TypeCheckingDragon-Tests'!
 Object subclass: #TypeCheckerDragonTestMethods
 	instanceVariableNames: 'nilVariableWithNoType'
@@ -1536,6 +1546,16 @@ TestCase subclass: #MethodTypeCheckerTest
 MethodTypeCheckerTest class
 	instanceVariableNames: ''!
 
+!classDefinition: #ManyMethodsTypeCheckerDragonTest category: #'LiveTyping-TypeCheckingDragon-Tests'!
+TestCase subclass: #ManyMethodsTypeCheckerDragonTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-TypeCheckingDragon-Tests'!
+!classDefinition: 'ManyMethodsTypeCheckerDragonTest class' category: #'LiveTyping-TypeCheckingDragon-Tests'!
+ManyMethodsTypeCheckerDragonTest class
+	instanceVariableNames: ''!
+
 !classDefinition: #MethodTypeCheckerDragonTest category: #'LiveTyping-TypeCheckingDragon-Tests'!
 TestCase subclass: #MethodTypeCheckerDragonTest
 	instanceVariableNames: ''
@@ -1682,6 +1702,11 @@ I am the issue the type checker reports for a message whose receiver could not b
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
+!ManyTypeCheckerDragonTestMethods commentStamp: '<historical>'!
+I hold the example methods ManyMethodsTypeCheckerDragonTest type checks.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
 !TypeCheckerDragonTestMethods commentStamp: '<historical>'!
 I hold the example methods MethodTypeCheckerDragonTest type checks.
 
@@ -1698,6 +1723,11 @@ I am the tests of moving a method between sides over the senders LiveTyping saw.
 
 !TypesWithContextAppliersTest commentStamp: '<historical>'!
 I test the types the nodes of a method have inside the blocks its conditions guard.
+
+I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
+
+!ManyMethodsTypeCheckerDragonTest commentStamp: '<historical>'!
+I test the type checking of many methods at once.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
@@ -10025,6 +10055,17 @@ canNotDeduceReceiverTypeDueTo: aReasonDescription on: aCompiledMethod by: aMessa
 canNotDeduceReceiverTypeDueToDescription: aReasonDescription
 
 	^'Can not deduce receiver''s type because: ', aReasonDescription! !
+
+!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+methodWithManyTypeErrors
+
+	1 date.
+	'hello' factorial! !
+
+!ManyTypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+methodWithTypeError
+
+	1 date! !
 
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:41:20 pm (UTC)'!
 methodInstanceNotIndexable
@@ -19604,6 +19645,36 @@ typeCheck: aSelector andAssert: assertionsBlock
 	assertionsBlock value: typeChecker
 
 	! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+typeCheckerForAll: aCollectionOfSelectors
+
+	| methodsToCheck |
+
+	methodsToCheck := aCollectionOfSelectors collect: [ :aSelector | ManyTypeCheckerDragonTestMethods >> aSelector ].
+
+	^(ManyMethodsTypeCheckerDragon forAll: methodsToCheck) value! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+typeCheckerOf: aCompiledMethod
+
+	^(MethodTypeCheckerDragon for: aCompiledMethod) value! !
+
+!ManyMethodsTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 8:47:17 pm (UTC)'!
+test01ManyMethodsCanBeTypeChecked
+
+	| typeChecker methodWithTypeErrorTypeChecker methodWithManyTypeErrorsTypeChecker |
+
+	typeChecker := self typeCheckerForAll: #(#methodWithTypeError #methodWithManyTypeErrors).
+	methodWithTypeErrorTypeChecker := self typeCheckerOf: ManyTypeCheckerDragonTestMethods >> #methodWithTypeError.
+	methodWithManyTypeErrorsTypeChecker := self typeCheckerOf: ManyTypeCheckerDragonTestMethods >> #methodWithManyTypeErrors.
+
+	self
+		assert: typeChecker errorsSize
+		equals: methodWithTypeErrorTypeChecker errorsSize + methodWithManyTypeErrorsTypeChecker errorsSize.
+	self
+		assert: typeChecker warningsSize
+		equals: methodWithTypeErrorTypeChecker warningsSize + methodWithManyTypeErrorsTypeChecker warningsSize! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 8:40:52 pm (UTC)'!
 performMethodWithClass: aClass andSelector: aSelector typeCheckAndAssert: anAssertionBlock
