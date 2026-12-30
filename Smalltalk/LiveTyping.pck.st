@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:00 pm'!
-'Description Add test for a class comparison with a return in its ifFalse: casting to the class in the next statements'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 2:58:09 pm'!
+'Description Add test for the statements before an ifNil: that returns keeping the types the variable had'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7148,6 +7148,18 @@ ifNilMessageWithReturn
 	v1 ifNil: [ ^self ].
 	v1 + 1! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+ifNilMessageWithReturnAfterAStatement
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	v1 printString.
+	v1 ifNil: [ ^self ].
+	v1 + 1! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:54:19 pm (UTC)'!
 ifNilMessageWithoutReturn
 
@@ -14279,6 +14291,18 @@ test55TypeCastWithReturnOnIfFalseCastsTypeInNextStatements
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
+test56StatementsBeforeAnIfNilWithReturnKeepPreviousTypes
+
+	self
+		withMessageName: #ifNilMessageWithReturnAfterAStatement
+		calculateTypesOfNode: 'v1'
+		atStatementWithCode: 'v1 printString'
+		asserting: [ :types |
+			self assert: types size equals: 2.
+			self assert: types includes: SmallInteger.
+			self assert: types includes: UndefinedObject ]! !
 
 !ActualImplementorsTest methodsFor: 'tests' stamp: 'HAW 19/Feb/2019, 5:50:51 pm (UTC)'!
 test01WhenIsImplementedOnlyInRootReturnsThatImplementorOnly
