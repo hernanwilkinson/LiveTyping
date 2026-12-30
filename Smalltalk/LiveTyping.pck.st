@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:38:54 pm'!
-'Description Do not type check primitive methods'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 4:39:59 pm'!
+'Description Add failing test for a type error in the receiver of a message generating a warning'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9853,6 +9853,11 @@ methodTypedCorrectlyEnableTyping
 
 	1 + 1! !
 
+!TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+methodWithMessageNestedNotUnderstoodOnReceiver
+
+	'false' not not! !
+
 !TypeCheckerDragonTestMethods methodsFor: 'test data' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
 methodWithMessageNotUnderstood
 
@@ -19415,6 +19420,20 @@ test04MethodWithMessageNotUnderstoodByReceiverGeneratesError
 		self assert: error receiver key equals: 'false'.
 		self assert: error selector key equals: #not.
 		self assert: error notImplementedTypes includes: String ]! !
+
+!MethodTypeCheckerDragonTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+test05MethodWithTypeErrorOnMessageReceiverGeneratesAWarning
+
+	self typeCheckWithSelector: #methodWithMessageNestedNotUnderstoodOnReceiver andAssert: [ :typeChecker :methodChecked | | warning |
+		self assert: typeChecker issues size equals: 2.
+		self assert: typeChecker errors size equals: 1.
+		self assert: typeChecker warnings size equals: 1.
+		warning := typeChecker warnings anyOne.
+		self
+			assert: warning problemDescription
+			equals: (TypeCheckingDragonWarning canNotDeduceReceiverTypeDueToDescription: '#not not implemented in String').
+		self assert: warning compiledMethod equals: methodChecked.
+		self assert: warning selector key equals: #not ]! !
 
 !MethodTypeCheckerDragonTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 setUp
