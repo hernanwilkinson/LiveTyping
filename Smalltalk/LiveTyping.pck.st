@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:01:26 pm'!
-'Description Add failing test for ifNotNil: rejecting nil from its block argument when the method is parsed without optimizing'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:01:54 pm'!
+'Description Reject nil from the argument of the block of ifNotNil: when the compiler did not rewrite it as an if'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5606,10 +5606,10 @@ contextAfterMessage: aMessageNode
 
 	^self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 9:14:07 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 31/Dec/2026, 10:01:26 pm (UTC)'!
 contextFor: aMessageNode visiting: anArgument
 
-	"An argument that is not a block is evaluated before the message is sent, so no context reaches it. The compiler rewrites ifNotNil: as an if, except in a cascade or when its argument is not a block."
+	"An argument that is not a block is evaluated before the message is sent, so no context reaches it. The compiler rewrites ifNotNil: as an if, except in a cascade, when its argument is not a block or when it is asked not to optimize, as the refactorings ask."
 
 	anArgument isBlockNode ifFalse: [ ^self ].
 
@@ -5618,7 +5618,7 @@ contextFor: aMessageNode visiting: anArgument
 
 	aMessageNode isIfNil ifTrue: [ ^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: false ].
 
-	aMessageNode isIfNotNil ifTrue: [ ^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: true ].
+	aMessageNode isIfNotNil ifTrue: [ ^self contextInside: anArgument ofIfNotNil: aMessageNode ].
 
 	aMessageNode isLogicalOperator ifTrue: [
 		^self contextInside: anArgument ofLogicalOperator: aMessageNode ].
@@ -5782,6 +5782,28 @@ contextFor: aCondition withBlockRejecting: aBlockIsRejecting
 		^self contextFor: aCondition whenSendingIsTypeMessageWithBlockRejecting: aBlockIsRejecting ].
 
 	^self! !
+
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 31/Dec/2026, 10:01:26 pm (UTC)'!
+contextInside: aBlockNode ofIfNotNil: aMessageNode
+
+	"The block of ifNotNil: is evaluated when the receiver is not nil, and its argument is that receiver."
+
+	| receiverIsNotNil |
+
+	receiverIsNotNil := self buildContextForReceiverBeingNilIn: aMessageNode rejecting: true.
+
+	^aBlockNode arguments
+		ifEmpty: [ receiverIsNotNil ]
+		ifNotEmpty: [ :blockArguments |
+			ConjunctionContextApplier
+				withAll: {
+					receiverIsNotNil.
+					EqualsClassTypeContextApplier
+						to: UndefinedObject
+						on: blockArguments first
+						shouldFilterType: true
+						withPreviousContext: self }
+				withPreviousContext: self ]! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 6:12:34 pm (UTC)'!
 contextInside: aBlockNode ofLogicalOperator: aMessageNode
