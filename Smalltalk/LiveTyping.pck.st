@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:01:54 pm'!
-'Description Reject nil from the argument of the block of ifNotNil: when the compiler did not rewrite it as an if'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:02:17 pm'!
+'Description Ask for the live type of a node of the tests in one place, whatever way its method was parsed'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13493,19 +13493,18 @@ withMessageName: aMethodSelector calculateTypesOfNode: aNodeName withinNodeWithC
 
 	anAssertionBlock value: types value: incompleteTypeInfoReasons! !
 
-!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 31/Dec/2026, 10:01:26 pm (UTC)'!
 withMessageName: aMethodSelector liveTypeOfNode: aNodeName withinNodeWithCode: aSourceCode
 
-	| compiledMethod methodNode |
+	| compiledMethod |
 
 	compiledMethod := self withPerformingCompiledMethodName: aMethodSelector.
-	methodNode := compiledMethod methodNode.
 
-	^compiledMethod
-		liveTypeOf: (methodNode variableNodeNamed: aNodeName)
-		withNode: methodNode
-		within: (self nodeWithSourceCode: aSourceCode on: methodNode)
-		addingIncompleteTypeInfoTo: OrderedCollection new! !
+	^self
+		liveTypeOfNode: aNodeName
+		withinNodeWithCode: aSourceCode
+		of: compiledMethod
+		parsedAs: compiledMethod methodNode! !
 
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 withPerformingCompiledMethodName: aMethodSelector
