@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:58 pm'!
-'Description Add test for the balloon of a variable being in the context of the code being edited'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:53:02 pm'!
+'Description Add failing test for the balloon of a node inside a block of a method not saved yet'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15489,6 +15489,14 @@ browserOn: aMethod
 		setClass: aMethod methodClass selector: aMethod selector;
 		yourself! !
 
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
+browserOnAMethodNotSavedYet
+
+	^Browser new
+		setClass: self class selector: nil;
+		messageCategoryListIndex: 1;
+		yourself! !
+
 !BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:24:44 pm (UTC)'!
 test01BalloonOfAMethodNotAnnotatingTypesTellsWhyItHasNoType
 
@@ -15597,6 +15605,20 @@ test13BalloonOfAVariableIsInTheContextOfTheCodeBeingEditedAndNotOfTheOneSaved
 
 	v1 ifNil: [ ^self ].
 	v1 + 1'.
+
+	self assert: balloonTypeInfo equals: '<SmallInteger>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
+test14BalloonOfANodeInsideABlockOfAMethodNotSavedYetShowsItsType
+
+	| balloonTypeInfo |
+
+	balloonTypeInfo := self
+		balloonTypeInfoAt: '3 factorial'
+		in: self browserOnAMethodNotSavedYet
+		holding: 'methodNotSavedYet
+
+	^3 isNil ifFalse: [ 3 factorial ]'.
 
 	self assert: balloonTypeInfo equals: '<SmallInteger>', String newLineString! !
 
