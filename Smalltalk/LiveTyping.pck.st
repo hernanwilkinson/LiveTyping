@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:55:45 pm'!
-'Description Complete the messages of an enclosed expression with its live type in the context of the cursor'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:56:17 pm'!
+'Description Add failing test for the completer offering in a cascade the selectors of the class its receiver is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19457,6 +19457,16 @@ test_Browser_BlockTemporaryInsideABlockThatCastsIt_OffersTheSelectorsOfTheClassI
 		after: 'ifTrue: [ blockTemporary '.
 
 	self assertEntriesOf: completer areAllSelectorsOf: self class! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:40 am (UTC)'!
+test_Browser_CascadeOnAVariableAfterAGuardThatCastsIt_OffersTheSelectorsOfTheClassItIsCastTo
+
+	classToBrowse := self class.
+	self instanceVariable1HasHeld: { SmallInteger. String }.
+
+	self
+		assertEntriesWhenBrowsing: 'm1 instanceVariable1 isString ifFalse: [ ^self ]. instanceVariable1 class; '
+		areSelectorsOf: String! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:22:40 pm (UTC)'!
 test_Browser_ClassAndNil_OffersTheSelectorsOfTheClass
