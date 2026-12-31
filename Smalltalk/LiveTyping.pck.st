@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:51:17 pm'!
-'Description Share between the balloon and the types menu how they get the types display at a position'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:22 pm'!
+'Description Add failing test for the balloon of a variable after a guard that returns showing it without what the guard rejects'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -4173,9 +4173,7 @@ initliazeOf: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
 	definingClass := aClass.
 	methodToAnalyze := definingClass
 		compiledMethodAt: methodNodeOwner selector
-		ifAbsent: [ NotImplementedMethod class: definingClass selector: methodNodeOwner selector ].
-
-! !
+		ifAbsent: [ NotImplementedMethod class: definingClass selector: methodNodeOwner selector ].! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 show
@@ -4430,8 +4428,7 @@ addTypes: aCollectionOfTypes
 !ParseNodeTypesDisplay class methodsFor: 'instance creation' stamp: 'HAW 30/Nov/2018, 2:19:56 pm (UTC)'!
 of: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
 
-	^self new initliazeOf: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
-! !
+	^self new initliazeOf: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass! !
 
 !InstanceVariableTypesDisplay methodsFor: 'initialization' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 initializeTypeInfo: anInstanceVariableTypeInfo
@@ -15427,6 +15424,27 @@ test10MoreThanFiveUnrelatedClassesAreCutWithAnEllipsis
 
 	self assertDocumentationOfAnswerShows: '<any # SmallInteger | String | Character | True | SmallFloat64 | ...>'! !
 
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
+balloonTypeInfoAt: aSourceCodeFragment in: aBrowser holding: aSourceCode
+
+	| model editor |
+
+	model := PluggableTextModel on: aBrowser.
+	model actualContents: aSourceCode.
+	editor := SmalltalkEditor new model: model; yourself.
+
+	^editor balloonTypeInfoAt: (aSourceCode asString findString: aSourceCodeFragment)! !
+
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
+balloonTypeInfoAt: aSourceCodeFragment of: aSelector
+
+	| method |
+
+	TypesWithContextAppliersTestMethods new perform: aSelector.
+	method := TypesWithContextAppliersTestMethods >> aSelector.
+
+	^self balloonTypeInfoAt: aSourceCodeFragment in: (self browserOn: method) holding: method sourceCode! !
+
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
 
@@ -15447,6 +15465,13 @@ balloonTypeInfoOfTheMethod: aMethod
 	methodNode := aMethod methodNode.
 
 	^SmalltalkEditor new balloonTypeInfoOf: methodNode in: methodNode definedAt: aMethod methodClass! !
+
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
+browserOn: aMethod
+
+	^Browser new
+		setClass: aMethod methodClass selector: aMethod selector;
+		yourself! !
 
 !BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 17/Dec/2026, 10:24:44 pm (UTC)'!
 test01BalloonOfAMethodNotAnnotatingTypesTellsWhyItHasNoType
@@ -15511,6 +15536,13 @@ test08BalloonOfAnInstanceVariableThatHeldAClassAndNilShowsNilNextToTheClass
 	self
 		assert: (SmalltalkEditor new balloonTypeInfoOfInstanceVariableNamed: 'storedObject' in: self class)
 		equals: '<SmallInteger|nil>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
+test09BalloonOfAVariableAfterAGuardThatReturnsShowsItWithoutWhatTheGuardRejects
+
+	self
+		assert: (self balloonTypeInfoAt: 'v1 + 1' of: #ifNilMessageWithReturn)
+		equals: '<SmallInteger>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
