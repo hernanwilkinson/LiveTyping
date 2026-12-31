@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:30 pm'!
-'Description Add failing test for the completer offering for an instance variable after a guard the selectors of the class it is cast to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:44 pm'!
+'Description Complete the messages of an instance variable with its live type in the context of the cursor'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -22387,16 +22387,13 @@ computeMessageEntriesIn: anAutocompleter ofBlockTempVarNamed: aName
 
 	anAutocompleter computeMessageEntriesForLiveType: EmptyLiveType new! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofInstVarNamed: aName
 
-	| liveType |
-
-	liveType := self selectedClassOrMetaClass
-		ifNil: [ EmptyLiveType new ]
-		ifNotNil: [ :selected | selected liveTypeOfInstanceVariableNamed: aName ifAbsent: [ EmptyLiveType new ] ].
-
-	anAutocompleter computeMessageEntriesForLiveType: liveType! !
+	anAutocompleter computeMessageEntriesOfReceiverInItsContextOr: [
+		self selectedClassOrMetaClass
+			ifNil: [ EmptyLiveType new ]
+			ifNotNil: [ :selected | selected liveTypeOfInstanceVariableNamed: aName ifAbsent: [ EmptyLiveType new ] ] ]! !
 
 !Browser methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofTempVarNamed: aName
