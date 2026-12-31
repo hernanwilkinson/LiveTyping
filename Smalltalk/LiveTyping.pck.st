@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:23 pm'!
-'Description Add test for the actual senders of a send in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:28 pm'!
+'Description Add failing test for the implementors when inlining a send being the ones of the live type of its receiver in the context of the send'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -11922,6 +11922,24 @@ test03TheImplementorsWhenInliningASendAreTheOnesOfTheLiveTypeOfItsReceiver
 	self
 		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass name ]) asArray
 		equals: { self classOfOtherImplementorName }! !
+
+!InlineMethodWithActualScopeApplierTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+test04TheImplementorsWhenInliningASendAreTheOnesOfTheLiveTypeOfItsReceiverInTheContextOfTheSend
+
+	| classToRefactor classOfOtherImplementor applier |
+
+	classToRefactor := self compileClassesSendingTheSelectorToInline.
+	classOfOtherImplementor := Smalltalk at: self classOfOtherImplementorName.
+	classToRefactor compile: 'm4: anObject anObject class = ', self classToRefactorName, ' ifFalse: [ ^self ]. ^anObject m1'.
+	classToRefactor new
+		perform: #m4: with: classToRefactor new;
+		perform: #m4: with: classOfOtherImplementor new.
+
+	applier := self applierInActualScopeInliningTheSend: (self sendsOf: #m1 in: #m4: of: classToRefactor) anyOne.
+
+	self
+		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass name ]) asArray
+		equals: { self classToRefactorName }! !
 
 !InlineMethodWithActualScopeTest methodsFor: 'class factory' stamp: 'HAW 15/Sep/2026, 12:13:35 am (UTC)'!
 classOfOtherImplementorName
