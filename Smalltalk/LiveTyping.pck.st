@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:40 pm'!
-'Description Give no context to a position that is in no statement of the method'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:44 pm'!
+'Description Add failing test for the live type of a variable inside the block of an if being the one the condition casts it to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12867,6 +12867,13 @@ test03LiveTypeOfAVariableAtItsDeclarationHasAllItsTypes
 	self
 		assert: (self liveTypeOfNodeAt: 'v1 |' in: #ifNilMessageWithReturn)
 		equals: (LiveType for: {SmallInteger. UndefinedObject})! !
+
+!LiveTypeAtPositionTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+test04LiveTypeOfAVariableInsideTheBlockOfAnIfIsTheOneTheConditionCastsItTo
+
+	self
+		assert: (self liveTypeOfNodeAt: 'v1 factorial' in: #typeCastIfTrue)
+		equals: (LiveType for: {SmallInteger})! !
 
 !LiveTypeAtPositionTest methodsFor: 'live types' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
 liveTypeOfNodeAt: aSourceCodeFragment in: aSelector
