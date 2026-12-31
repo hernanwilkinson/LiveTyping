@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:15 pm'!
-'Description Complete a variable of a method not annotating types as one of an unknown class'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:03 pm'!
+'Description Add failing test for the actual implementors of a send being the ones of the live type of its receiver in the context of the send'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15667,15 +15667,29 @@ cascadeTo: anObject
 
 	^anObject printString; implementedOnAll: 1! !
 
+!BrowseActualSelectorsTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+sendAfterCastingToSibling1: anObject
+
+	anObject class = TypeInfoSibling1TestClass ifFalse: [ ^self ].
+
+	^anObject implementedOnAll: 1! !
+
+!BrowseActualSelectorsTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+sendAfterCastingToSibling1AndToSibling2
+
+	self
+		sendAfterCastingToSibling1: TypeInfoSibling1TestClass new;
+		sendAfterCastingToSibling1: TypeInfoSibling2TestClass new! !
+
 !BrowseActualSelectorsTest methodsFor: 'test data' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
 sendTo: anObject
 
 	^anObject implementedOnAll: 1! !
 
-!BrowseActualSelectorsTest methodsFor: 'setUp/tearDown' stamp: 'HAW 21/Dec/2026, 11:32:21 pm (UTC)'!
+!BrowseActualSelectorsTest methodsFor: 'setUp/tearDown' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
 setUp
 
-	#(#sendTo: #cascadeTo:) do: [ :aSelector |
+	#(#sendTo: #cascadeTo: #sendAfterCastingToSibling1:) do: [ :aSelector |
 		((self class >> aSelector) typeInfoOfVariableNamed: 'anObject') removeAllTypes ]! !
 
 !BrowseActualSelectorsTest methodsFor: 'test objects' stamp: 'HAW 21/Dec/2026, 11:31:15 pm (UTC)'!
@@ -15929,6 +15943,20 @@ test18ChoosingTheSuperclassAsReceiverTypeIsForTheActualSendersOfTheMethodItImple
 	self
 		assert: browser receiverTypeOptions second value
 		equals: TypeInfoRootTestClass >> #implementedOnRootOnly:! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+test19ActualImplementorsOfASendAreTheOnesOfTheLiveTypeOfItsReceiverInTheContextOfTheSend
+
+	| browser |
+
+	self sendAfterCastingToSibling1AndToSibling2.
+	browser := self browserOf: BrowseActualImplementors withCursorAt: 'implementedOnAll:' in: #sendAfterCastingToSibling1:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser finder label
+		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
