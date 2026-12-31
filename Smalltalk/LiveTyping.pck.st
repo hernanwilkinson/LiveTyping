@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:53:22 pm'!
-'Description Add failing test for a refactoring on a message send collecting the implementors for the live type of its receiver in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:53:29 pm'!
+'Description Change the selector of a message send with the live type of its receiver in the context of the send'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -20507,25 +20507,40 @@ actualMessageSendsSelectorPositionsOfAll: compiledMethods ifAbsent: aBlock withP
 		using: self
 ! !
 
+!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+completeSourceRangesOfNodesEquivalentTo: aParseNode
+
+	^self
+		ifCompleteSourceRangesCanBeCalculatedDo: [ self completeSourceRangesOf: aParseNode ifAbsent: [ #() ] ]
+		ifNot: [ #() ]! !
+
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 4/Dec/2018, 5:20:06 pm (UTC)'!
 identifierPrintString
 
 	^self selectorNode identifierPrintString .
 	! !
 
+!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+ifCompleteSourceRangesCanBeCalculatedDo: aBlock ifNot: aNotBlock
+
+	"Cuis fails to calculate the complete source ranges of a method that has an ifTrue: inside a cascade, with a key not found"
+
+	[ self completeSourceRanges ] on: Error do: [ :anError | ^aNotBlock value ].
+
+	^aBlock value! !
+
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 19/Dec/2018, 9:31:08 pm (UTC)'!
 nodeTypePrintString
 
 	^'method'! !
 
-!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
 nodesFromInnermostIncluding: aPosition
 
-	"Cuis fails to calculate the complete source ranges of a method that has an ifTrue: inside a cascade, with a key not found, so no node is located in such a method."
-
-	^[ (self parseNodesPathAt: aPosition ifAbsent: [ #() ]) asArray collect: [ :aNodeAndRange | aNodeAndRange key ] ]
-		on: Error
-		do: [ :anError | anError return: #() ]! !
+	^self
+		ifCompleteSourceRangesCanBeCalculatedDo: [
+			(self parseNodesPathAt: aPosition ifAbsent: [ #() ]) asArray collect: [ :aNodeAndRange | aNodeAndRange key ] ]
+		ifNot: [ #() ]! !
 
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 27/Feb/2019, 6:50:17 pm (UTC)'!
 topBlockTempsMap
@@ -23309,14 +23324,13 @@ actualImplementorsAndSendersWhenNotOnMessageSend
 		andActualSendersTo: senders
 		inSystem: Smalltalk! !
 
-!ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 22/Dec/2026, 3:36:27 pm (UTC)'!
+!ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
 actualImplementorsAndSendersWhenOnMessageSend
 
 	| incompleteTypeInfo receiverLiveType |
 
 	incompleteTypeInfo := Set new.
-	receiverLiveType := self messageNode receiverOrCascadeReceiver
-		liveTypeIn: selectedClass>>self selectedSelector addingIncompleteTypeInfoTo: incompleteTypeInfo.
+	receiverLiveType := self liveTypeOfReceiverAddingIncompleteTypeInfoTo: incompleteTypeInfo.
 
 	receiverLiveType classes isEmpty ifTrue: [ self canNotRefactorWithoutTypeInfo ].
 	incompleteTypeInfo notEmpty ifTrue: [ self canNotRefactorWithIncompleteTypeInfo ].
@@ -23366,6 +23380,27 @@ isOnMessageSend
 isWithPossibleMessageSends
 
 	^scopeChoice = 6! !
+
+!ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+liveTypeOfReceiverAddingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	"The editor gives the message node but not where it is, so its position is looked for in the method. When the same message send is written more than once, which one it is can not be known and its receiver has no context"
+
+	| method methodNode receiver sourceRanges |
+
+	method := selectedClass >> self selectedSelector.
+	methodNode := method methodNode.
+	receiver := self messageNode receiverOrCascadeReceiver.
+	sourceRanges := methodNode completeSourceRangesOfNodesEquivalentTo: self messageNode.
+
+	^sourceRanges size = 1
+		ifTrue: [
+			receiver
+				liveTypeIn: method
+				parsedAs: methodNode
+				at: sourceRanges anyOne first
+				addingIncompleteTypeInfoTo: aCollectionOfReasons ]
+		ifFalse: [ receiver liveTypeIn: method addingIncompleteTypeInfoTo: aCollectionOfReasons ]! !
 
 !ChangeSelectorApplier methodsFor: '*LiveTyping' stamp: 'HAW 17/Aug/2019, 11:39:02 pm (UTC)'!
 messageNode
