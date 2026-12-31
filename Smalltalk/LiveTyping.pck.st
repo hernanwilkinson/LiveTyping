@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:56:41 pm'!
-'Description Add test for a send after a guard being a sure send of the method that the class left by the guard runs'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:57:03 pm'!
+'Description Add test for the ranges of the sends of a method being the ones of the sends whose receiver runs it in their context'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15224,6 +15224,20 @@ test34ASendAfterAGuardIsASureSendOfTheMethodThatTheClassLeftByTheGuardRuns
 	self assert: (self senderAfterCastingToSibling1HavingHeldBothSiblings
 		doesOnlySurelySend: TypeInfoSibling1TestClass >> #implementedOnAll:)! !
 
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 9:49:07 pm (UTC)'!
+test35TheRangesOfTheSendsOfAMethodAreTheOnesOfTheSendsWhoseReceiverRunsItInTheirContext
+
+	| sender ranges |
+
+	self
+		sendCastingToSibling1AndToSibling2: TypeInfoSibling1TestClass new;
+		sendCastingToSibling1AndToSibling2: TypeInfoSibling2TestClass new.
+	sender := self class >> #sendCastingToSibling1AndToSibling2:.
+
+	ranges := sender asMethodReference rangesOfSendsOfAll: { TypeInfoSibling2TestClass >> #implementedOnAll: }.
+
+	self assert: ranges asArray equals: { self rangeOf: 'implementedOnAll: 2' in: sender }! !
+
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
 
@@ -15275,6 +15289,13 @@ sendAfterCastingToSibling1: anObject
 	anObject class = TypeInfoSibling1TestClass ifFalse: [ ^self ].
 
 	^anObject implementedOnAll: 1! !
+
+!ActualSendersTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 9:49:07 pm (UTC)'!
+sendCastingToSibling1AndToSibling2: anObject
+
+	^anObject class = TypeInfoSibling1TestClass
+		ifTrue: [ anObject implementedOnAll: 1 ]
+		ifFalse: [ anObject implementedOnAll: 2 ]! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 1:12:51 pm (UTC)'!
 sendToSibling2AndRoot
