@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:57 pm'!
-'Description Add failing test for the completer offering after a unary message what it returns for the class its receiver is cast to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:54:11 pm'!
+'Description Complete the messages of the result of a message with its live type in the context of the cursor'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9307,12 +9307,12 @@ returnTypeOfEnclosedExpresionIn: methodNode at: aPosition
 			self liveTypeOf: nodeToAnalyze in: methodNode ]
 		ifAbsent: [ EmptyLiveType new ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
 returnTypeOfNodeUnderCursorIn: methodNode at: aPosition
 
 	^methodNode
 		withParseNodeIncluding: aPosition
-		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor in: methodNode ]
+		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor in: methodNode at: aPosition ]
 		ifAbsent: [ EmptyLiveType new ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
