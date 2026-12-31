@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:54:05 pm'!
-'Description Add test for the types menu of a variable inside the block of a conjunction'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:54:09 pm'!
+'Description Ask the balloon of a types display in the tests that give no position'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15461,26 +15461,29 @@ balloonTypeInfoAt: aSourceCodeFragment of: aSelector
 
 	^self balloonTypeInfoAt: aSourceCodeFragment in: (self browserOn: method) holding: method sourceCode! !
 
-!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:53:50 am (UTC)'!
+balloonTypeInfoOf: aParseNode in: aMethodNode definedAt: aClass
+
+	^SmalltalkEditor new
+		balloonTypeInfoCalculatedBy: (ParseNodeTypesDisplay of: aParseNode in: aMethodNode definedAt: aClass)! !
+
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:53:50 am (UTC)'!
 balloonTypeInfoOfTheExpressionReturnedBy: aSelector
 
 	| methodNode |
 
 	methodNode := (self class >> aSelector) methodNode.
 
-	^SmalltalkEditor new
-		balloonTypeInfoOf: methodNode block statements last expr
-		in: methodNode
-		definedAt: self class! !
+	^self balloonTypeInfoOf: methodNode block statements last expr in: methodNode definedAt: self class! !
 
-!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 17/Dec/2026, 10:24:44 pm (UTC)'!
+!BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:53:50 am (UTC)'!
 balloonTypeInfoOfTheMethod: aMethod
 
 	| methodNode |
 
 	methodNode := aMethod methodNode.
 
-	^SmalltalkEditor new balloonTypeInfoOf: methodNode in: methodNode definedAt: aMethod methodClass! !
+	^self balloonTypeInfoOf: methodNode in: methodNode definedAt: aMethod methodClass! !
 
 !BalloonTypeInfoTest methodsFor: 'balloons' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
 browserOn: aMethod
@@ -22656,11 +22659,6 @@ balloonTypeInfoInMethodAt: mousePositionInText
 		do: [ :aTypesDisplay | self balloonTypeInfoCalculatedBy: aTypesDisplay ]
 		ifNone: [ nil ]
 		ifErrorsParsing: [ :anError | 'Cannot show types becuase it cannot parse the code' ]! !
-
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
-balloonTypeInfoOf: aNodeUnderCursor in: methodNode definedAt: class
-
-	^self balloonTypeInfoCalculatedBy: (ParseNodeTypesDisplay of: aNodeUnderCursor in: methodNode definedAt: class)! !
 
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:25:41 pm (UTC)'!
 balloonTypeInfoOfInstanceVariableAt: mousePositionInText
