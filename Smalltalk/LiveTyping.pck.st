@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:59:53 pm'!
-'Description Check the receiver types of every message send of a sender, the ones written inside blocks and as receivers or arguments included'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:59:58 pm'!
+'Description Add failing test for a class rejected by the context of a send not being a receiver type missing among the implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14861,6 +14861,20 @@ test11TheReceiverTypesOfASendWrittenInsideABlockAreCheckedToBeAmongTheImplemento
 		aMessageSendWithMissingTypes third asArray ].
 
 	self assert: missingTypes asArray equals: { { ActualImplementorsTest } }! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
+test12AClassRejectedByTheContextOfASendIsNotAReceiverTypeMissingAmongTheImplementors
+
+	| receiverTypesConform |
+
+	self
+		sendAfterCastingToRoot: TypeInfoRootTestClass new;
+		sendAfterCastingToRoot: ActualImplementorsTest new.
+	receiverTypesConform := ReceiverTypesOfMessageSendsConform
+		from: { self class >> #sendAfterCastingToRoot: }
+		to: { TypeInfoRootTestClass >> #implementedOnRootAndActualImplementorsTest }.
+
+	self assert: receiverTypesConform value isEmpty! !
 
 !ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 4:53:02 pm (UTC)'!
 sendAfterCastingToRoot: anObject
