@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:57:25 pm'!
-'Description Add test for a send to a receiver without types casted to a class being a sure send of the method that class runs'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:59:23 pm'!
+'Description Add failing test for the receiver types of a send written inside a block being checked to be among the implementors'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14838,12 +14838,34 @@ test10ARefactoringOnAMessageSendCollectsTheImplementorsForTheLiveTypeOfItsReceiv
 		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass ]) asSet
 		equals: (Set with: TypeInfoRootTestClass)! !
 
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
+test11TheReceiverTypesOfASendWrittenInsideABlockAreCheckedToBeAmongTheImplementors
+
+	| receiverTypesConform missingTypes |
+
+	self
+		sendInsideABlockTo: TypeInfoRootTestClass new;
+		sendInsideABlockTo: ActualImplementorsTest new.
+	receiverTypesConform := ReceiverTypesOfMessageSendsConform
+		from: { self class >> #sendInsideABlockTo: }
+		to: { TypeInfoRootTestClass >> #implementedOnRootAndActualImplementorsTest }.
+
+	missingTypes := receiverTypesConform value collect: [ :aMessageSendWithMissingTypes |
+		aMessageSendWithMissingTypes third asArray ].
+
+	self assert: missingTypes asArray equals: { { ActualImplementorsTest } }! !
+
 !ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 4:53:02 pm (UTC)'!
 sendAfterCastingToRoot: anObject
 
 	anObject class = TypeInfoRootTestClass ifFalse: [ ^self ].
 
 	^anObject implementedOnRootAndActualImplementorsTest! !
+
+!ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
+sendInsideABlockTo: anObject
+
+	^[ anObject implementedOnRootAndActualImplementorsTest ] value! !
 
 !ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
 sendTo: anObject
