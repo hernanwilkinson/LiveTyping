@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:26:15 pm'!
-'Description Add test for ifNotNil:ifNil: leaving only nil in its second block when the method is parsed without optimizing'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:26:38 pm'!
+'Description Ask for the live type of a node of a method parsed without optimizing in one place'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14049,12 +14049,8 @@ test41_3IfNotNilInACascadeRejectsNil
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
 
-!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 31/Dec/2026, 10:01:26 pm (UTC)'!
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
 test41_4IfNotNilRejectsNilFromItsBlockArgumentWhenTheMethodIsParsedWithoutOptimizing
-
-	| compiledMethod |
-
-	compiledMethod := self withPerformingCompiledMethodName: #ifNotNilMessageWithBlockArgument.
 
 	self
 		assert: (self
@@ -14062,8 +14058,7 @@ test41_4IfNotNilRejectsNilFromItsBlockArgumentWhenTheMethodIsParsedWithoutOptimi
 			withinNodeWithCode: '[ :v2 |
 	v1 isEmpty.
 	v2 isEmpty. ]'
-			of: compiledMethod
-			parsedAs: compiledMethod notOptimizedMethodNode)
+			ofMethodParsedWithoutOptimizingNamed: #ifNotNilMessageWithBlockArgument)
 		equals: (LiveType for: { Array })! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
