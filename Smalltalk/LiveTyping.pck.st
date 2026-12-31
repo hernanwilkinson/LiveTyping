@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:44 pm'!
-'Description Complete the messages of an instance variable with its live type in the context of the cursor'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:58 pm'!
+'Description Add test for the completer offering for an instance variable inside a block the selectors of the class it is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19484,6 +19484,19 @@ test_Browser_InstanceVariableAfterAGuardThatCastsIt_OffersTheSelectorsOfTheClass
 		assertEntriesWhenBrowsing: 'm1 instanceVariable1 isString ifFalse: [ ^self ]. instanceVariable1 '
 		areSelectorsOf: String! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:46 am (UTC)'!
+test_Browser_InstanceVariableInsideABlockThatCastsIt_OffersTheSelectorsOfTheClassItIsCastTo
+
+	| completer |
+
+	classToBrowse := self class.
+	self instanceVariable1HasHeld: { SmallInteger. String }.
+	completer := self
+		autocompleteEntriesBrowsing: 'm1 instanceVariable1 isString ifTrue: [ instanceVariable1  ]'
+		after: 'ifTrue: [ instanceVariable1 '.
+
+	self assertEntriesOf: completer areAllSelectorsOf: String! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:39 am (UTC)'!
 test_Browser_LFBeforeParenthesis
 
@@ -19859,6 +19872,17 @@ using: aCompleter addUnaryAndBinarySelectorsOf: aClass
 
 	^entries
 		! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test support' stamp: 'HAW 31/Dec/2026, 1:51:46 am (UTC)'!
+autocompleteEntriesBrowsing: aSourceCode after: aSourceCodeFragment
+
+	| completer |
+
+	completer := self createCompleterForBrowsing: aSourceCode.
+	completer changePositionTo: (aSourceCode findString: aSourceCodeFragment) + aSourceCodeFragment size - 1.
+	completer computeEntries.
+
+	^completer! !
 
 !LiveTypingSmalltalkCompleterTest class methodsFor: 'testing' stamp: 'HAW 2/May/2020, 8:04:06 pm (UTC)'!
 isAbstract
