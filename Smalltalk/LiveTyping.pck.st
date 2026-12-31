@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 8:43:53 pm'!
-'Description Show a progress bar while type checking a class or a category'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:14:17 pm'!
+'Description Rename MethodNotAnnotatingTypesIssue to MethodNotAnnotatingTypesAlert'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -724,14 +724,14 @@ Object subclass: #TypeCheckingIssue
 TypeCheckingIssue class
 	instanceVariableNames: ''!
 
-!classDefinition: #MethodNotAnnotatingTypesIssue category: #'LiveTyping-TypeChecking'!
-TypeCheckingIssue subclass: #MethodNotAnnotatingTypesIssue
+!classDefinition: #MethodNotAnnotatingTypesAlert category: #'LiveTyping-TypeChecking'!
+TypeCheckingIssue subclass: #MethodNotAnnotatingTypesAlert
 	instanceVariableNames: ''
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping-TypeChecking'!
-!classDefinition: 'MethodNotAnnotatingTypesIssue class' category: #'LiveTyping-TypeChecking'!
-MethodNotAnnotatingTypesIssue class
+!classDefinition: 'MethodNotAnnotatingTypesAlert class' category: #'LiveTyping-TypeChecking'!
+MethodNotAnnotatingTypesAlert class
 	instanceVariableNames: ''!
 
 !classDefinition: #TypeCheckingMessageSendIssue category: #'LiveTyping-TypeChecking'!
@@ -1440,7 +1440,7 @@ I am something the type checker found in a method. My subclasses say whether the
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
-!MethodNotAnnotatingTypesIssue commentStamp: '<historical>'!
+!MethodNotAnnotatingTypesAlert commentStamp: '<historical>'!
 I am the issue the type checker reports for a method that is not annotating types, which can not be type checked.
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
@@ -7824,10 +7824,10 @@ typeCheckWhenAnnotatingTypes
 
 	(MethodTypeCheckerVisitor for: compiledMethod collectingIssuesInto: issues) value! !
 
-!MethodTypeChecker methodsFor: 'type checking - private' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
+!MethodTypeChecker methodsFor: 'type checking - private' stamp: 'HAW 31/Dec/2026, 12:14:16 am (UTC)'!
 typeCheckWhenNotAnnotatingTypes
 
-	issues add: (MethodNotAnnotatingTypesIssue for: compiledMethod)! !
+	issues add: (MethodNotAnnotatingTypesAlert for: compiledMethod)! !
 
 !MethodTypeChecker methodsFor: 'issues as method references' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 errorsAndWarningsAsMethodReferencesWithAlerts: anAlertShouldBeListed
@@ -7890,37 +7890,37 @@ isWarning
 
 	^false! !
 
-!MethodNotAnnotatingTypesIssue methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodNotAnnotatingTypesAlert methodsFor: 'initialization' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 initializeFor: aCompiledMethod
 
 	compiledMethod := aCompiledMethod! !
 
-!MethodNotAnnotatingTypesIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodNotAnnotatingTypesAlert methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 problemDescription
 
 	^self class problemDescription! !
 
-!MethodNotAnnotatingTypesIssue methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodNotAnnotatingTypesAlert methodsFor: 'printing' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 problemTypeIdentifierString
 
 	^'Alert'! !
 
-!MethodNotAnnotatingTypesIssue methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
+!MethodNotAnnotatingTypesAlert methodsFor: 'testing' stamp: 'HAW 30/Dec/2026, 7:39:54 pm (UTC)'!
 isAlert
 
 	^true! !
 
-!MethodNotAnnotatingTypesIssue methodsFor: 'source code' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
+!MethodNotAnnotatingTypesAlert methodsFor: 'source code' stamp: 'HAW 30/Dec/2026, 9:37:53 pm (UTC)'!
 sourceCodeRange
 
 	^#()! !
 
-!MethodNotAnnotatingTypesIssue class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodNotAnnotatingTypesAlert class methodsFor: 'instance creation' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 for: aCompiledMethod
 
 	^self new initializeFor: aCompiledMethod! !
 
-!MethodNotAnnotatingTypesIssue class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
+!MethodNotAnnotatingTypesAlert class methodsFor: 'descriptions' stamp: 'HAW 30/Dec/2026, 7:37:00 pm (UTC)'!
 problemDescription
 
 	^'Method is not annotating types'! !
@@ -17949,7 +17949,7 @@ test01MethodTypedCorrectlyDoesNotGenerateIssues
 		self assert: typeChecker methodSelector equals: methodChecked selector.
 		self assert: typeChecker classAndSelector equals: methodChecked classAndSelector ]! !
 
-!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:14:16 am (UTC)'!
 test02MethodThatDoesNotAnnotateTypesGeneratesAnIssue
 
 	| methodToCheck |
@@ -17961,7 +17961,7 @@ test02MethodThatDoesNotAnnotateTypesGeneratesAnIssue
 		self assert: typeChecker issues size equals: 1.
 		self
 			assert: typeChecker issues anyOne problemDescription
-			equals: MethodNotAnnotatingTypesIssue problemDescription.
+			equals: MethodNotAnnotatingTypesAlert problemDescription.
 		self assert: typeChecker issues anyOne compiledMethod equals: methodToCheck ]! !
 
 !MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
@@ -18200,12 +18200,12 @@ test26IssueOfAMessageSendKnowsTheSourceCodeRangeOfTheMessage
 		range := typeChecker errors anyOne sourceCodeRange first.
 		self assert: (methodChecked sourceCode copyFrom: range first to: range last) equals: 'not' ]! !
 
-!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:14:16 am (UTC)'!
 test27IssueOfAMethodNotAnnotatingTypesHasNoSourceCodeRange
 
 	| issue |
 
-	issue := MethodNotAnnotatingTypesIssue for: MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping.
+	issue := MethodNotAnnotatingTypesAlert for: MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping.
 
 	self assert: issue sourceCodeRange isEmpty! !
 
@@ -18239,12 +18239,12 @@ test31AlertIsDisplayedWithItsKindAndItsDescription
 			assert: typeChecker alerts anyOne displayStringOrText
 			equals: 'Alert: No type information on receiver collected' ]! !
 
-!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:14:16 am (UTC)'!
 test32IssueOfAMethodNotAnnotatingTypesIsDisplayedAsAnAlert
 
 	| issue |
 
-	issue := MethodNotAnnotatingTypesIssue for: MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping.
+	issue := MethodNotAnnotatingTypesAlert for: MethodTypeCheckerIssuesTestMethods >> #methodTypedCorrectlyEnableTyping.
 
 	self assert: issue displayStringOrText equals: 'Alert: Method is not annotating types'! !
 
@@ -18676,7 +18676,7 @@ test68DoesNotFailsWithIfTrueSendInCascadeMode
 		shouldnt: [ self assertHasNoTypeErrorsAndWarnings: #ifTrueCascadeSend ]
 		raise: Error! !
 
-!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 30/Dec/2026, 10:43:23 pm (UTC)'!
+!MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 31/Dec/2026, 12:14:16 am (UTC)'!
 test01MethodNotAnnotatingTypesGeneratesAnAlert
 
 	| methodToCkeck typeChecker |
@@ -18687,7 +18687,7 @@ test01MethodNotAnnotatingTypesGeneratesAnAlert
 	typeChecker := methodToCkeck typeCheck.
 
 	self assert: 1 equals: typeChecker alertsSize.
-	self assert: MethodNotAnnotatingTypesIssue problemDescription equals: typeChecker alerts anyOne problemDescription! !
+	self assert: MethodNotAnnotatingTypesAlert problemDescription equals: typeChecker alerts anyOne problemDescription! !
 
 !MethodTypeCheckerTest methodsFor: 'tests - type checking' stamp: 'HAW 6/Aug/2019, 2:42:24 pm (UTC)'!
 test02EmptyMethodDoesNotGenerateWarningsOrErrors
