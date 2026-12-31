@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:25:07 pm'!
-'Description Give their context to the blocks of ifNil:ifNotNil: and ifNotNil:ifNil: when the compiler did not rewrite them as an if'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:25:30 pm'!
+'Description Add test for ifNil:ifNotNil: rejecting nil in its second block when the method is parsed without optimizing'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14065,6 +14065,16 @@ test41_5IfNilIfNotNilLeavesOnlyNilInItsFirstBlockWhenTheMethodIsParsedWithoutOpt
 			withinNodeWithCode: '[ v1 printString. ]'
 			ofMethodParsedWithoutOptimizingNamed: #ifNilIfNotNilMessage)
 		equals: (LiveType for: { UndefinedObject })! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+test41_6IfNilIfNotNilRejectsNilInItsSecondBlockWhenTheMethodIsParsedWithoutOptimizing
+
+	self
+		assert: (self
+			liveTypeOfNode: 'v1'
+			withinNodeWithCode: '[ v1 isEmpty. ]'
+			ofMethodParsedWithoutOptimizingNamed: #ifNilIfNotNilMessage)
+		equals: (LiveType for: { Array })! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 test41IfNotNilKeepsPreviousTypes
