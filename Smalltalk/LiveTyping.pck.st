@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:04:19 pm'!
-'Description Visit the message sends of a method with their context in one place'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:24:33 pm'!
+'Description Add failing test for ifNil:ifNotNil: leaving only nil in its first block when the method is parsed without optimizing'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6742,6 +6742,16 @@ unaryMessageAnsweredWithALiteralBoolean
 
 	v1 hasSomeFeature ifTrue: [ v1 someMessage ] ifFalse: [ v1 anotherMessage ]! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+ifNilIfNotNilMessage
+
+	| v1 |
+
+	v1 := nil.
+	1 to: 2 do: [ :index |
+		v1 ifNil: [ v1 printString ] ifNotNil: [ v1 isEmpty ].
+		v1 := Array new ]! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'equals to nil context' stamp: 'HAW 30/Dec/2026, 2:18:49 pm (UTC)'!
 ifNilMessageCast
 
@@ -13456,6 +13466,19 @@ liveTypeOfNode: aNodeName withinNodeWithCode: aSourceCode of: aCompiledMethod pa
 		within: (self nodeWithSourceCode: aSourceCode on: aMethodNode)
 		addingIncompleteTypeInfoTo: OrderedCollection new! !
 
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+liveTypeOfNode: aNodeName withinNodeWithCode: aSourceCode ofMethodParsedWithoutOptimizingNamed: aMethodSelector
+
+	| compiledMethod |
+
+	compiledMethod := self withPerformingCompiledMethodName: aMethodSelector.
+
+	^self
+		liveTypeOfNode: aNodeName
+		withinNodeWithCode: aSourceCode
+		of: compiledMethod
+		parsedAs: compiledMethod notOptimizedMethodNode! !
+
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
 nodeWithSourceCode: aSourceCode on: aMethodNode
 
@@ -14030,6 +14053,16 @@ test41_4IfNotNilRejectsNilFromItsBlockArgumentWhenTheMethodIsParsedWithoutOptimi
 			of: compiledMethod
 			parsedAs: compiledMethod notOptimizedMethodNode)
 		equals: (LiveType for: { Array })! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+test41_5IfNilIfNotNilLeavesOnlyNilInItsFirstBlockWhenTheMethodIsParsedWithoutOptimizing
+
+	self
+		assert: (self
+			liveTypeOfNode: 'v1'
+			withinNodeWithCode: '[ v1 printString. ]'
+			ofMethodParsedWithoutOptimizingNamed: #ifNilIfNotNilMessage)
+		equals: (LiveType for: { UndefinedObject })! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 test41IfNotNilKeepsPreviousTypes
