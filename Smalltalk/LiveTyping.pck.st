@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:26:42 pm'!
-'Description Add failing test for ifFalse:ifTrue: rejecting the class in its first block when the method is parsed without optimizing'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:27:05 pm'!
+'Description Take ifFalse:ifTrue: as an if when the compiler did not rewrite it as ifTrue:ifFalse:'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5845,11 +5845,14 @@ falseArgumentInIfFalseMessageFrom: aMessageNode
 
 	^aMessageNode arguments last! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
 is: aBlockNode asRejectingArgumentIn: aMessageNode
 
+	"The compiler rewrites ifFalse:ifTrue: as ifTrue:ifFalse:, except when it is asked not to optimize, as the refactorings ask."
+
 	^(aMessageNode selectorSymbol = #ifFalse: and: [ aBlockNode = (self falseArgumentInIfFalseMessageFrom: aMessageNode) ])
-		or: [ aMessageNode selectorSymbol = #ifTrue:ifFalse: and: [ aBlockNode = aMessageNode arguments second ] ]! !
+		or: [ (aMessageNode selectorSymbol = #ifTrue:ifFalse: and: [ aBlockNode = aMessageNode arguments second ])
+		or: [ aMessageNode selectorSymbol = #ifFalse:ifTrue: and: [ aBlockNode = aMessageNode arguments first ] ] ]! !
 
 !TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 30/Dec/2026, 3:59:46 pm (UTC)'!
 logicalContextApplierClassFor: aCondition withBlockRejecting: aBlockIsRejecting
@@ -20968,7 +20971,7 @@ isAnyEqualityComparison
 
 	^#(#== #= #~= #~~) includes: self selectorSymbol! !
 
-!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 2/Aug/2019, 10:14:38 pm (UTC)'!
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
 isAnyKindOfIf
 
 	| selectorSymbol |
@@ -20978,8 +20981,7 @@ isAnyKindOfIf
 	^ selectorSymbol = #ifTrue:ifFalse:
 		or: [ selectorSymbol = #ifTrue:
 		or: [ selectorSymbol = #ifFalse:
-		or: [ selectorSymbol = #ifFalse:ifTrue ]]]
-		! !
+		or: [ selectorSymbol = #ifFalse:ifTrue: ]]]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
 isArgumentEvaluatedWhenReceiverIsNil: anArgument
