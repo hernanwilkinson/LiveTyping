@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:21 pm'!
-'Description Add failing test for the completer offering for a block argument inside a block the selectors of the class it is cast to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:35 pm'!
+'Description Complete the messages of a block argument with the live type the context of the cursor gives it'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -22414,12 +22414,12 @@ typeCheckMethod
 	typeChecker showResultsWith:  typeChecker method classAndSelector
 	! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofBlockArgNamed: aName
 
-	"This will change when type info for block arguments will be supported - Hernan"
+	"No types are collected for the arguments of a block, but the context can give them one - Hernan"
 
-	anAutocompleter computeMessageEntriesForLiveType: EmptyLiveType new! !
+	anAutocompleter computeMessageEntriesOfReceiverInItsContextOr: [ EmptyLiveType new ]! !
 
 !Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofBlockTempVarNamed: aName
