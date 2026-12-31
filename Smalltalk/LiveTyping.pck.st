@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:56 pm'!
-'Description Add test for the live type of a variable inside the block of a conjunction'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:47:01 pm'!
+'Description Add test for the live type of a message send having no reasons for the types its context rejects'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12900,6 +12900,17 @@ test06LiveTypeOfAVariableInsideTheBlockOfAConjunctionIsTheOneTheConditionBeforeI
 	self
 		assert: (self liveTypeOfNodeAt: 'v1 odd' in: #conjunctionWithNotNil)
 		equals: (LiveType for: {SmallInteger})! !
+
+!LiveTypeAtPositionTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+test07LiveTypeOfAMessageSendHasNoReasonsForTheTypesItsContextRejects
+
+	| incompleteTypeInfoReasons |
+
+	incompleteTypeInfoReasons := Set new.
+
+	self liveTypeOfNodeAt: 'odd ]' in: #conjunctionWithNotNil addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
+
+	self assert: incompleteTypeInfoReasons isEmpty! !
 
 !LiveTypeAtPositionTest methodsFor: 'live types' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
 liveTypeOfNodeAt: aSourceCodeFragment in: aSelector
