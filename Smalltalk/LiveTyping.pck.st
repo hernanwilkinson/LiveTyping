@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:24:33 pm'!
-'Description Add failing test for ifNil:ifNotNil: leaving only nil in its first block when the method is parsed without optimizing'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:25:07 pm'!
+'Description Give their context to the blocks of ifNil:ifNotNil: and ifNotNil:ifNil: when the compiler did not rewrite them as an if'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -5623,19 +5623,21 @@ contextAfterMessage: aMessageNode
 
 	^self! !
 
-!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 31/Dec/2026, 10:01:26 pm (UTC)'!
+!TypeContextApplier methodsFor: 'contexts building' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
 contextFor: aMessageNode visiting: anArgument
 
-	"An argument that is not a block is evaluated before the message is sent, so no context reaches it. The compiler rewrites ifNotNil: as an if, except in a cascade, when its argument is not a block or when it is asked not to optimize, as the refactorings ask."
+	"An argument that is not a block is evaluated before the message is sent, so no context reaches it. The compiler rewrites ifNotNil:, ifNil:ifNotNil: and ifNotNil:ifNil: as an if, except in a cascade, when an argument is not a block or when it is asked not to optimize, as the refactorings ask."
 
 	anArgument isBlockNode ifFalse: [ ^self ].
 
 	aMessageNode isIfWithMessageNodeAsCondition ifTrue: [
 		^self buildContextForIfWithMessageNodeAsCondition: aMessageNode over: anArgument ].
 
-	aMessageNode isIfNil ifTrue: [ ^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: false ].
+	(aMessageNode isArgumentEvaluatedWhenReceiverIsNil: anArgument) ifTrue: [
+		^self buildContextForReceiverBeingNilIn: aMessageNode rejecting: false ].
 
-	aMessageNode isIfNotNil ifTrue: [ ^self contextInside: anArgument ofIfNotNil: aMessageNode ].
+	(aMessageNode isArgumentEvaluatedWhenReceiverIsNotNil: anArgument) ifTrue: [
+		^self contextInside: anArgument ofIfNotNil: aMessageNode ].
 
 	aMessageNode isLogicalOperator ifTrue: [
 		^self contextInside: anArgument ofLogicalOperator: aMessageNode ].
@@ -20934,6 +20936,16 @@ isAnyKindOfIf
 		or: [ selectorSymbol = #ifFalse:ifTrue ]]]
 		! !
 
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+isArgumentEvaluatedWhenReceiverIsNil: anArgument
+
+	^(self keywordOf: anArgument) = 'ifNil:'! !
+
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+isArgumentEvaluatedWhenReceiverIsNotNil: anArgument
+
+	^(self keywordOf: anArgument) = 'ifNotNil:'! !
+
 !MessageNode methodsFor: '*LiveTyping-comparing' stamp: 'HAW 29/Dec/2026, 9:48:45 pm (UTC)'!
 isClassComparedToObjectClass
 
@@ -21180,6 +21192,13 @@ isReceiverNil
 isReceiverSymbol
 
 	^receiver isLiteralNode and: [ receiver key isSymbol ]! !
+
+!MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+keywordOf: anArgument
+
+	"The compiler gives some of the messages it rewrites more arguments than keywords, as it does with ifFalse:, and those arguments have no keyword."
+
+	^self selectorSymbol keywords at: (arguments identityIndexOf: anArgument) ifAbsent: [ '' ]! !
 
 !MessageNode methodsFor: '*LiveTyping' stamp: 'HAW 30/Dec/2026, 6:16:08 pm (UTC)'!
 liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons within: aContextApplier
