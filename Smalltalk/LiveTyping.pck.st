@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:54:09 pm'!
-'Description Ask the balloon of a types display in the tests that give no position'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:51:58 pm'!
+'Description Add failing test for the completer offering for a temporary after a guard the selectors of the class it is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19485,6 +19485,16 @@ test_Browser_SpaceBeforeParenthesis
 		areSelectorsOf: SmallInteger
 	! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+test_Browser_TemporaryAfterAGuardThatCastsIt_OffersTheSelectorsOfTheClassItIsCastTo
+
+	classToBrowse := self class.
+	self methodWithTempVarAfterAGuardThatCastsIt.
+
+	self
+		assertEntriesWhenBrowsingMethod: self class >> #methodWithTempVarAfterAGuardThatCastsIt
+		areSelectorsOf: String! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:28 am (UTC)'!
 test_Browser_UnaryAfterExpresionInParenthesis
 
@@ -19700,6 +19710,18 @@ methodWithTempVar
 	"space at the end is important - Hernan"
 	|a|
 	a := 1.
+	a ! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+methodWithTempVarAfterAGuardThatCastsIt
+
+	"The space at the end is important"
+
+	| a |
+
+	a := 1.
+	a := 'hello'.
+	a isString ifFalse: [ ^self ].
 	a ! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'assertions' stamp: 'HAW 3/May/2020, 12:10:54 am (UTC)'!
