@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:00:21 pm'!
-'Description Check the receiver types of a message send with the live type of its receiver in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:01:26 pm'!
+'Description Add failing test for ifNotNil: rejecting nil from its block argument when the method is parsed without optimizing'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13408,6 +13408,15 @@ test16TypeCastManyNegationsCastCorrectly
 			self assert: types includes: String.
 			self assert: types includes: OrderedCollection ]! !
 
+!TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 31/Dec/2026, 10:01:26 pm (UTC)'!
+liveTypeOfNode: aNodeName withinNodeWithCode: aSourceCode of: aCompiledMethod parsedAs: aMethodNode
+
+	^aCompiledMethod
+		liveTypeOf: (aMethodNode variableNodeNamed: aNodeName)
+		withNode: aMethodNode
+		within: (self nodeWithSourceCode: aSourceCode on: aMethodNode)
+		addingIncompleteTypeInfoTo: OrderedCollection new! !
+
 !TypesWithContextAppliersTest methodsFor: 'methods and block nodes' stamp: 'HAW 30/Dec/2026, 5:55:07 pm (UTC)'!
 nodeWithSourceCode: aSourceCode on: aMethodNode
 
@@ -13966,6 +13975,23 @@ test41_3IfNotNilInACascadeRejectsNil
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: SmallInteger ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 31/Dec/2026, 10:01:26 pm (UTC)'!
+test41_4IfNotNilRejectsNilFromItsBlockArgumentWhenTheMethodIsParsedWithoutOptimizing
+
+	| compiledMethod |
+
+	compiledMethod := self withPerformingCompiledMethodName: #ifNotNilMessageWithBlockArgument.
+
+	self
+		assert: (self
+			liveTypeOfNode: 'v2'
+			withinNodeWithCode: '[ :v2 |
+	v1 isEmpty.
+	v2 isEmpty. ]'
+			of: compiledMethod
+			parsedAs: compiledMethod notOptimizedMethodNode)
+		equals: (LiveType for: { Array })! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals to nil type context' stamp: 'HAW 30/Dec/2026, 3:55:19 pm (UTC)'!
 test41IfNotNilKeepsPreviousTypes
