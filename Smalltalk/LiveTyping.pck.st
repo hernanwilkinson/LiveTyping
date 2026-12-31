@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:53:29 pm'!
-'Description Change the selector of a message send with the live type of its receiver in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:53:37 pm'!
+'Description Create the rename applier of the tests on the last send of a method in one place'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14708,19 +14708,10 @@ renameApplierOnTheLastSendOf: aSelector
 
 	^applier! !
 
-!ActualScopeRefactoringTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
+!ActualScopeRefactoringTest methodsFor: 'test objects' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
 renameApplierOnTheSendOfSendTo
 
-	| applier |
-
-	applier := RenameSelectorWithActualScopeApplier
-		on: nil
-		of: (self class >> #sendTo:) methodNode block statements last expr
-		in: self class
-		at: #sendTo:.
-	applier initializeImplementorsAndSenders.
-
-	^applier! !
+	^self renameApplierOnTheLastSendOf: #sendTo:! !
 
 !ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 22/Dec/2026, 3:34:16 pm (UTC)'!
 test01ImplementorsToRefactorForAMessageSentToAClassAreItsActualImplementors
