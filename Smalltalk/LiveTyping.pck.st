@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:57:03 pm'!
-'Description Add test for the ranges of the sends of a method being the ones of the sends whose receiver runs it in their context'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:57:25 pm'!
+'Description Add test for a send to a receiver without types casted to a class being a sure send of the method that class runs'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15238,6 +15238,16 @@ test35TheRangesOfTheSendsOfAMethodAreTheOnesOfTheSendsWhoseReceiverRunsItInTheir
 
 	self assert: ranges asArray equals: { self rangeOf: 'implementedOnAll: 2' in: sender }! !
 
+!ActualSendersTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 9:49:07 pm (UTC)'!
+test36ASendToAReceiverWithoutTypesCastedToAClassIsASureSendOfTheMethodThatClassRuns
+
+	| sender |
+
+	sender := self class >> #sendToAnObjectWithoutTypesCastedToSibling1:.
+	(sender typeInfoOfVariableNamed: 'anObject') removeAllTypes.
+
+	self assert: (sender doesOnlySurelySend: TypeInfoSibling1TestClass >> #implementedOnAll:)! !
+
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 21/Oct/2018, 4:32:19 am (UTC)'!
 m1
 
@@ -15296,6 +15306,11 @@ sendCastingToSibling1AndToSibling2: anObject
 	^anObject class = TypeInfoSibling1TestClass
 		ifTrue: [ anObject implementedOnAll: 1 ]
 		ifFalse: [ anObject implementedOnAll: 2 ]! !
+
+!ActualSendersTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 9:49:07 pm (UTC)'!
+sendToAnObjectWithoutTypesCastedToSibling1: anObject
+
+	^anObject class = TypeInfoSibling1TestClass ifTrue: [ anObject implementedOnAll: 1 ]! !
 
 !ActualSendersTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 1:12:51 pm (UTC)'!
 sendToSibling2AndRoot
