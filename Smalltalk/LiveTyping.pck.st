@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:35 pm'!
-'Description Complete the messages of a block argument with the live type the context of the cursor gives it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:39 pm'!
+'Description Add failing test for the completer offering for a block temporary inside a block the selectors of the class it is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19443,6 +19443,18 @@ test_Browser_BlockArgumentInsideABlockThatCastsIt_OffersTheSelectorsOfTheClassIt
 	completer := self
 		autocompleteEntriesBrowsing: 'm1 #(1) do: [ :each | each isLiveTypingSmalltalkCompleterTest ifTrue: [ each  ] ]'
 		after: 'ifTrue: [ each '.
+
+	self assertEntriesOf: completer areAllSelectorsOf: self class! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+test_Browser_BlockTemporaryInsideABlockThatCastsIt_OffersTheSelectorsOfTheClassItIsCastTo
+
+	| completer |
+
+	classToBrowse := self class.
+	completer := self
+		autocompleteEntriesBrowsing: 'm1 [ | blockTemporary | blockTemporary isLiveTypingSmalltalkCompleterTest ifTrue: [ blockTemporary  ] ] value'
+		after: 'ifTrue: [ blockTemporary '.
 
 	self assertEntriesOf: completer areAllSelectorsOf: self class! !
 
