@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:10 pm'!
-'Description Look up the receiver of a send under the cursor with its live type in the context of the cursor'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:16 pm'!
+'Description Add test for the actual local implementors of a send in the context of the send'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15959,6 +15959,20 @@ test19ActualImplementorsOfASendAreTheOnesOfTheLiveTypeOfItsReceiverInTheContextO
 	self
 		assert: browser finder label
 		equals: 'Actual Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
+
+!BrowseActualSelectorsTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
+test20ActualLocalImplementorsOfASendAreTheOnesOfTheLiveTypeOfItsReceiverInTheContextOfTheSend
+
+	| browser |
+
+	self sendAfterCastingToSibling1AndToSibling2.
+	browser := self browserOf: BrowseActualLocalImplementors withCursorAt: 'implementedOnAll:' in: #sendAfterCastingToSibling1:.
+
+	browser lookUpSentMessageIfNone: [ self fail ].
+
+	self
+		assert: browser finder label
+		equals: 'Actual Local Implementors of implementedOnAll: in <TypeInfoSibling1TestClass>'! !
 
 !ClosureVariablesTest methodsFor: 'as yet unclassified' stamp: 'HAW 2/Jan/2019, 8:58:04 pm (UTC)'!
 methodWithoutClosure: p1
