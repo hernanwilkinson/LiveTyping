@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:03 pm'!
-'Description Add failing test for the actual implementors of a send being the ones of the live type of its receiver in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:10 pm'!
+'Description Look up the receiver of a send under the cursor with its live type in the context of the cursor'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2538,7 +2538,7 @@ lookUpMethodAsSentMessage
 	incompleteTypeInfoReasons := Set new.
 	receiverLiveType := ClassLiveType of: class! !
 
-!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 21/Dec/2026, 11:34:41 pm (UTC)'!
+!BrowseActualSelectors methodsFor: 'sent message-private' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
 lookUpSentMessageOf: aMessageNode
 
 	sentSelector := aMessageNode selector key.
@@ -2546,6 +2546,8 @@ lookUpSentMessageOf: aMessageNode
 	incompleteTypeInfoReasons := Set new.
 	receiverLiveType := receiverNode
 		liveTypeIn: methodToLookUp
+		parsedAs: methodNode
+		at: cursorPosition
 		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons! !
 
 !BrowseActualSelectors class methodsFor: 'instance creation' stamp: 'HAW 30/Nov/2018, 9:41:34 pm (UTC)'!
