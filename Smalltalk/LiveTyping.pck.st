@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:15:50 pm'!
-'Description Answer the selector of the method of an issue listed as a method reference'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:24 pm'!
+'Description Add failing test for the live type of a variable after a guard that returns rejecting what the guard rejects'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -1092,6 +1092,16 @@ RefactoringTest subclass: #RenameSelectorWithActualScopeTest
 	category: 'LiveTyping-Tests'!
 !classDefinition: 'RenameSelectorWithActualScopeTest class' category: #'LiveTyping-Tests'!
 RenameSelectorWithActualScopeTest class
+	instanceVariableNames: ''!
+
+!classDefinition: #LiveTypeAtPositionTest category: #'LiveTyping-ContextAppliers-Tests'!
+TestCase subclass: #LiveTypeAtPositionTest
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers-Tests'!
+!classDefinition: 'LiveTypeAtPositionTest class' category: #'LiveTyping-ContextAppliers-Tests'!
+LiveTypeAtPositionTest class
 	instanceVariableNames: ''!
 
 !classDefinition: #TypesWithContextAppliersTest category: #'LiveTyping-ContextAppliers-Tests'!
@@ -12836,6 +12846,38 @@ classOfOtherImplementorName
 classToRefactorName
 
 	^#ClassToRenameSelector! !
+
+!LiveTypeAtPositionTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+test01LiveTypeOfAVariableAfterAGuardThatReturnsRejectsWhatTheGuardRejects
+
+	self
+		assert: (self liveTypeOfNodeAt: 'v1 + 1' in: #ifNilMessageWithReturn)
+		equals: (LiveType for: {SmallInteger})! !
+
+!LiveTypeAtPositionTest methodsFor: 'live types' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+liveTypeOfNodeAt: aSourceCodeFragment in: aSelector
+
+	^self liveTypeOfNodeAt: aSourceCodeFragment in: aSelector addingIncompleteTypeInfoTo: Set new! !
+
+!LiveTypeAtPositionTest methodsFor: 'live types' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+liveTypeOfNodeAt: aSourceCodeFragment in: aSelector addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	| method methodNode position |
+
+	TypesWithContextAppliersTestMethods new perform: aSelector.
+	method := TypesWithContextAppliersTestMethods >> aSelector.
+	methodNode := method methodNode.
+	position := method sourceCode asString findString: aSourceCodeFragment.
+
+	^methodNode
+		withParseNodeIncluding: position
+		do: [ :aNodeAtPosition |
+			aNodeAtPosition
+				liveTypeIn: method
+				parsedAs: methodNode
+				at: position
+				addingIncompleteTypeInfoTo: aCollectionOfReasons ]
+		ifAbsent: [ self fail ]! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test01TypeCastIfTrueCorrectlyAppliesCastedType
