@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:35 pm'!
-'Description Add failing test for the live type of a variable at its declaration having all its types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:40 pm'!
+'Description Give no context to a position that is in no statement of the method'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19991,11 +19991,14 @@ variableNodeNamed: aVariableName
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
 withStatementIncluding: aPosition do: aBlock ifNone: aNoneBlock
 
-	| nodesFromInnermost |
+	| nodesFromInnermost outermostNode |
 
 	nodesFromInnermost := self parseNodesPathAt: aPosition ifAbsent: [ ^aNoneBlock value ].
+	outermostNode := nodesFromInnermost last key.
 
-	^aBlock value: nodesFromInnermost last key! !
+	^(self block statements includes: outermostNode)
+		ifTrue: [ aBlock value: outermostNode ]
+		ifFalse: aNoneBlock! !
 
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 4/May/2020, 7:14:44 pm (UTC)'!
 withTopParseNodeIncluding: aPosition do: aBlock ifAbsent: anAbsentBlock
