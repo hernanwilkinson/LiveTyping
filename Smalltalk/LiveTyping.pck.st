@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:15:46 pm'!
-'Description Add failing test for the type checking result set editing a method when an issue is selected'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:15:50 pm'!
+'Description Answer the selector of the method of an issue listed as a method reference'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -8093,6 +8093,11 @@ actualClass
 methodSymbol
 
 	^issue methodReference methodSymbol! !
+
+!TypeCheckingIssueToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 31/Dec/2026, 12:15:40 am (UTC)'!
+selector
+
+	^issue methodReference selector! !
 
 !TypeCheckingIssueToMethodReferenceAdapter methodsFor: 'method reference protocol' stamp: 'HAW 30/Dec/2026, 11:24:34 pm (UTC)'!
 sourceCodeRange
