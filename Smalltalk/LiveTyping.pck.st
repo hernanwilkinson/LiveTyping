@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:02:17 pm'!
-'Description Ask for the live type of a node of the tests in one place, whatever way its method was parsed'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:04:19 pm'!
+'Description Visit the message sends of a method with their context in one place'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -34,16 +34,6 @@ ParseNodeVisitor subclass: #ParseNodeContextAdaptedVisitor
 ParseNodeContextAdaptedVisitor class
 	instanceVariableNames: ''!
 
-!classDefinition: #ActualMessageSendsCollector category: #LiveTyping!
-ParseNodeContextAdaptedVisitor subclass: #ActualMessageSendsCollector
-	instanceVariableNames: 'sent toAnalize sentSelector sentMethodClass sureMessageSends possibleMessageSends toAnalizeMethodClass isToAnalizeInSuperclass'
-	classVariableNames: ''
-	poolDictionaries: ''
-	category: 'LiveTyping'!
-!classDefinition: 'ActualMessageSendsCollector class' category: #LiveTyping!
-ActualMessageSendsCollector class
-	instanceVariableNames: ''!
-
 !classDefinition: #ContextAppliersMethodVisitor category: #'LiveTyping-ContextAppliers'!
 ParseNodeContextAdaptedVisitor subclass: #ContextAppliersMethodVisitor
 	instanceVariableNames: 'compiledMethod parseNode contextNode methodNode liveType incompleteTypeInfoReasons'
@@ -54,8 +44,28 @@ ParseNodeContextAdaptedVisitor subclass: #ContextAppliersMethodVisitor
 ContextAppliersMethodVisitor class
 	instanceVariableNames: ''!
 
+!classDefinition: #MessageSendsInContextVisitor category: #'LiveTyping-ContextAppliers'!
+ParseNodeContextAdaptedVisitor subclass: #MessageSendsInContextVisitor
+	instanceVariableNames: ''
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping-ContextAppliers'!
+!classDefinition: 'MessageSendsInContextVisitor class' category: #'LiveTyping-ContextAppliers'!
+MessageSendsInContextVisitor class
+	instanceVariableNames: ''!
+
+!classDefinition: #ActualMessageSendsCollector category: #LiveTyping!
+MessageSendsInContextVisitor subclass: #ActualMessageSendsCollector
+	instanceVariableNames: 'sent toAnalize sentSelector sentMethodClass sureMessageSends possibleMessageSends toAnalizeMethodClass isToAnalizeInSuperclass'
+	classVariableNames: ''
+	poolDictionaries: ''
+	category: 'LiveTyping'!
+!classDefinition: 'ActualMessageSendsCollector class' category: #LiveTyping!
+ActualMessageSendsCollector class
+	instanceVariableNames: ''!
+
 !classDefinition: #ReceiverTypesOfMessageSendsConform category: #'LiveTyping-Refactoring'!
-ParseNodeContextAdaptedVisitor subclass: #ReceiverTypesOfMessageSendsConform
+MessageSendsInContextVisitor subclass: #ReceiverTypesOfMessageSendsConform
 	instanceVariableNames: 'senders implementors sentSelector types currentSender notIncludedReceiverTypesInMessageSends currentSenderMethodClass'
 	classVariableNames: ''
 	poolDictionaries: ''
@@ -65,7 +75,7 @@ ReceiverTypesOfMessageSendsConform class
 	instanceVariableNames: ''!
 
 !classDefinition: #MethodTypeCheckerVisitor category: #'LiveTyping-TypeChecking'!
-ParseNodeContextAdaptedVisitor subclass: #MethodTypeCheckerVisitor
+MessageSendsInContextVisitor subclass: #MethodTypeCheckerVisitor
 	instanceVariableNames: 'compiledMethod methodNode issues'
 	classVariableNames: ''
 	poolDictionaries: ''
@@ -1345,6 +1355,11 @@ I answer the live type a node of a method has inside one of the blocks of the me
 
 I come from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024), adapted to live types.!
 
+!MessageSendsInContextVisitor commentStamp: '<historical>'!
+I visit the message sends of a method, each one with the context applier that the conditions guarding it leave. My subclasses say what to do with a message send, and can ask me for the live type its receiver has there.
+
+I am built on the visitor that comes from TypeCheckerDragon, the thesis of Julián Gutiérrez Ostrovsky (Universidad de Buenos Aires, 2024).!
+
 !MethodTypeCheckerVisitor commentStamp: '<historical>'!
 I visit the messages a method sends and add an issue for each one that a type of its receiver does not understand. The type of the receiver is the one the context of the message leaves it.
 
@@ -1860,90 +1875,6 @@ restorePreviousContext
 
 	contextApplier := contextApplier previous! !
 
-!ActualMessageSendsCollector methodsFor: 'accessing' stamp: 'HAW 14/Mar/2019, 12:54:19 pm (UTC)'!
-possibleMessageSends
-
-	^possibleMessageSends ! !
-
-!ActualMessageSendsCollector methodsFor: 'accessing' stamp: 'HAW 14/Mar/2019, 12:51:51 pm (UTC)'!
-sureMessageSends
-
-	^sureMessageSends! !
-
-!ActualMessageSendsCollector methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 9:49:45 pm (UTC)'!
-visitMessageNode: aMessageNode
-
-	(aMessageNode selector isNamed: sentSelector) ifTrue: [ self analizeMessageSend: aMessageNode ].
-	aMessageNode receiver accept: self.
-	self visitMessageNodeArguments: aMessageNode! !
-
-!ActualMessageSendsCollector methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 9:49:45 pm (UTC)'!
-visitMessageNodeInCascade: aMessageNode
-
-	(aMessageNode selector isNamed: sentSelector) ifTrue: [ self analizeMessageSend: aMessageNode ].
-	super visitMessageNodeInCascade: aMessageNode! !
-
-!ActualMessageSendsCollector methodsFor: 'initialization' stamp: 'HAW 31/Dec/2026, 9:49:45 pm (UTC)'!
-initializeIn: toAnalizeCompiledMethod of: aSentCompiledMethod
-
-	toAnalize := toAnalizeCompiledMethod.
-	toAnalizeMethodClass := toAnalizeCompiledMethod methodClass.
-	sent := aSentCompiledMethod.
-	sentSelector := sent selector.
-	sentMethodClass := sent methodClass.
-	isToAnalizeInSuperclass := sentMethodClass includesBehavior: toAnalizeMethodClass.
-	contextApplier := GeneralContextApplier new.
-
-	sureMessageSends := OrderedCollection new.
-	possibleMessageSends := OrderedCollection new.! !
-
-!ActualMessageSendsCollector methodsFor: 'testing' stamp: 'HAW 14/Mar/2019, 12:53:23 pm (UTC)'!
-hasOnlySureMessageSends
-
-	^sureMessageSends notEmpty and: [ possibleMessageSends isEmpty ]! !
-
-!ActualMessageSendsCollector methodsFor: 'testing' stamp: 'HAW 14/Mar/2019, 12:55:02 pm (UTC)'!
-hasPossibleMessageSends
-
-	^ possibleMessageSends notEmpty! !
-
-!ActualMessageSendsCollector methodsFor: 'testing' stamp: 'HAW 14/Mar/2019, 12:53:02 pm (UTC)'!
-hasSureMessageSends
-
-	^sureMessageSends notEmpty! !
-
-!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 31/Dec/2026, 9:49:45 pm (UTC)'!
-analizeMessageSend: aMessageNode
-
-	 | receiverLiveType incompleteTypeInfoReasons |
-
-	incompleteTypeInfoReasons := Set new.
-	receiverLiveType := [ aMessageNode receiverOrCascadeReceiver
-		liveTypeIn: toAnalize
-		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
-		within: contextApplier ]
-			on: MethodNotAnnotatingTypes
-			do: [ :anError | EmptyLiveType new ].
-
-	receiverLiveType classes isEmpty
-		ifTrue: [ possibleMessageSends add: aMessageNode->(Array with: 'Could not get receiver''s type info') ]
-		ifFalse: [
-			"A method can have sure message sends and possible message sends!! - Hernan"
-			(self isSureMessageSendFor: receiverLiveType) ifTrue: [ sureMessageSends add: aMessageNode ].
-			incompleteTypeInfoReasons notEmpty ifTrue: [ possibleMessageSends add: aMessageNode->incompleteTypeInfoReasons ]]! !
-
-!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 22/Dec/2026, 2:19:41 pm (UTC)'!
-isSureMessageSendFor: aReceiverLiveType
-
-	^(aReceiverLiveType canBeKindOf: sentMethodClass) or: [
-		isToAnalizeInSuperclass and: [ aReceiverLiveType canBeMemberOf: toAnalizeMethodClass ] ]! !
-
-!ActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 21/Oct/2018, 3:00:50 am (UTC)'!
-in: toAnalizeCompiledMethod of: aSentCompiledMethod
-
-	^self new initializeIn: toAnalizeCompiledMethod of: aSentCompiledMethod
-! !
-
 !ContextAppliersMethodVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 6:48:26 pm (UTC)'!
 visitBlockNode: aBlockNode
 
@@ -2005,6 +1936,108 @@ for: aCompiledMethod with: aMethodNode on: aParseNode within: aContextNode addin
 		within: aContextNode
 		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
 
+!MessageSendsInContextVisitor methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+visitMessageNode: aMessageNode
+
+	aMessageNode receiver accept: self.
+	self visitMessageSend: aMessageNode.
+	self visitMessageNodeArguments: aMessageNode! !
+
+!MessageSendsInContextVisitor methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+visitMessageNodeInCascade: aMessageNode
+
+	self visitMessageSend: aMessageNode.
+	super visitMessageNodeInCascade: aMessageNode! !
+
+!MessageSendsInContextVisitor methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+visitMessageSend: aMessageNode
+
+	self subclassResponsibility! !
+
+!MessageSendsInContextVisitor methodsFor: 'live type' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+liveTypeOfReceiverOf: aMessageNode in: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^aMessageNode receiverOrCascadeReceiver
+		liveTypeIn: aCompiledMethod
+		addingIncompleteTypeInfoTo: aCollectionOfReasons
+		within: contextApplier! !
+
+!ActualMessageSendsCollector methodsFor: 'accessing' stamp: 'HAW 14/Mar/2019, 12:54:19 pm (UTC)'!
+possibleMessageSends
+
+	^possibleMessageSends ! !
+
+!ActualMessageSendsCollector methodsFor: 'accessing' stamp: 'HAW 14/Mar/2019, 12:51:51 pm (UTC)'!
+sureMessageSends
+
+	^sureMessageSends! !
+
+!ActualMessageSendsCollector methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+visitMessageSend: aMessageNode
+
+	(aMessageNode selector isNamed: sentSelector) ifTrue: [ self analizeMessageSend: aMessageNode ]! !
+
+!ActualMessageSendsCollector methodsFor: 'initialization' stamp: 'HAW 31/Dec/2026, 9:49:45 pm (UTC)'!
+initializeIn: toAnalizeCompiledMethod of: aSentCompiledMethod
+
+	toAnalize := toAnalizeCompiledMethod.
+	toAnalizeMethodClass := toAnalizeCompiledMethod methodClass.
+	sent := aSentCompiledMethod.
+	sentSelector := sent selector.
+	sentMethodClass := sent methodClass.
+	isToAnalizeInSuperclass := sentMethodClass includesBehavior: toAnalizeMethodClass.
+	contextApplier := GeneralContextApplier new.
+
+	sureMessageSends := OrderedCollection new.
+	possibleMessageSends := OrderedCollection new.! !
+
+!ActualMessageSendsCollector methodsFor: 'testing' stamp: 'HAW 14/Mar/2019, 12:53:23 pm (UTC)'!
+hasOnlySureMessageSends
+
+	^sureMessageSends notEmpty and: [ possibleMessageSends isEmpty ]! !
+
+!ActualMessageSendsCollector methodsFor: 'testing' stamp: 'HAW 14/Mar/2019, 12:55:02 pm (UTC)'!
+hasPossibleMessageSends
+
+	^ possibleMessageSends notEmpty! !
+
+!ActualMessageSendsCollector methodsFor: 'testing' stamp: 'HAW 14/Mar/2019, 12:53:02 pm (UTC)'!
+hasSureMessageSends
+
+	^sureMessageSends notEmpty! !
+
+!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+analizeMessageSend: aMessageNode
+
+	 | receiverLiveType incompleteTypeInfoReasons |
+
+	incompleteTypeInfoReasons := Set new.
+	receiverLiveType := [ self
+		liveTypeOfReceiverOf: aMessageNode
+		in: toAnalize
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons ]
+			on: MethodNotAnnotatingTypes
+			do: [ :anError | EmptyLiveType new ].
+
+	receiverLiveType classes isEmpty
+		ifTrue: [ possibleMessageSends add: aMessageNode->(Array with: 'Could not get receiver''s type info') ]
+		ifFalse: [
+			"A method can have sure message sends and possible message sends!! - Hernan"
+			(self isSureMessageSendFor: receiverLiveType) ifTrue: [ sureMessageSends add: aMessageNode ].
+			incompleteTypeInfoReasons notEmpty ifTrue: [ possibleMessageSends add: aMessageNode->incompleteTypeInfoReasons ]]! !
+
+!ActualMessageSendsCollector methodsFor: 'collecting' stamp: 'HAW 22/Dec/2026, 2:19:41 pm (UTC)'!
+isSureMessageSendFor: aReceiverLiveType
+
+	^(aReceiverLiveType canBeKindOf: sentMethodClass) or: [
+		isToAnalizeInSuperclass and: [ aReceiverLiveType canBeMemberOf: toAnalizeMethodClass ] ]! !
+
+!ActualMessageSendsCollector class methodsFor: 'instance creation' stamp: 'HAW 21/Oct/2018, 3:00:50 am (UTC)'!
+in: toAnalizeCompiledMethod of: aSentCompiledMethod
+
+	^self new initializeIn: toAnalizeCompiledMethod of: aSentCompiledMethod
+! !
+
 !ReceiverTypesOfMessageSendsConform methodsFor: 'initialization' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
 initializeFrom: aCollectionOfSenders to: aCollectionOfImplementors
 
@@ -2021,7 +2054,7 @@ add: aMessageNode toNotIncludedReceiverTypesIfCorrespond: aReceiverLiveType
 	notIncludedTypes ifNotEmpty: [ notIncludedReceiverTypesInMessageSends add: (Array with: currentSender with: aMessageNode with: notIncludedTypes) ]
 ! !
 
-!ReceiverTypesOfMessageSendsConform methodsFor: 'conforming definition' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
+!ReceiverTypesOfMessageSendsConform methodsFor: 'conforming definition' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
 checkReceiverTypesOf: aMessageNode
 
 	| receiverLiveType |
@@ -2029,10 +2062,10 @@ checkReceiverTypesOf: aMessageNode
 	(aMessageNode selector isNamed: sentSelector) ifTrue: [
 		"I don't care if the receiver has no types or if there are error collecting the types.
 		This should change if we want a more restrictive rename - Hernan"
-		receiverLiveType := aMessageNode receiverOrCascadeReceiver
-			liveTypeIn: currentSender
-			addingIncompleteTypeInfoTo: OrderedCollection new
-			within: contextApplier.
+		receiverLiveType := self
+			liveTypeOfReceiverOf: aMessageNode
+			in: currentSender
+			addingIncompleteTypeInfoTo: OrderedCollection new.
 		(self isMessageSendToAnyImplementor: receiverLiveType) ifTrue: [ self add: aMessageNode toNotIncludedReceiverTypesIfCorrespond: receiverLiveType ]]! !
 
 !ReceiverTypesOfMessageSendsConform methodsFor: 'conforming definition' stamp: 'HAW 22/Dec/2026, 3:37:47 pm (UTC)'!
@@ -2063,18 +2096,10 @@ value
 
 	^notIncludedReceiverTypesInMessageSends! !
 
-!ReceiverTypesOfMessageSendsConform methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
-visitMessageNode: aMessageNode
+!ReceiverTypesOfMessageSendsConform methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+visitMessageSend: aMessageNode
 
-	self checkReceiverTypesOf: aMessageNode.
-	aMessageNode receiver accept: self.
-	self visitMessageNodeArguments: aMessageNode! !
-
-!ReceiverTypesOfMessageSendsConform methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
-visitMessageNodeInCascade: aMessageNode
-
-	self checkReceiverTypesOf: aMessageNode.
-	super visitMessageNodeInCascade: aMessageNode! !
+	self checkReceiverTypesOf: aMessageNode! !
 
 !ReceiverTypesOfMessageSendsConform class methodsFor: 'instance creation' stamp: 'HAW 14/Mar/2019, 1:06:10 pm (UTC)'!
 from: aCollectionOfSenders to: aCollectionOfImplementors
@@ -2094,18 +2119,10 @@ value
 
 	self visitMethodNode: methodNode! !
 
-!MethodTypeCheckerVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 7:38:16 pm (UTC)'!
-visitMessageNode: aMessageNode
+!MethodTypeCheckerVisitor methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
+visitMessageSend: aMessageNode
 
-	aMessageNode receiver accept: self.
-	self typeCheck: aMessageNode.
-	self visitMessageNodeArguments: aMessageNode! !
-
-!MethodTypeCheckerVisitor methodsFor: 'visiting' stamp: 'HAW 30/Dec/2026, 8:40:53 pm (UTC)'!
-visitMessageNodeInCascade: aMessageNode
-
-	self typeCheck: aMessageNode.
-	super visitMessageNodeInCascade: aMessageNode! !
+	self typeCheck: aMessageNode! !
 
 !MethodTypeCheckerVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
 checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
@@ -2123,16 +2140,16 @@ checkMessageSentIn: aMessageNode isImplementedIn: aReceiverLiveType
 			by: aMessageNode
 			of: methodNode) ]! !
 
-!MethodTypeCheckerVisitor methodsFor: 'type checking' stamp: 'HAW 30/Dec/2026, 11:23:07 pm (UTC)'!
+!MethodTypeCheckerVisitor methodsFor: 'type checking' stamp: 'HAW 31/Dec/2026, 10:03:51 pm (UTC)'!
 typeCheck: aMessageNode
 
 	| incompleteTypeInfoReasons receiverLiveType |
 
 	incompleteTypeInfoReasons := OrderedCollection new.
-	receiverLiveType := aMessageNode receiverOrCascadeReceiver
-		liveTypeIn: compiledMethod
-		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
-		within: contextApplier.
+	receiverLiveType := self
+		liveTypeOfReceiverOf: aMessageNode
+		in: compiledMethod
+		addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
 
 	incompleteTypeInfoReasons do: [ :aReason | aReason addTo: self node: aMessageNode ].
 	(receiverLiveType classes isEmpty and: [ incompleteTypeInfoReasons isEmpty ])
