@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:28 pm'!
-'Description Add failing test for the implementors when inlining a send being the ones of the live type of its receiver in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:36 pm'!
+'Description Inline a send with the live type of its receiver in the context of the send'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -10574,7 +10574,7 @@ actualImplementorsAndMessageSendsWhenNotOnMessageSend
 		andActualMessageSendsTo: self collectionToAddSendersTo
 		inSystem: Smalltalk! !
 
-!InlineMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 22/Dec/2026, 3:39:23 pm (UTC)'!
+!InlineMethodWithActualScopeApplier methodsFor: 'refactoring - parameters request' stamp: 'HAW 31/Dec/2026, 4:49:45 pm (UTC)'!
 actualImplementorsAndMessageSendsWhenOnMessageSend
 
 	| incompleteTypeInfo receiverLiveType |
@@ -10582,6 +10582,8 @@ actualImplementorsAndMessageSendsWhenOnMessageSend
 	incompleteTypeInfo := Set new.
 	receiverLiveType := triggeringMessageSend messageNode receiverOrCascadeReceiver
 		liveTypeIn: triggeringMessageSend compiledMethod
+		parsedAs: triggeringMessageSend methodNode
+		at: triggeringMessageSend completeSourceRange first
 		addingIncompleteTypeInfoTo: incompleteTypeInfo.
 
 	receiverLiveType classes isEmpty ifTrue: [ self canNotRefactorWithoutTypeInfo ].
