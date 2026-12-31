@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:58 pm'!
-'Description Add test for the completer offering for an instance variable inside a block the selectors of the class it is cast to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:21 pm'!
+'Description Add failing test for the completer offering for a block argument inside a block the selectors of the class it is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19434,6 +19434,18 @@ test_Browser_BinaryWithOneUnary
 		areUnaryAndBinarySelectorsOf: SmallInteger
 	! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+test_Browser_BlockArgumentInsideABlockThatCastsIt_OffersTheSelectorsOfTheClassItIsCastTo
+
+	| completer |
+
+	classToBrowse := self class.
+	completer := self
+		autocompleteEntriesBrowsing: 'm1 #(1) do: [ :each | each isLiveTypingSmalltalkCompleterTest ifTrue: [ each  ] ]'
+		after: 'ifTrue: [ each '.
+
+	self assertEntriesOf: completer areAllSelectorsOf: self class! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 20/Dec/2026, 4:22:40 pm (UTC)'!
 test_Browser_ClassAndNil_OffersTheSelectorsOfTheClass
 
@@ -19767,6 +19779,11 @@ instanceVariable1HasHeld: aCollectionOfClasses
 	typeInfo := self class typeInfoOfInstanceVariableNamed: 'instanceVariable1'.
 	typeInfo removeAllTypes.
 	aCollectionOfClasses do: [ :aClass | typeInfo addType: aClass ]! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+isLiveTypingSmalltalkCompleterTest
+
+	^true! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 3/May/2020, 4:58:19 am (UTC)'!
 methodWithBinaryMessageSendAndTempVar
