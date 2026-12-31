@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:58:10 pm'!
-'Description Complete the messages of a cascade with the live type of its receiver in the context of the cursor'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:00:06 pm'!
+'Description Add test for the completer offering for a temporary after a guard and a binary message the selectors of the class it is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19597,6 +19597,16 @@ test_Browser_TemporaryAfterAGuardThatCastsIt_OffersTheSelectorsOfTheClassItIsCas
 		assertEntriesWhenBrowsingMethod: self class >> #methodWithTempVarAfterAGuardThatCastsIt
 		areSelectorsOf: String! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:40 am (UTC)'!
+test_Browser_TemporaryAfterAGuardThatCastsItAndABinaryMessage_OffersTheUnaryAndBinarySelectorsOfTheClassItIsCastTo
+
+	classToBrowse := self class.
+	self methodWithBinaryMessageSendAndTempVarAfterAGuardThatCastsIt.
+
+	self
+		assertEntriesWhenBrowsingMethod: self class >> #methodWithBinaryMessageSendAndTempVarAfterAGuardThatCastsIt
+		areUnaryAndBinarySelectorsOf: String! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:28 am (UTC)'!
 test_Browser_UnaryAfterExpresionInParenthesis
 
@@ -19833,6 +19843,18 @@ methodWithBinaryMessageSendAndTempVar
 	"space at the end is important - Hernan"
 	|a|
 	a := 1.
+	1 < a ! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 31/Dec/2026, 1:51:40 am (UTC)'!
+methodWithBinaryMessageSendAndTempVarAfterAGuardThatCastsIt
+
+	"The space at the end is important. The guard returns when it runs, so 1 is not compared with a string"
+
+	| a |
+
+	a := 'hello'.
+	a := 1.
+	a isString ifFalse: [ ^self ].
 	1 < a ! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 3/May/2020, 4:58:25 am (UTC)'!
