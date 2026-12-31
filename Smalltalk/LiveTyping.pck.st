@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:26:38 pm'!
-'Description Ask for the live type of a node of a method parsed without optimizing in one place'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:26:42 pm'!
+'Description Add failing test for ifFalse:ifTrue: rejecting the class in its first block when the method is parsed without optimizing'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13139,6 +13139,16 @@ test03TypeCastIfFalseNestedReturnsAllTypesButRejected
 		asserting: [ :types |
 			self assert: types size equals: 1.
 			self assert: types includes: True ]! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+test04_1IfFalseIfTrueRejectsTheClassInItsFirstBlockWhenTheMethodIsParsedWithoutOptimizing
+
+	self
+		assert: (self
+			liveTypeOfNode: 'v1'
+			withinNodeWithCode: '[ v1 isEmpty. ]'
+			ofMethodParsedWithoutOptimizingNamed: #typeCastIfFalseIfTrue)
+		equals: (LiveType for: { OrderedCollection. String })! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test04TypeCastIfFalseIfTrueReturnsTypesCorrectlyForEachBlock
