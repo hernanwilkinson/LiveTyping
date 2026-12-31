@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:12 pm'!
-'Description Complete the messages of a temporary with its live type in the context of the cursor'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:26 pm'!
+'Description Add test for the completer offering the selectors of all the classes of a variable in code that does not parse'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19591,6 +19591,19 @@ test_Browser_UnrelatedClassesAndPrefix_OffersTheirCommonSelectorsBeginningWithIt
 	self
 		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 as')
 		beginWithCommonSelectors: commonSelectors! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+test_Browser_VariableInCodeThatDoesNotParse_OffersTheSelectorsOfAllItsClasses
+
+	| unrelatedClasses |
+
+	classToBrowse := self class.
+	unrelatedClasses := { SmallInteger. String }.
+	self instanceVariable1HasHeld: unrelatedClasses.
+
+	self
+		assertEntriesOf: (self autocompleteEntriesBrowsing: 'm1 instanceVariable1 isString ifTrue: [ instanceVariable1 ')
+		beginWithCommonSelectors: (LiveType for: unrelatedClasses) selectors! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:38:36 am (UTC)'!
 test_Browser_selfInProtoObject
