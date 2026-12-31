@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:26 pm'!
-'Description Add test for the completer offering the selectors of all the classes of a variable in code that does not parse'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:30 pm'!
+'Description Add failing test for the completer offering for an instance variable after a guard the selectors of the class it is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19473,6 +19473,16 @@ test_Browser_ExpressionWithMoreThanOneParenthesis
 		assertEntriesWhenBrowsing: 'm1 1 < ((1 yourself)) '
 		areUnaryAndBinarySelectorsOf: SmallInteger
 	! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+test_Browser_InstanceVariableAfterAGuardThatCastsIt_OffersTheSelectorsOfTheClassItIsCastTo
+
+	classToBrowse := self class.
+	self instanceVariable1HasHeld: { SmallInteger. String }.
+
+	self
+		assertEntriesWhenBrowsing: 'm1 instanceVariable1 isString ifFalse: [ ^self ]. instanceVariable1 '
+		areSelectorsOf: String! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:39 am (UTC)'!
 test_Browser_LFBeforeParenthesis
