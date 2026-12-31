@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:47:01 pm'!
-'Description Add test for the live type of a message send having no reasons for the types its context rejects'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:47:05 pm'!
+'Description Add failing test for the live type of a variable when the statements of the method can not be located'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -7015,6 +7015,18 @@ ifNotNilMessageWithReturnInCascade
 	v1 printString; ifNotNil: [ ^self ].
 	v1 isNil! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+ifTrueInACascade
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	^v1 notNil
+		ifTrue: [ v1 + 1 ];
+		yourself! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 isIsMessageWithReturnInOneBranch
 
@@ -12911,6 +12923,13 @@ test07LiveTypeOfAMessageSendHasNoReasonsForTheTypesItsContextRejects
 	self liveTypeOfNodeAt: 'odd ]' in: #conjunctionWithNotNil addingIncompleteTypeInfoTo: incompleteTypeInfoReasons.
 
 	self assert: incompleteTypeInfoReasons isEmpty! !
+
+!LiveTypeAtPositionTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+test08LiveTypeOfAVariableHasAllItsTypesWhenTheStatementsOfTheMethodCanNotBeLocated
+
+	self
+		assert: (self liveTypeOfNodeAt: 'v1 + 1' in: #ifTrueInACascade)
+		equals: (LiveType for: {SmallInteger. UndefinedObject})! !
 
 !LiveTypeAtPositionTest methodsFor: 'live types' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
 liveTypeOfNodeAt: aSourceCodeFragment in: aSelector
