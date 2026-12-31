@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:59:23 pm'!
-'Description Add failing test for the receiver types of a send written inside a block being checked to be among the implementors'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 6:59:53 pm'!
+'Description Check the receiver types of every message send of a sender, the ones written inside blocks and as receivers or arguments included'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -2102,6 +2102,17 @@ add: aMessageNode toNotIncludedReceiverTypesIfCorrespond: aReceiverLiveType
 	notIncludedTypes ifNotEmpty: [ notIncludedReceiverTypesInMessageSends add: (Array with: currentSender with: aMessageNode with: notIncludedTypes) ]
 ! !
 
+!ReceiverTypesOfMessageSendsConform methodsFor: 'conforming definition' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
+checkReceiverTypesOf: aMessageNode
+
+	| receiverLiveType |
+
+	(aMessageNode selector isNamed: sentSelector) ifTrue: [
+		"I don't care if the receiver has no types or if there are error collecting the types.
+		This should change if we want a more restrictive rename - Hernan"
+		receiverLiveType := aMessageNode receiverOrCascadeReceiver liveTypeIn: currentSender addingIncompleteTypeInfoTo: OrderedCollection new.
+		(self isMessageSendToAnyImplementor: receiverLiveType) ifTrue: [ self add: aMessageNode toNotIncludedReceiverTypesIfCorrespond: receiverLiveType ]]! !
+
 !ReceiverTypesOfMessageSendsConform methodsFor: 'conforming definition' stamp: 'HAW 22/Dec/2026, 3:37:47 pm (UTC)'!
 isMessageSendToAnyImplementor: aReceiverLiveType
 
@@ -2130,21 +2141,17 @@ value
 
 	^notIncludedReceiverTypesInMessageSends! !
 
-!ReceiverTypesOfMessageSendsConform methodsFor: 'visiting' stamp: 'HAW 22/Dec/2026, 3:37:47 pm (UTC)'!
+!ReceiverTypesOfMessageSendsConform methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
 visitMessageNode: aMessageNode
 
-	| receiverLiveType |
+	self checkReceiverTypesOf: aMessageNode.
+	super visitMessageNode: aMessageNode! !
 
-	(aMessageNode selector isNamed: sentSelector) ifTrue: [
-		"I don't care if the receiver has no types or if there are error collecting the types.
-		This should change if we want a more restrictive rename - Hernan"
-		receiverLiveType := aMessageNode receiverOrCascadeReceiver liveTypeIn: currentSender addingIncompleteTypeInfoTo: OrderedCollection new.
-		(self isMessageSendToAnyImplementor: receiverLiveType) ifTrue: [ self add: aMessageNode toNotIncludedReceiverTypesIfCorrespond: receiverLiveType ]].! !
-
-!ReceiverTypesOfMessageSendsConform methodsFor: 'visiting' stamp: 'HAW 10/Aug/2019, 9:02:16 pm (UTC)'!
+!ReceiverTypesOfMessageSendsConform methodsFor: 'visiting' stamp: 'HAW 31/Dec/2026, 9:59:23 pm (UTC)'!
 visitMessageNodeInCascade: aMessageNode
 
-	self visitMessageNode: aMessageNode ! !
+	self checkReceiverTypesOf: aMessageNode.
+	super visitMessageNodeInCascade: aMessageNode! !
 
 !ReceiverTypesOfMessageSendsConform class methodsFor: 'instance creation' stamp: 'HAW 14/Mar/2019, 1:06:10 pm (UTC)'!
 from: aCollectionOfSenders to: aCollectionOfImplementors
