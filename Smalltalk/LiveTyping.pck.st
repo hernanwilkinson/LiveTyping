@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:53:02 pm'!
-'Description Add failing test for the balloon of a node inside a block of a method not saved yet'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:53:06 pm'!
+'Description Answer the live type at a position of a method that is not saved yet'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19822,17 +19822,18 @@ liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons wit
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
 
-!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:45 am (UTC)'!
 liveTypeIn: aCompiledMethod parsedAs: aMethodNode at: aPosition addingIncompleteTypeInfoTo: aCollectionOfReasons
 
 	^aMethodNode
 		withStatementIncluding: aPosition
 		do: [ :aStatement |
-			aCompiledMethod
-				liveTypeOf: self
-				withNode: aMethodNode
+			(ContextAppliersMethodVisitor
+				for: aCompiledMethod
+				with: aMethodNode
+				on: self
 				within: aStatement
-				addingIncompleteTypeInfoTo: aCollectionOfReasons ]
+				addingIncompleteTypeInfoTo: aCollectionOfReasons) liveType ]
 		ifNone: [ self liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons ]! !
 
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:35:25 am (UTC)'!
