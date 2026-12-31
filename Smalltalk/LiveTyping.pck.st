@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:14:17 pm'!
-'Description Rename MethodNotAnnotatingTypesIssue to MethodNotAnnotatingTypesAlert'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:15:46 pm'!
+'Description Add failing test for the type checking result set editing a method when an issue is selected'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -18266,6 +18266,15 @@ test34AlertsAreListedAsMethodReferencesWhenAsked
 		self
 			assert: (listed collect: [ :aMethodReference | aMethodReference displayStringOrText ]) asArray
 			equals: #('Alert: No type information on receiver collected') ]! !
+
+!MethodTypeCheckerIssuesTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:15:40 am (UTC)'!
+test35ResultSetWithAnIssueSelectedIsEditingAMethod
+
+	self typeCheckWithSelector: #methodWithMessageNotUnderstood andAssert: [ :typeChecker :methodChecked | | resultSet |
+		resultSet := TypeCheckingResultSet for: typeChecker showingAlerts: false.
+		resultSet messageListIndex: 1.
+
+		self assert: resultSet isEditingMethod ]! !
 
 !MethodTypeCheckerIssuesTest methodsFor: 'setUp/tearDown' stamp: 'HAW 30/Dec/2026, 11:23:28 pm (UTC)'!
 setUp
