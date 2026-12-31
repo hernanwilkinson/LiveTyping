@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:47:09 pm'!
-'Description Give no context when the complete source ranges of the method can not be calculated'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:51:17 pm'!
+'Description Share between the balloon and the types menu how they get the types display at a position'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -22483,6 +22483,13 @@ balloonTypeInfoAt: mousePositionInText
 		ifTrue: [ self balloonTypeInfoOfInstanceVariableAt: mousePositionInText ]
 		ifFalse: [ self balloonTypeInfoInMethodAt: mousePositionInText ]! !
 
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
+balloonTypeInfoCalculatedBy: aTypesDisplay
+
+	^[ self balloonTypeInfoFor: aTypesDisplay liveType ]
+		on: MethodNotAnnotatingTypes
+		do: [ :anError | 'Could not get type because: ', anError messageText ]! !
+
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 7:24:33 pm (UTC)'!
 balloonTypeInfoFor: aLiveType
 
@@ -22490,29 +22497,19 @@ balloonTypeInfoFor: aLiveType
 
 	^(aLiveType printStringListingUpTo: 5), String newLineString! !
 
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 8/Nov/2026, 11:18:53 pm (UTC)'!
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
 balloonTypeInfoInMethodAt: mousePositionInText
 
 	^self
-		withMethodNodeAndClassDo: [ :methodNode :class |
-			methodNode
-				withParseNodeIncluding: mousePositionInText
-				do: [ :aNodeUnderCursor | self balloonTypeInfoOf: aNodeUnderCursor in: methodNode definedAt: class ]
-				ifAbsent: [
-					mousePositionInText <= methodNode selectorLastPosition
-						ifTrue: [ self balloonTypeInfoOf: methodNode in: methodNode definedAt: class ]
-						ifFalse: [ nil ]]]
-		ifErrorsParsing: [ :anError | 'Cannot show types becuase it cannot parse the code' ]
+		withTypesDisplayAt: mousePositionInText
+		do: [ :aTypesDisplay | self balloonTypeInfoCalculatedBy: aTypesDisplay ]
+		ifNone: [ nil ]
+		ifErrorsParsing: [ :anError | 'Cannot show types becuase it cannot parse the code' ]! !
 
-
-! !
-
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 18/Dec/2026, 7:24:33 pm (UTC)'!
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
 balloonTypeInfoOf: aNodeUnderCursor in: methodNode definedAt: class
 
-	^[ self balloonTypeInfoFor: (ParseNodeTypesDisplay of: aNodeUnderCursor in: methodNode definedAt: class) liveType ]
-		on: MethodNotAnnotatingTypes
-		do: [ :anError | 'Could not get type because: ', anError messageText ]! !
+	^self balloonTypeInfoCalculatedBy: (ParseNodeTypesDisplay of: aNodeUnderCursor in: methodNode definedAt: class)! !
 
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 17/Dec/2026, 10:25:41 pm (UTC)'!
 balloonTypeInfoOfInstanceVariableAt: mousePositionInText
@@ -22545,30 +22542,14 @@ showSelectionTypeInfo: aKeyboardEvent
 	self showSelectionTypeInfo.
 	^true! !
 
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 15/Apr/2019, 5:46:13 pm (UTC)'!
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
 showSelectionTypeInfoInMethod
 
 	self
-		withMethodNodeAndClassDo: [ :methodNode :class | | cursorPosition |
-			cursorPosition := self startIndex.
-			methodNode
-				withParseNodeIncluding: cursorPosition
-				do: [ :aNodeUnderCursor | self showTypeInfoOf: aNodeUnderCursor in: methodNode definedAt: class ]
-				ifAbsent: [
-					cursorPosition <= methodNode selectorLastPosition
-						ifTrue: [ self showTypeInfoOf: methodNode in: methodNode definedAt: class ]
-						ifFalse: [ morph flash ]]]
-		ifErrorsParsing: [ :anError | morph flash ]
-
-! !
-
-!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 27/Mar/2019, 2:03:13 pm (UTC)'!
-showTypeInfoOf: aNodeUnderCursor in: methodNode definedAt: class
-
-	[ (ParseNodeTypesDisplay of: aNodeUnderCursor in: methodNode definedAt: class) show ]
-		on: MethodNotAnnotatingTypes
-		do: [ :anError | self inform: anError messageText ]
-! !
+		withTypesDisplayAt: self startIndex
+		do: [ :aTypesDisplay | self showTypesCalculatedBy: aTypesDisplay ]
+		ifNone: [ morph flash ]
+		ifErrorsParsing: [ :anError | morph flash ]! !
 
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 15/Apr/2019, 7:03:36 pm (UTC)'!
 showTypeInfoOfInstanceVariable
@@ -22580,6 +22561,13 @@ showTypeInfoOfInstanceVariable
 
 	^(InstanceVariableTypesDisplay typeInfo: typeInfo) showTypes
 ! !
+
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
+showTypesCalculatedBy: aTypesDisplay
+
+	[ aTypesDisplay show ]
+		on: MethodNotAnnotatingTypes
+		do: [ :anError | self inform: anError messageText ]! !
 
 !SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 10/Aug/2019, 9:42:22 pm (UTC)'!
 typeCheckMethod
@@ -22594,6 +22582,20 @@ typeCheckMethod: aKeyboardEvent
 
 	self typeCheckMethod.
 	^true! !
+
+!SmalltalkEditor methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
+withTypesDisplayAt: aPosition do: aBlock ifNone: aNoneBlock ifErrorsParsing: anErrorBlock
+
+	^self
+		withMethodNodeAndClassDo: [ :methodNode :class |
+			methodNode
+				withParseNodeIncluding: aPosition
+				do: [ :aNodeAtPosition | aBlock value: (ParseNodeTypesDisplay of: aNodeAtPosition in: methodNode definedAt: class) ]
+				ifAbsent: [
+					aPosition <= methodNode selectorLastPosition
+						ifTrue: [ aBlock value: (ParseNodeTypesDisplay of: methodNode in: methodNode definedAt: class) ]
+						ifFalse: aNoneBlock ] ]
+		ifErrorsParsing: anErrorBlock! !
 
 !MethodReference methodsFor: '*LiveTyping' stamp: 'HAW 6/Mar/2019, 11:10:57 pm (UTC)'!
 actualSendersOf: aCompiledMethod
