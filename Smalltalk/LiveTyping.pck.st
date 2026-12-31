@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:54:01 pm'!
-'Description Add test for the types menu of a variable after a guard that returns having no nil and still offering to change its types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:54:05 pm'!
+'Description Add test for the types menu of a variable inside the block of a conjunction'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17393,6 +17393,13 @@ test22MenuOfAVariableAfterAGuardThatReturnsHasNoNilAndStillOffersToChangeItsType
 
 	self
 		assert: (self labelsOfTheMenuAt: 'v1 + 1' of: #ifNilMessageWithReturn)
+		equals: #('SmallInteger'), self labelsToChangeTheTypes! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:53:50 am (UTC)'!
+test23MenuOfAVariableInsideTheBlockOfAConjunctionHasWhatTheConditionBeforeItLeaves
+
+	self
+		assert: (self labelsOfTheMenuAt: 'v1 odd' of: #conjunctionWithNotNil)
 		equals: #('SmallInteger'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
