@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:51:58 pm'!
-'Description Add failing test for the completer offering for a temporary after a guard the selectors of the class it is cast to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:52:12 pm'!
+'Description Complete the messages of a temporary with its live type in the context of the cursor'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9137,6 +9137,11 @@ computeMessageEntriesOfEnclosedExpressionReturn
 
 	self computeMessageEntriesForLiveType: liveType! !
 
+!LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+computeMessageEntriesOfReceiverInItsContextOr: aLiveTypeBlock
+
+	self computeMessageEntriesForLiveType: (self liveTypeOfReceiverInItsContextOr: aLiveTypeBlock)! !
+
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries - private' stamp: 'HAW 20/Dec/2026, 4:34:25 pm (UTC)'!
 computeMessageEntriesWithoutBinaryMessageForLiveType: aLiveType
 
@@ -9261,6 +9266,35 @@ liveTypeOf: aNodeUnderCursor in: aMethodNode
 	methodToAnalyze := methodClass compiledMethodAt: aMethodNode selector ifAbsent: [ NotImplementedMethod class: methodClass selector: aMethodNode selector ].
 
 	^aNodeUnderCursor liveTypeIn: methodToAnalyze addingIncompleteTypeInfoTo: Set new! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+liveTypeOf: aNodeUnderCursor in: aMethodNode at: aPosition
+
+	| methodToAnalyze methodClass |
+
+	methodClass := aMethodNode encoder classEncoding.
+	methodToAnalyze := methodClass
+		compiledMethodAt: aMethodNode selector
+		ifAbsent: [ NotImplementedMethod class: methodClass selector: aMethodNode selector ].
+
+	^aNodeUnderCursor
+		liveTypeIn: methodToAnalyze
+		parsedAs: aMethodNode
+		at: aPosition
+		addingIncompleteTypeInfoTo: Set new! !
+
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+liveTypeOfReceiverInItsContextOr: aLiveTypeBlock
+
+	"aLiveTypeBlock answers the live type when the receiver is not located, as it happens when the code being edited does not parse"
+
+	^self
+		withMethodNodeDo: [ :methodNode |
+			methodNode
+				withParseNodeIncluding: currentRange end
+				do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor in: methodNode at: currentRange end ]
+				ifAbsent: aLiveTypeBlock ]
+		ifError: [ :anError | aLiveTypeBlock value ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
 returnTypeOfEnclosedExpresionIn: methodNode at: aPosition
@@ -22341,16 +22375,13 @@ computeMessageEntriesIn: anAutocompleter ofInstVarNamed: aName
 
 	anAutocompleter computeMessageEntriesForLiveType: liveType! !
 
-!Browser methodsFor: '*LiveTyping' stamp: 'HAW 20/Dec/2026, 4:36:15 pm (UTC)'!
+!Browser methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
 computeMessageEntriesIn: anAutocompleter ofTempVarNamed: aName
 
-	| liveType |
-
-	liveType := currentCompiledMethod
-		ifNil: [ EmptyLiveType new ]
-		ifNotNil: [ currentCompiledMethod liveTypeOfVariableNamed: aName ifAbsent: [ EmptyLiveType new ] ].
-
-	anAutocompleter computeMessageEntriesForLiveType: liveType! !
+	anAutocompleter computeMessageEntriesOfReceiverInItsContextOr: [
+		currentCompiledMethod
+			ifNil: [ EmptyLiveType new ]
+			ifNotNil: [ currentCompiledMethod liveTypeOfVariableNamed: aName ifAbsent: [ EmptyLiveType new ] ] ]! !
 
 !Browser methodsFor: '*LiveTyping' stamp: 'HAW 2/Nov/2024, 10:42:30 pm (UTC)'!
 removeMethod: aCompiledMethod
