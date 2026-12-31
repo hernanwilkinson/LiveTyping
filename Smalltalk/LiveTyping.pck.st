@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:54:15 pm'!
-'Description Add failing test for the completer offering after an enclosed expression what it returns in the context of the cursor'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:55:45 pm'!
+'Description Complete the messages of an enclosed expression with its live type in the context of the cursor'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9296,7 +9296,7 @@ liveTypeOfReceiverInItsContextOr: aLiveTypeBlock
 				ifAbsent: aLiveTypeBlock ]
 		ifError: [ :anError | aLiveTypeBlock value ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 1:51:40 am (UTC)'!
 returnTypeOfEnclosedExpresionIn: methodNode at: aPosition
 
 	^ methodNode
@@ -9304,7 +9304,7 @@ returnTypeOfEnclosedExpresionIn: methodNode at: aPosition
 		do: [ :aNodeUnderCursor | | nodeToAnalyze |
 			nodeToAnalyze := aNodeUnderCursor isReturn ifTrue: [ aNodeUnderCursor expr ] ifFalse: [ aNodeUnderCursor ].
 			nodeToAnalyze := self argumentOf: nodeToAnalyze ifPreviousIsBinaryMessageIn: methodNode.
-			self liveTypeOf: nodeToAnalyze in: methodNode ]
+			self liveTypeOf: nodeToAnalyze in: methodNode at: aPosition ]
 		ifAbsent: [ EmptyLiveType new ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
