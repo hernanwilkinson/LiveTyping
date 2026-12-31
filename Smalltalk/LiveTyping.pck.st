@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:50 pm'!
-'Description Add test for the balloon of a variable at its declaration showing all its types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:54 pm'!
+'Description Add test for the balloon of the selector of a method showing what the method returns'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15573,6 +15573,13 @@ test11BalloonOfAVariableAtItsDeclarationShowsAllItsTypes
 	self
 		assert: (self balloonTypeInfoAt: 'v1 |' of: #ifNilMessageWithReturn)
 		equals: '<SmallInteger|nil>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
+test12BalloonOfTheSelectorOfAMethodShowsWhatTheMethodReturns
+
+	self
+		assert: (self balloonTypeInfoAt: 'ifNilMessageWithReturn' of: #ifNilMessageWithReturn)
+		equals: '<TypesWithContextAppliersTestMethods>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
