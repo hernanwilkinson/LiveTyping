@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:53 pm'!
-'Description Complete the messages of a block temporary with the live type the context of the cursor gives it'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:53:57 pm'!
+'Description Add failing test for the completer offering after a unary message what it returns for the class its receiver is cast to'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19583,6 +19583,16 @@ test_Browser_UnaryAfterExpresionInParenthesis
 		assertEntriesWhenBrowsing: 'm1 1 < (1 yourself) yourself '
 		areUnaryAndBinarySelectorsOf: SmallInteger
 	! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+test_Browser_UnaryMessageSentToAVariableAfterAGuardThatCastsIt_OffersTheSelectorsOfWhatTheClassItIsCastToReturns
+
+	classToBrowse := self class.
+	self instanceVariable1HasHeld: { SmallInteger. String }.
+
+	self
+		assertEntriesWhenBrowsing: 'm1 instanceVariable1 isString ifFalse: [ ^self ]. instanceVariable1 class '
+		areSelectorsOf: String class! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:24 am (UTC)'!
 test_Browser_UnclosedArrayAfterClosedArray
