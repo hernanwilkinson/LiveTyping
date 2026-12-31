@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:44 pm'!
-'Description Add failing test for the live type of a variable inside the block of an if being the one the condition casts it to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:48 pm'!
+'Description Locate the statement of the innermost block at a position'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19971,6 +19971,11 @@ nodeTypePrintString
 
 	^'method'! !
 
+!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+nodesFromInnermostIncluding: aPosition
+
+	^(self parseNodesPathAt: aPosition ifAbsent: [ #() ]) asArray collect: [ :aNodeAndRange | aNodeAndRange key ]! !
+
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 27/Feb/2019, 6:50:17 pm (UTC)'!
 topBlockTempsMap
 
@@ -19998,14 +20003,26 @@ variableNodeNamed: aVariableName
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
 withStatementIncluding: aPosition do: aBlock ifNone: aNoneBlock
 
-	| nodesFromInnermost outermostNode |
+	| nodesFromInnermost innermostBlockIndex |
 
-	nodesFromInnermost := self parseNodesPathAt: aPosition ifAbsent: [ ^aNoneBlock value ].
-	outermostNode := nodesFromInnermost last key.
+	nodesFromInnermost := (self nodesFromInnermostIncluding: aPosition), { self block }.
+	innermostBlockIndex := nodesFromInnermost findFirst: [ :aNode | aNode isBlockNode ].
 
-	^(self block statements includes: outermostNode)
-		ifTrue: [ aBlock value: outermostNode ]
-		ifFalse: aNoneBlock! !
+	^self
+		withStatementOf: (nodesFromInnermost at: innermostBlockIndex)
+		thatIsTheOutermostOf: (nodesFromInnermost first: innermostBlockIndex - 1)
+		do: aBlock
+		ifNone: aNoneBlock! !
+
+!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+withStatementOf: aBlockNode thatIsTheOutermostOf: nodesInsideFromInnermost do: aBlock ifNone: aNoneBlock
+
+	^nodesInsideFromInnermost
+		ifEmpty: aNoneBlock
+		ifNotEmpty: [
+			(aBlockNode statements includes: nodesInsideFromInnermost last)
+				ifTrue: [ aBlock value: nodesInsideFromInnermost last ]
+				ifFalse: aNoneBlock ]! !
 
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 4/May/2020, 7:14:44 pm (UTC)'!
 withTopParseNodeIncluding: aPosition do: aBlock ifAbsent: anAbsentBlock
