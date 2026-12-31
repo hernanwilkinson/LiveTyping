@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:52 pm'!
-'Description Add test for the live type of a variable after a guard inside a block rejecting what the guard rejects'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:56 pm'!
+'Description Add test for the live type of a variable inside the block of a conjunction'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -12892,6 +12892,13 @@ test05LiveTypeOfAVariableAfterAGuardInsideABlockRejectsWhatTheGuardRejects
 
 	self
 		assert: (self liveTypeOfNodeAt: 'v1 + 1' in: #ifNilMessageWithReturnInsideABlock)
+		equals: (LiveType for: {SmallInteger})! !
+
+!LiveTypeAtPositionTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+test06LiveTypeOfAVariableInsideTheBlockOfAConjunctionIsTheOneTheConditionBeforeItLeaves
+
+	self
+		assert: (self liveTypeOfNodeAt: 'v1 odd' in: #conjunctionWithNotNil)
 		equals: (LiveType for: {SmallInteger})! !
 
 !LiveTypeAtPositionTest methodsFor: 'live types' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
