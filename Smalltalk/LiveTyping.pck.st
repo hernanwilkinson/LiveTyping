@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:54 pm'!
-'Description Add test for the balloon of the selector of a method showing what the method returns'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:58 pm'!
+'Description Add test for the balloon of a variable being in the context of the code being edited'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15580,6 +15580,25 @@ test12BalloonOfTheSelectorOfAMethodShowsWhatTheMethodReturns
 	self
 		assert: (self balloonTypeInfoAt: 'ifNilMessageWithReturn' of: #ifNilMessageWithReturn)
 		equals: '<TypesWithContextAppliersTestMethods>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:52:09 am (UTC)'!
+test13BalloonOfAVariableIsInTheContextOfTheCodeBeingEditedAndNotOfTheOneSaved
+
+	| balloonTypeInfo |
+
+	TypesWithContextAppliersTestMethods new ifNilMessageWithoutReturn.
+
+	balloonTypeInfo := self
+		balloonTypeInfoAt: 'v1 + 1'
+		in: (self browserOn: TypesWithContextAppliersTestMethods >> #ifNilMessageWithoutReturn)
+		holding: 'ifNilMessageWithoutReturn
+
+	| v1 |
+
+	v1 ifNil: [ ^self ].
+	v1 + 1'.
+
+	self assert: balloonTypeInfo equals: '<SmallInteger>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
 returnTemporaryHolding: anObject
