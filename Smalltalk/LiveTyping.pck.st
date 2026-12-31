@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:22 pm'!
-'Description Add failing test for the balloon of a variable after a guard that returns showing it without what the guard rejects'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:41 pm'!
+'Description Show in the balloon and in the types menu the type of a node in the context of its position'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -356,7 +356,7 @@ ParseNodeTypeInfo class
 
 !classDefinition: #ParseNodeTypesDisplay category: #LiveTyping!
 Object subclass: #ParseNodeTypesDisplay
-	instanceVariableNames: 'parseNodeToAnalize methodNodeOwner definingClass methodToAnalyze liveType incompleteTypeInfoReasons labels lines selectedIndex icons actions'
+	instanceVariableNames: 'parseNodeToAnalize position methodNodeOwner definingClass methodToAnalyze liveType incompleteTypeInfoReasons labels lines selectedIndex icons actions'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'LiveTyping'!
@@ -4165,15 +4165,16 @@ of: aParseNode in: aCompiledMethod
 	^self new initializeOf: aParseNode in: aCompiledMethod
 ! !
 
-!ParseNodeTypesDisplay methodsFor: 'initialization' stamp: 'HAW 4/Apr/2019, 11:02:59 am (UTC)'!
-initliazeOf: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
+!ParseNodeTypesDisplay methodsFor: 'initialization' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
+initializeOf: aParseNodeToAnalize at: aPosition in: aMethodNodeOwner definedAt: aClass
 
 	parseNodeToAnalize := aParseNodeToAnalize.
+	position := aPosition.
 	methodNodeOwner := aMethodNodeOwner.
 	definingClass := aClass.
 	methodToAnalyze := definingClass
 		compiledMethodAt: methodNodeOwner selector
-		ifAbsent: [ NotImplementedMethod class: definingClass selector: methodNodeOwner selector ].! !
+		ifAbsent: [ NotImplementedMethod class: definingClass selector: methodNodeOwner selector ]! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 show
@@ -4270,13 +4271,17 @@ calculateLabelsAndLines
 		addCrudOptions;
 		addIncompleteTypesReasons! !
 
-!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
+!ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
 calculateLiveType
 
 	| reasons |
 
 	reasons := Set new.
-	liveType := parseNodeToAnalize liveTypeIn: methodToAnalyze addingIncompleteTypeInfoTo: reasons.
+	liveType := parseNodeToAnalize
+		liveTypeIn: methodToAnalyze
+		parsedAs: methodNodeOwner
+		at: position
+		addingIncompleteTypeInfoTo: reasons.
 	incompleteTypeInfoReasons := reasons asArray! !
 
 !ParseNodeTypesDisplay methodsFor: 'showing - private' stamp: 'HAW 30/Nov/2018, 3:11:12 pm (UTC)'!
@@ -4425,10 +4430,21 @@ addTypes: aCollectionOfTypes
 	typesToList do: [ :aType | self addType: aType ].
 	typesToList size < typesByName size ifTrue: [ self addNumberOfTypesNotListed: typesByName size - typesToList size ]! !
 
-!ParseNodeTypesDisplay class methodsFor: 'instance creation' stamp: 'HAW 30/Nov/2018, 2:19:56 pm (UTC)'!
+!ParseNodeTypesDisplay class methodsFor: 'instance creation' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
+of: aParseNodeToAnalize at: aPosition in: aMethodNodeOwner definedAt: aClass
+
+	^self new initializeOf: aParseNodeToAnalize at: aPosition in: aMethodNodeOwner definedAt: aClass! !
+
+!ParseNodeTypesDisplay class methodsFor: 'instance creation' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
 of: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass
 
-	^self new initliazeOf: aParseNodeToAnalize in: aMethodNodeOwner definedAt: aClass! !
+	"The selector of a method is in no statement, so a node asked there has no context"
+
+	^self
+		of: aParseNodeToAnalize
+		at: aMethodNodeOwner selectorLastPosition
+		in: aMethodNodeOwner
+		definedAt: aClass! !
 
 !InstanceVariableTypesDisplay methodsFor: 'initialization' stamp: 'HAW 19/Dec/2026, 4:25:02 pm (UTC)'!
 initializeTypeInfo: anInstanceVariableTypeInfo
@@ -22622,7 +22638,8 @@ withTypesDisplayAt: aPosition do: aBlock ifNone: aNoneBlock ifErrorsParsing: anE
 		withMethodNodeAndClassDo: [ :methodNode :class |
 			methodNode
 				withParseNodeIncluding: aPosition
-				do: [ :aNodeAtPosition | aBlock value: (ParseNodeTypesDisplay of: aNodeAtPosition in: methodNode definedAt: class) ]
+				do: [ :aNodeAtPosition |
+					aBlock value: (ParseNodeTypesDisplay of: aNodeAtPosition at: aPosition in: methodNode definedAt: class) ]
 				ifAbsent: [
 					aPosition <= methodNode selectorLastPosition
 						ifTrue: [ aBlock value: (ParseNodeTypesDisplay of: methodNode in: methodNode definedAt: class) ]
