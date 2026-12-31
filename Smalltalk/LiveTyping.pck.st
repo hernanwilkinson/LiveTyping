@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:14:15 pm'!
-'Description Add failing test for the completer offering the selectors for unknown classes for a temporary of a method not annotating types'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:16:15 pm'!
+'Description Complete a variable of a method not annotating types as one of an unknown class'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9281,14 +9281,16 @@ liveTypeOfNodeIn: aMethodNode at: aPosition ifAbsent: aLiveTypeBlock
 		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor in: aMethodNode at: aPosition ]
 		ifAbsent: aLiveTypeBlock! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 2:01:12 am (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 2:14:05 am (UTC)'!
 liveTypeOfReceiverInItsContextOr: aLiveTypeBlock
 
 	"aLiveTypeBlock answers the live type when the receiver is not located, as it happens when the code being edited does not parse"
 
-	^self
+	^[ self
 		withMethodNodeDo: [ :methodNode | self liveTypeOfNodeIn: methodNode at: currentRange end ifAbsent: aLiveTypeBlock ]
-		ifError: [ :anError | aLiveTypeBlock value ]! !
+		ifError: [ :anError | aLiveTypeBlock value ] ]
+			on: MethodNotAnnotatingTypes
+			do: [ :anError | anError return: EmptyLiveType new ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 1:51:40 am (UTC)'!
 returnTypeOfEnclosedExpresionIn: methodNode at: aPosition
