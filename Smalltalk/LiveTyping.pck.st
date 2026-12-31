@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:02:46 pm'!
-'Description Locate in one place the node the completer asks the live type of'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 11:14:15 pm'!
+'Description Add failing test for the completer offering the selectors for unknown classes for a temporary of a method not annotating types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19598,6 +19598,17 @@ test_Browser_TemporaryAfterAGuardThatCastsItAndABinaryMessage_OffersTheUnaryAndB
 		assertEntriesWhenBrowsingMethod: self class >> #methodWithBinaryMessageSendAndTempVarAfterAGuardThatCastsIt
 		areUnaryAndBinarySelectorsOf: String! !
 
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 2:14:05 am (UTC)'!
+test_Browser_TemporaryOfAMethodNotAnnotatingTypes_OffersTheSelectorsForUnknownClasses
+
+	| method |
+
+	classToBrowse := self class.
+	method := self class >> #methodWithTempVarNotAnnotatingTypes.
+	method removeProperties.
+
+	self assertEntriesAreSelectorsForUnknownClasses: (self autocompleteEntriesBrowsingMethod: method)! !
+
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:28 am (UTC)'!
 test_Browser_UnaryAfterExpresionInParenthesis
 
@@ -19865,6 +19876,16 @@ methodWithTempVarAfterAGuardThatCastsIt
 	a := 1.
 	a := 'hello'.
 	a isString ifFalse: [ ^self ].
+	a ! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'test objects' stamp: 'HAW 31/Dec/2026, 2:14:05 am (UTC)'!
+methodWithTempVarNotAnnotatingTypes
+
+	"The space at the end is important"
+
+	| a |
+
+	a := 1.
 	a ! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'assertions' stamp: 'HAW 3/May/2020, 12:10:54 am (UTC)'!
