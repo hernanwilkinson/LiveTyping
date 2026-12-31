@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:27:05 pm'!
-'Description Take ifFalse:ifTrue: as an if when the compiler did not rewrite it as ifTrue:ifFalse:'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 7:27:28 pm'!
+'Description Add test for ifFalse:ifTrue: casting to the class in its second block when the method is parsed without optimizing'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -13152,6 +13152,16 @@ test04_1IfFalseIfTrueRejectsTheClassInItsFirstBlockWhenTheMethodIsParsedWithoutO
 			withinNodeWithCode: '[ v1 isEmpty. ]'
 			ofMethodParsedWithoutOptimizingNamed: #typeCastIfFalseIfTrue)
 		equals: (LiveType for: { OrderedCollection. String })! !
+
+!TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 31/Dec/2026, 10:24:33 pm (UTC)'!
+test04_2IfFalseIfTrueCastsToTheClassInItsSecondBlockWhenTheMethodIsParsedWithoutOptimizing
+
+	self
+		assert: (self
+			liveTypeOfNode: 'v1'
+			withinNodeWithCode: '[ v1 factorial. ]'
+			ofMethodParsedWithoutOptimizingNamed: #typeCastIfFalseIfTrue)
+		equals: (LiveType for: { SmallInteger })! !
 
 !TypesWithContextAppliersTest methodsFor: 'equals class type context' stamp: 'HAW 29/Dec/2026, 9:49:14 pm (UTC)'!
 test04TypeCastIfFalseIfTrueReturnsTypesCorrectlyForEachBlock
