@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:48 pm'!
-'Description Locate the statement of the innermost block at a position'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:52 pm'!
+'Description Add test for the live type of a variable after a guard inside a block rejecting what the guard rejects'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -6970,6 +6970,18 @@ ifNilMessageWithReturnInCascade
 	v1 printString; ifNil: [ ^self ].
 	v1 + 1! !
 
+!TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+ifNilMessageWithReturnInsideABlock
+
+	| v1 |
+
+	v1 := nil.
+	v1 := 1.
+
+	^[
+		v1 ifNil: [ ^self ].
+		v1 + 1 ] value! !
+
 !TypesWithContextAppliersTestMethods methodsFor: 'guard clause context' stamp: 'HAW 30/Dec/2026, 5:57:24 pm (UTC)'!
 ifNilMessageWithReturnInsideALoop
 
@@ -12873,6 +12885,13 @@ test04LiveTypeOfAVariableInsideTheBlockOfAnIfIsTheOneTheConditionCastsItTo
 
 	self
 		assert: (self liveTypeOfNodeAt: 'v1 factorial' in: #typeCastIfTrue)
+		equals: (LiveType for: {SmallInteger})! !
+
+!LiveTypeAtPositionTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+test05LiveTypeOfAVariableAfterAGuardInsideABlockRejectsWhatTheGuardRejects
+
+	self
+		assert: (self liveTypeOfNodeAt: 'v1 + 1' in: #ifNilMessageWithReturnInsideABlock)
 		equals: (LiveType for: {SmallInteger})! !
 
 !LiveTypeAtPositionTest methodsFor: 'live types' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
