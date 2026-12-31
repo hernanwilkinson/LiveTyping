@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:50:36 pm'!
-'Description Inline a send with the live type of its receiver in the context of the send'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:53:18 pm'!
+'Description Add test for a refactoring on a message send written twice in its method collecting the implementors for all the types of its receiver'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14694,6 +14694,20 @@ parameterOfSendToHasHeld: aCollectionOfClasses
 	typeInfo removeAllTypes.
 	aCollectionOfClasses do: [ :aClass | typeInfo addType: aClass ]! !
 
+!ActualScopeRefactoringTest methodsFor: 'test objects' stamp: 'HAW 31/Dec/2026, 4:53:02 pm (UTC)'!
+renameApplierOnTheLastSendOf: aSelector
+
+	| applier |
+
+	applier := RenameSelectorWithActualScopeApplier
+		on: nil
+		of: (self class >> aSelector) methodNode block statements last expr
+		in: self class
+		at: aSelector.
+	applier initializeImplementorsAndSenders.
+
+	^applier! !
+
 !ActualScopeRefactoringTest methodsFor: 'test objects' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
 renameApplierOnTheSendOfSendTo
 
@@ -14802,10 +14816,33 @@ test08NilIsNotAReceiverTypeMissingAmongTheImplementorsWhenItDoesNotUnderstandThe
 
 	self assert: receiverTypesConform value isEmpty! !
 
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 4:53:02 pm (UTC)'!
+test09ARefactoringOnAMessageSendThatIsWrittenTwiceInItsMethodCollectsTheImplementorsForAllTheTypesOfItsReceiver
+
+	| applier |
+
+	self
+		sendTwiceTo: TypeInfoRootTestClass new;
+		sendTwiceTo: ActualImplementorsTest new.
+	applier := self renameApplierOnTheLastSendOf: #sendTwiceTo:.
+
+	applier actualImplementorsAndSenders.
+
+	self
+		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass ]) asSet
+		equals: (Set with: TypeInfoRootTestClass with: ActualImplementorsTest)! !
+
 !ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
 sendTo: anObject
 
 	^anObject implementedOnRootOnly: 1! !
+
+!ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 4:53:02 pm (UTC)'!
+sendTwiceTo: anObject
+
+	anObject class = TypeInfoRootTestClass ifTrue: [ ^anObject implementedOnRootAndActualImplementorsTest ].
+
+	^anObject implementedOnRootAndActualImplementorsTest! !
 
 !ActualSendersTest methodsFor: 'tests' stamp: 'HAW 17/Jan/2019, 1:46:27 pm (UTC)'!
 test01SurelyRecognizeTypeSenderWhenSentToInstanceVariable
