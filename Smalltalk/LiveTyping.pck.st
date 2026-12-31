@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:24 pm'!
-'Description Add failing test for the live type of a variable after a guard that returns rejecting what the guard rejects'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:46:28 pm'!
+'Description Answer the live type of a node at a position in the context of the statement it is in'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19635,6 +19635,19 @@ liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons wit
 		in: aCompiledMethod
 		addingIncompleteTypeInfoTo: aCollectionOfReasons! !
 
+!ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+liveTypeIn: aCompiledMethod parsedAs: aMethodNode at: aPosition addingIncompleteTypeInfoTo: aCollectionOfReasons
+
+	^aMethodNode
+		withStatementIncluding: aPosition
+		do: [ :aStatement |
+			aCompiledMethod
+				liveTypeOf: self
+				withNode: aMethodNode
+				within: aStatement
+				addingIncompleteTypeInfoTo: aCollectionOfReasons ]
+		ifNone: [ self liveTypeIn: aCompiledMethod addingIncompleteTypeInfoTo: aCollectionOfReasons ]! !
+
 !ParseNode methodsFor: '*LiveTyping' stamp: 'HAW 14/Dec/2018, 9:35:25 am (UTC)'!
 nodeTypeAndIdentifierPrintString
 
@@ -19960,6 +19973,15 @@ typesIn: aCompiledMethod addingIncompleteTypeInfoTo: incompleteTypeInfoReasons
 variableNodeNamed: aVariableName
 
 	^self completeSourceRanges keys detect: [ :aNode | aNode name = aVariableName ]! !
+
+!MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 31/Dec/2026, 12:46:02 am (UTC)'!
+withStatementIncluding: aPosition do: aBlock ifNone: aNoneBlock
+
+	| nodesFromInnermost |
+
+	nodesFromInnermost := self parseNodesPathAt: aPosition ifAbsent: [ ^aNoneBlock value ].
+
+	^aBlock value: nodesFromInnermost last key! !
 
 !MethodNode methodsFor: '*LiveTyping' stamp: 'HAW 4/May/2020, 7:14:44 pm (UTC)'!
 withTopParseNodeIncluding: aPosition do: aBlock ifAbsent: anAbsentBlock
