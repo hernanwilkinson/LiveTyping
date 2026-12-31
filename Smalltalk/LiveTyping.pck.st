@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:56:17 pm'!
-'Description Add failing test for the completer offering in a cascade the selectors of the class its receiver is cast to'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:58:10 pm'!
+'Description Complete the messages of a cascade with the live type of its receiver in the context of the cursor'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -9315,12 +9315,13 @@ returnTypeOfNodeUnderCursorIn: methodNode at: aPosition
 		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor in: methodNode at: aPosition ]
 		ifAbsent: [ EmptyLiveType new ]! !
 
-!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 20/Dec/2026, 4:35:38 pm (UTC)'!
+!LiveTypingSmalltalkCompleter methodsFor: 'return type' stamp: 'HAW 31/Dec/2026, 1:51:40 am (UTC)'!
 typeOfCascadeReceiverIn: methodNode at: aPosition
 
 	^methodNode
 		withTopParseNodeIncluding: aPosition
-		do: [ :aNodeUnderCursor | self liveTypeOf: aNodeUnderCursor receiverOrCascadeReceiver in: methodNode ]
+		do: [ :aNodeUnderCursor |
+			self liveTypeOf: aNodeUnderCursor receiverOrCascadeReceiver in: methodNode at: aPosition ]
 		ifAbsent: [ EmptyLiveType new ]! !
 
 !LiveTypingSmalltalkCompleter methodsFor: 'message entries with binary as previos - private' stamp: 'HAW 20/Dec/2026, 10:40:05 pm (UTC)'!
