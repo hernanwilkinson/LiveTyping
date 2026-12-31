@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:53:06 pm'!
-'Description Answer the live type at a position of a method that is not saved yet'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:54:01 pm'!
+'Description Add test for the types menu of a variable after a guard that returns having no nil and still offering to change its types'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -17139,6 +17139,32 @@ displayOfTheExpressionReturnedBy: aSelector
 
 	^self displayOf: methodNode block statements last expr in: methodNode! !
 
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 31/Dec/2026, 12:53:50 am (UTC)'!
+editorOf: aMethod
+
+	| browser model |
+
+	browser := Browser new.
+	browser setClass: aMethod methodClass selector: aMethod selector.
+	model := PluggableTextModel on: browser.
+	model actualContents: aMethod sourceCode.
+
+	^SmalltalkEditor new model: model; yourself! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 31/Dec/2026, 12:53:50 am (UTC)'!
+labelsOfTheMenuAt: aSourceCodeFragment of: aSelector
+
+	| method |
+
+	TypesWithContextAppliersTestMethods new perform: aSelector.
+	method := TypesWithContextAppliersTestMethods >> aSelector.
+
+	^(self editorOf: method)
+		withTypesDisplayAt: (method sourceCode asString findString: aSourceCodeFragment)
+		do: [ :aTypesDisplay | aTypesDisplay calculateLiveType; labels ]
+		ifNone: [ self fail ]
+		ifErrorsParsing: [ :anError | self fail ]! !
+
 !ParseNodeTypesDisplayTest methodsFor: 'menus' stamp: 'HAW 19/Dec/2026, 4:15:41 pm (UTC)'!
 labelsOfTheMenuFor: aParseNode in: aMethodNode
 
@@ -17361,6 +17387,13 @@ test21MenuOfAValueKnownWhenCompilingHasItsClassOnly
 	self
 		assert: (self labelsOfTheMenuForTheExpressionReturnedBy: #returnValueKnownWhenCompiling)
 		equals: #('SmallInteger')! !
+
+!ParseNodeTypesDisplayTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:53:50 am (UTC)'!
+test22MenuOfAVariableAfterAGuardThatReturnsHasNoNilAndStillOffersToChangeItsTypes
+
+	self
+		assert: (self labelsOfTheMenuAt: 'v1 + 1' of: #ifNilMessageWithReturn)
+		equals: #('SmallInteger'), self labelsToChangeTheTypes! !
 
 !PossibleSenderTest methodsFor: 'tests' stamp: 'HAW 19/Aug/2021, 6:45:51 pm (UTC)'!
 test01StringVersionBeginsWithPossible
