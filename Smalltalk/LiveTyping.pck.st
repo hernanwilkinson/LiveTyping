@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:54:11 pm'!
-'Description Complete the messages of the result of a message with its live type in the context of the cursor'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 10:54:15 pm'!
+'Description Add failing test for the completer offering after an enclosed expression what it returns in the context of the cursor'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -19482,6 +19482,16 @@ test_Browser_ClosedAndUnclosedParenthesis
 	self
 		assertEntriesWhenBrowsing: 'm1 ((1 yourself) '
 		areSelectorsOf: SmallInteger ! !
+
+!LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 1:51:39 am (UTC)'!
+test_Browser_EnclosedExpressionOnAVariableAfterAGuardThatCastsIt_OffersTheSelectorsOfWhatTheClassItIsCastToReturns
+
+	classToBrowse := self class.
+	self instanceVariable1HasHeld: { SmallInteger. String }.
+
+	self
+		assertEntriesWhenBrowsing: 'm1 instanceVariable1 isString ifFalse: [ ^self ]. (instanceVariable1 class) '
+		areSelectorsOf: String class! !
 
 !LiveTypingSmalltalkCompleterTest methodsFor: 'tests' stamp: 'HAW 7/May/2020, 2:39:53 am (UTC)'!
 test_Browser_ExpressionInManyParenthesis
