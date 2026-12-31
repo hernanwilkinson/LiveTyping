@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:53:18 pm'!
-'Description Add test for a refactoring on a message send written twice in its method collecting the implementors for all the types of its receiver'!
+'From Cuis7.11 [latest update: #8442] on 31 December 2026 at 1:53:22 pm'!
+'Description Add failing test for a refactoring on a message send collecting the implementors for the live type of its receiver in the context of the send'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -14831,6 +14831,29 @@ test09ARefactoringOnAMessageSendThatIsWrittenTwiceInItsMethodCollectsTheImplemen
 	self
 		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass ]) asSet
 		equals: (Set with: TypeInfoRootTestClass with: ActualImplementorsTest)! !
+
+!ActualScopeRefactoringTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 4:53:02 pm (UTC)'!
+test10ARefactoringOnAMessageSendCollectsTheImplementorsForTheLiveTypeOfItsReceiverInTheContextOfTheSend
+
+	| applier |
+
+	self
+		sendAfterCastingToRoot: TypeInfoRootTestClass new;
+		sendAfterCastingToRoot: ActualImplementorsTest new.
+	applier := self renameApplierOnTheLastSendOf: #sendAfterCastingToRoot:.
+
+	applier actualImplementorsAndSenders.
+
+	self
+		assert: (applier implementors collect: [ :anImplementor | anImplementor methodClass ]) asSet
+		equals: (Set with: TypeInfoRootTestClass)! !
+
+!ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 31/Dec/2026, 4:53:02 pm (UTC)'!
+sendAfterCastingToRoot: anObject
+
+	anObject class = TypeInfoRootTestClass ifFalse: [ ^self ].
+
+	^anObject implementedOnRootAndActualImplementorsTest! !
 
 !ActualScopeRefactoringTest methodsFor: 'test data' stamp: 'HAW 22/Dec/2026, 3:36:09 pm (UTC)'!
 sendTo: anObject
