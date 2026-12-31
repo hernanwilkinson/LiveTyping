@@ -1,5 +1,5 @@
-'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:41 pm'!
-'Description Show in the balloon and in the types menu the type of a node in the context of its position'!
+'From Cuis7.11 [latest update: #8442] on 30 December 2026 at 9:52:46 pm'!
+'Description Add test for the balloon of a variable inside the block of a conjunction'!
 !provides: 'LiveTyping' '1.248.0'!
 !requires: '__LiveTyping-TestData__' '1.0.0' '1.*.*'!
 !requires: 'BaseImageTests' '1.450.0' '1.*.*'!
@@ -15558,6 +15558,13 @@ test09BalloonOfAVariableAfterAGuardThatReturnsShowsItWithoutWhatTheGuardRejects
 
 	self
 		assert: (self balloonTypeInfoAt: 'v1 + 1' of: #ifNilMessageWithReturn)
+		equals: '<SmallInteger>', String newLineString! !
+
+!BalloonTypeInfoTest methodsFor: 'tests' stamp: 'HAW 31/Dec/2026, 12:50:30 am (UTC)'!
+test10BalloonOfAVariableInsideTheBlockOfAConjunctionShowsWhatTheConditionBeforeItLeaves
+
+	self
+		assert: (self balloonTypeInfoAt: 'v1 odd' of: #conjunctionWithNotNil)
 		equals: '<SmallInteger>', String newLineString! !
 
 !BalloonTypeInfoTest methodsFor: 'test data' stamp: 'HAW 17/Dec/2026, 10:25:10 pm (UTC)'!
